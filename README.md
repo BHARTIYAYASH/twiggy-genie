@@ -1,2 +1,3 @@
-# twiggy-genie
-Food ordering with a conversational web agent, per-user MCP tools and a two-step checkout for high-value carts.
+# Twiggy Genie
+
+Run on Node 24 with npm ci and npm start. See the design and eval folders for the architecture and measured results.

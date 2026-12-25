@@ -1,0 +1,105 @@
+import rawRestaurants from '../data/restaurants.json' with { type: 'json' }
+import rawDishes from '../data/dishes.json' with { type: 'json' }
+import { check, normalize } from './db.js'
+
+export const restaurants = new Map(
+  rawRestaurants.map(
+    ({ id, name, city, cuisine, rating, is_open, lat, lng, open_hours, price_band }) => [
+      id,
+      { id, name, city, cuisine, rating, is_open, lat, lng, open_hours, price_band },
+    ],
+  ),
+)
+export const dishes = new Map(rawDishes.map((d) => [d.id, d]))
+const menus = Map.groupBy(rawDishes, (d) => d.restaurant_id)
+const known = new Set([...rawDishes.flatMap((d) => d.allergens), 'fish'])
+export const cuisines = [...new Set(rawRestaurants.map((r) => r.cuisine))]
+
+export function distance(r, p) {
+  const rad = Math.PI / 180
+  const a =
+    Math.sin(((r.lat - p.lat) * rad) / 2) ** 2 +
+    Math.cos(r.lat * rad) * Math.cos(p.lat * rad) * Math.sin(((r.lng - p.lng) * rad) / 2) ** 2
+  return 12742 * Math.asin(Math.sqrt(Math.min(1, a)))
+}
+export function eta(r, p, prep) {
+  return prep + Math.ceil((distance(r, p) * 60) / 24)
+}
+function dietAllows(type, d) {
+  return (
+    !type ||
+    type === 'nonveg' ||
+    (type === 'jain'
+      ? d.jain_friendly && d.veg_type === 'veg'
+      : type === 'eggetarian'
+        ? d.veg_type !== 'nonveg'
+        : d.veg_type === 'veg')
+  )
+}
+export function restriction(d, p) {
+  if (!dietAllows(p.diet, d)) return 'This dish does not fit your ' + p.diet + ' diet.'
+  const blocked = p.allergens.find(
+    (key) => !known.has(key) || d.allergens.includes(key) || (key === 'fish' && /fish/i.test(d.name)),
+  )
+  if (blocked)
+    return known.has(blocked)
+      ? 'This dish contains ' + blocked + '.'
+      : 'The menu cannot verify ' + blocked + '.'
+}
+const contains = (a, b) => a.toLowerCase().includes(b.toLowerCase())
+export function listings(p, f = {}, menuId) {
+  if (menuId) check(restaurants.has(menuId), 'RESTAURANT', 'Unknown restaurant.', 404)
+  const hits = []
+  const rules = { ...p, allergens: normalize([...p.allergens, ...(f.exclude_allergens || [])]) }
+  for (const r of restaurants.values()) {
+    if (menuId && r.id !== menuId) continue
+    if (r.city !== p.city || (f.city && !contains(r.city, f.city))) continue
+    if (!menuId && !r.is_open && f.open_only !== false) continue
+    if (
+      (f.restaurant_id && r.id !== f.restaurant_id) ||
+      (f.cuisine && !contains(r.cuisine, f.cuisine)) ||
+      r.rating < (f.min_rating ?? 0)
+    )
+      continue
+    const query = f.query?.trim()
+    const whole =
+      !query || contains(r.name, query) || contains(r.cuisine, query) || r.id === query.toUpperCase()
+    const items = []
+    for (const d of menus.get(r.id)) {
+      if (!whole && !contains(d.name, query) && d.id !== query.toUpperCase()) continue
+      if (
+        restriction(d, rules) ||
+        !dietAllows(f.diet, d) ||
+        (f.veg_only && d.veg_type !== 'veg') ||
+        (f.jain_friendly && !d.jain_friendly)
+      )
+        continue
+      if (d.price > Math.min(p.budget, f.max_price ?? Infinity) || d.price < (f.min_price ?? 0)) continue
+      if (d.spice_level < (f.min_spice ?? 0) || d.spice_level > (f.max_spice ?? 5)) continue
+      const eta_minutes = eta(r, p, d.prep_minutes)
+      if (eta_minutes > (f.max_eta_minutes ?? Infinity)) continue
+      items.push({ ...d, eta_minutes })
+    }
+    items.sort((a, b) => b.rating - a.rating || a.price - b.price || a.eta_minutes - b.eta_minutes)
+    if (items.length || menuId)
+      hits.push({
+        ...r,
+        distance_km: +distance(r, p).toFixed(2),
+        eta_minutes: items.length ? Math.min(...items.map((d) => d.eta_minutes)) : null,
+        min_price: items.length ? Math.min(...items.map((d) => d.price)) : null,
+        dishes: items,
+      })
+  }
+  hits.sort((a, b) => b.rating - a.rating || a.eta_minutes - b.eta_minutes)
+  if (menuId) {
+    check(hits.length, 'LOCATION', 'This restaurant does not deliver to your profile city.', 404)
+    return hits[0]
+  }
+  return {
+    restaurants: hits.map(({ dishes, ...r }) => ({
+      ...r,
+      match_count: dishes.length,
+      matches: dishes.slice(0, 3),
+    })),
+  }
+}

@@ -1,0 +1,4 @@
+ts	phase	decision	why	evidence	result
+2026-12-26T02:41:00+05:30	Scope	Check all 40 requests and independent checkout invariants	Two requests name unavailable inventory	data/intents.json	40 fixtures
+2026-12-26T02:42:00+05:30	Design	Use one transaction boundary and an official SDK client over loopback	Separate MCP and web cart logic would risk divergent checks	src/commerce.js	planned
+2026-12-26T02:43:00+05:30	Verification	Run SDK integration, eval, desktop and narrow browser workflows, then check publication	Each exercises a separate boundary	tests/	planned
