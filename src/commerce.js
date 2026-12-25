@@ -54,13 +54,24 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       requires_double_confirmation: total > 2000,
     }
   }
+  function capFor(owner) {
+    return db.get('SELECT amount FROM cart_limits WHERE owner=?', owner)?.amount ?? Infinity
+  }
   function cart(owner) {
     const { lines, revision } = cartRow(owner)
-    return quote(db.profile(owner), lines, revision)
+    const profile = db.profile(owner)
+    profile.budget = Math.min(profile.budget, capFor(owner))
+    return quote(profile, lines, revision)
   }
   function write(owner, lines) {
     db.run('UPDATE carts SET lines=?,revision=revision+1 WHERE owner=?', JSON.stringify(lines), owner)
     db.run('DELETE FROM previews WHERE owner=?', owner)
+    if (!lines.length) db.run('DELETE FROM cart_limits WHERE owner=?', owner)
+    db.run(
+      'DELETE FROM invitations WHERE owner=? AND venue<>?',
+      owner,
+      lines.length ? dishes.get(lines[0].dish_id).restaurant_id : '',
+    )
   }
   function changeProfile(owner, profile) {
     return db.atomic(() => {
@@ -75,6 +86,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
           if (!(e instanceof Problem)) throw e
           keep = false
         }
+      db.run('DELETE FROM invitations WHERE owner=?', owner)
       write(owner, keep ? lines : [])
       return { profile, cleared: !keep && lines.length > 0 }
     })
@@ -106,8 +118,16 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         next.push({ dish_id, quantity: quantity + (operation === 'set' ? 0 : (old?.quantity ?? 0)) })
     }
     const result = quote(db.profile(owner), next, revision + 1)
-    if (args.max_total !== undefined)
-      check(result.total <= args.max_total, 'BUDGET', 'The cart would exceed ₹' + args.max_total + '.')
+    const cap = Math.min(args.max_total ?? Infinity, capFor(owner))
+    if (Number.isFinite(cap) && next.length) {
+      check(
+        result.total <= cap,
+        'BUDGET',
+        'The cart would exceed ₹' + cap + '. Clear it to start a new request.',
+      )
+      db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
+      result.budget = Math.min(result.budget, cap)
+    }
     write(owner, next)
     return result
   }
@@ -197,6 +217,67 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     db.run('UPDATE orders SET cancelled=? WHERE id=? AND owner=?', now(), id, owner)
     return order(owner, id)
   }
+  function group(user, action, { invite, dish_id }) {
+    return db.atomic(() => {
+      if (action === 'revoke') {
+        db.run('DELETE FROM invitations WHERE owner=?', user)
+        return { revoked: true }
+      }
+      if (action === 'create') {
+        const current = cart(user)
+        check(current.items.length, 'EMPTY', 'Start a cart first.')
+        const token = secret()
+        db.run(
+          'INSERT OR REPLACE INTO invitations VALUES(?,?,?,?)',
+          user,
+          digest(token),
+          current.items[0].restaurant_id,
+          now() + 900000,
+        )
+        return { invite: token }
+      }
+      const invitation =
+        invite &&
+        db.get('SELECT owner,venue FROM invitations WHERE hash=? AND expires>?', digest(invite), now())
+      check(invitation, 'INVITE', 'This invite has expired or has been revoked.', 404)
+      const { owner, venue } = invitation
+      const host = db.profile(owner),
+        guest = db.profile(user)
+      check(
+        host.city === guest.city,
+        'LOCATION',
+        'Change your city to ' + host.city + ' to join this group.',
+      )
+      const current = cart(owner)
+      const menu = listings(host, {}, venue)
+      const permitted = menu.dishes.filter(
+        (d) =>
+          !restriction(d, guest) && d.price <= guest.budget && d.price + current.total <= current.budget,
+      )
+      if (action === 'menu')
+        return {
+          restaurant: menu.name,
+          dishes: permitted.map(
+            ({ id, name, price, allergens, spice_level, veg_type, jain_friendly }) => ({
+              id,
+              name,
+              price,
+              allergens,
+              spice_level,
+              veg_type,
+              jain_friendly,
+            }),
+          ),
+        }
+      check(
+        action === 'add' && permitted.some((d) => d.id === dish_id),
+        'RESTRICTED',
+        'Unavailable under your group’s diet and spending limits.',
+      )
+      edit(owner, { dish_id })
+      return { added: true }
+    })
+  }
   const handlers = {
     search_restaurants: (owner, args) => listings(db.profile(owner), args),
     get_menu: (owner, args) => listings(db.profile(owner), {}, args.restaurant_id),
@@ -212,5 +293,5 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     if (result instanceof Problem) throw result
     return result
   }
-  return { invoke, cart, history, changeProfile }
+  return { invoke, cart, history, changeProfile, group }
 }

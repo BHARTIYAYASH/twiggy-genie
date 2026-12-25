@@ -1,0 +1,43 @@
+import assert from "node:assert/strict"
+const base = process.env.TARGET_PUBLIC_URL || process.env.TARGET_URL
+const service = new URL("/mcp",base)
+const tokenResponse = await fetch(new URL("/api/eval/token",base),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({diet:"veg",allergens:["peanut"],city:"Bengaluru",budget:500})})
+assert.equal(tokenResponse.status,200)
+const {token} = await tokenResponse.json()
+assert.ok(token)
+let id=0
+async function rpc(method,params){
+  const notice = method.startsWith("notifications/")
+  const response = await fetch(service,{method:"POST",headers:{"Authorization":"Bearer "+token,Accept:"application/json, text/event-stream","Content-Type":"application/json","MCP-Protocol-Version":"2025-11-25"},body:JSON.stringify({jsonrpc:"2.0",method,params,...(notice?{}:{id:++id})})})
+  assert.equal(response.status,notice?202:200)
+  if(notice)return
+  const envelope = await response.json()
+  assert.equal(envelope.id,id)
+  assert.ok(!envelope.error)
+  return envelope.result
+}
+const hello=await rpc("initialize",{clientInfo:{name:"genie-release-check",version:"1"},protocolVersion:"2025-11-25",capabilities:{}})
+assert.ok(hello.capabilities.tools)
+await rpc("notifications/initialized",{})
+const {tools}=await rpc("tools/list",{})
+assert.equal(tools.length,8)
+for(const t of tools)assert.ok(t.inputSchema.properties&&t.outputSchema.properties)
+const call=async(name,args={},deny=false)=>{
+  const r=await rpc("tools/call",{name,arguments:args})
+  assert.equal(!!r.isError,deny,name)
+  return r.structuredContent
+}
+const list=await call("search_restaurants",{query:"dosa"})
+assert.ok(list.restaurants.some(r=>r.id==="R001"))
+const menu=await call("get_menu",{restaurant_id:"R001"})
+assert.ok(menu.dishes.some(d=>d.id==="D0001"))
+await call("add_to_cart",{dish_id:"D0002"},true)
+await call("add_to_cart",{dish_id:"D0001"})
+assert.equal((await call("view_cart")).total,343)
+await call("place_order",{confirmation_id:"absent"},true)
+const {confirmation_id}=await call("preview_order")
+const {order_id}=await call("place_order",{confirmation_id})
+assert.equal((await call("track_order",{order_id})).status,"PLACED")
+assert.equal((await call("cancel_order",{order_id})).status,"CANCELLED")
+await call("place_order",{confirmation_id},true)
+console.log("Eight public MCP tools passed. Veg user could not add chicken. ₹343 checked, approved, tracked and cancelled. Missing and reused approvals blocked.")

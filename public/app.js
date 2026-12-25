@@ -63,24 +63,15 @@ async function api(route, body) {
   if (!r.ok) throw Object.assign(new Error(data.message || 'Please try again.'), { status: r.status })
   return data
 }
-const ideas = [
-  [0, 'Spicy paneer', 'Under ₹300', 'Order spicy paneer under ₹300'],
-  [2, 'Dosa in a hurry', 'Within 30 min', 'Order a dosa within 30 minutes'],
-  [3, 'Noodle craving', 'Under ₹350', 'Get me noodles under ₹350'],
-  [4, 'Street food', 'Under ₹200', 'Order street food under ₹200'],
-  [8, 'A little milder', 'Low on spice', 'Order something mild'],
-  [5, 'Something sweet', 'Dessert under ₹180', 'Order dessert under ₹180'],
-  [6, 'Light lunch', 'Jain-friendly', 'Get me a light Jain lunch'],
-  [1, 'Biryani time', 'Under ₹400', 'Order biryani under ₹400'],
-]
 let offset = 0
 function suggestions() {
   $('#suggestions').replaceChildren()
-  const available = ideas.filter(
-    ([id]) => id !== 1 || ['Chennai', 'Hyderabad', 'Mumbai'].includes(me.profile.city),
-  )
-  if (me.orders.length) available.unshift([8, 'My usual', 'Repeat last meal', 'my usual'])
-  for (let j = 0; j < 4; j++) {
+  const available = me.ideas.slice()
+  if (me.orders.length && me.orders[0].status !== 'CANCELLED' && me.orders[0].items.length === 1)
+    available.unshift([8, 'My usual', 'Repeat last meal', 'my usual'])
+  $('#ideas').hidden = !available.length
+  $('#shuffle').hidden = available.length <= 4
+  for (let j = 0; j < Math.min(4, available.length); j++) {
     const [photo, title, sub, request] = available[(j + offset) % available.length]
     const b = document.createElement('button')
     b.className = 'idea'
@@ -210,6 +201,11 @@ function drawPanel() {
     )
     $('#review').onclick = () => chat('Review my cart')
     $('#clear').onclick = () => chat('Clear cart')
+    const group = document.createElement('button')
+    group.className = 'secondary wide'
+    group.textContent = 'Invite friends to add food'
+    group.onclick = shareCart
+    panel.append(group)
   } else {
     if (!orders.length)
       panel.insertAdjacentHTML('beforeend', '<p>Your confirmed orders will appear here.</p>')
@@ -271,6 +267,87 @@ function update({ cart, orders }) {
     }
   }
 }
+async function shareCart() {
+  try {
+    const { invite } = await api('group/create', {})
+    const link = location.origin + '/#join=' + invite
+    showDialog(
+      'Group order',
+      '<p>Anyone with this link can add to your cart for 15 minutes. Only you can confirm checkout. Creating a link replaces the old one.</p><label>Invite link<input readonly value="' +
+        escape(link) +
+        '"></label><button id="copyInvite" class="primary wide">Copy link</button><button id="revoke" class="secondary wide">Stop sharing</button>',
+    )
+    $('#copyInvite').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(link)
+        $('#copyInvite').textContent = 'Copied'
+      } catch {
+        dialog.querySelector('input').select()
+        $('#copyInvite').textContent = 'Select and copy the link above'
+      }
+    }
+    $('#revoke').onclick = async () => {
+      await api('group/revoke', {})
+      dialog.close()
+      toast('Sharing stopped')
+    }
+  } catch (e) {
+    toast(e.message)
+  }
+}
+async function joinGroup() {
+  const invite = new URLSearchParams(location.hash.slice(1)).get('join')
+  if (!invite) return
+  try {
+    const menu = await api('group/menu', { invite })
+    showDialog(
+      'Join ' + escape(menu.restaurant),
+      '<p>Your preferences and the host’s limits apply. The host will review and confirm.</p><button class="secondary wide" id="jointPrefs">Change preferences</button>',
+    )
+    $('#jointPrefs').onclick = profile
+    if (!menu.dishes.length)
+      dialog.insertAdjacentHTML('beforeend', '<p>No eligible dishes fit the remaining budget.</p>')
+    for (const d of menu.dishes) {
+      const line = document.createElement('div')
+      line.className = 'line'
+      line.innerHTML =
+        '<div>' +
+        escape(d.name) +
+        '<p>' +
+        fmt(d.price) +
+        ' · Spice ' +
+        d.spice_level +
+        '/5 · ' +
+        escape(d.veg_type) +
+        '</p><p>' +
+        escape(d.allergens.join(', ')) +
+        '</p></div><button class="secondary">Add</button>'
+      const add = line.querySelector('button')
+      add.onclick = async () => {
+        add.disabled = true
+        try {
+          await api('group/add', { invite, dish_id: d.id })
+          add.textContent = 'Added'
+        } catch (e) {
+          dialog.querySelector('.error').textContent = e.message
+          add.disabled = false
+        }
+      }
+      dialog.append(line)
+    }
+  } catch (e) {
+    showDialog(
+      'Group order',
+      '<p>' +
+        escape(e.message) +
+        '</p><button class="secondary wide" id="jointPrefs">Change preferences</button>',
+    )
+    $('#jointPrefs').onclick = profile
+  }
+}
+dialog.addEventListener('close', () => {
+  if (!dialog.open) dialog.replaceChildren()
+})
 function showDialog(title, html) {
   dialog.innerHTML =
     '<div class="section-head"><h2>' +
@@ -289,9 +366,38 @@ function account(register = false) {
       'Your account',
       '<p>' +
         escape(me.email) +
-        '</p><button class="primary wide" id="editProfile">Edit preferences</button><button class="secondary wide" id="logout">Sign out</button>',
+        '</p><button class="primary wide" id="editProfile">Edit preferences</button><button class="secondary wide" id="linkMcp">Connect an assistant</button><button class="secondary wide" id="logout">Sign out</button>',
     )
     $('#editProfile').onclick = profile
+    $('#linkMcp').onclick = () => {
+      showDialog(
+        'Connect an assistant',
+        '<p>A bearer token gives a trusted MCP client access to your profile, cart and simulated orders for 24 hours. Creating another one revokes the old token. Revoke it here to disconnect.</p><label>Streamable HTTP URL<input id="mcpUrl" readonly></label><button class="primary wide" id="generate">Create token</button><button class="secondary wide" id="disconnect">Revoke token</button>',
+      )
+      $('#mcpUrl').value = location.origin + '/mcp'
+      $('#generate').onclick = async () => {
+        try {
+          const { token } = await api('mcp/token', {})
+          const input = document.createElement('input')
+          input.readOnly = true
+          input.value = token
+          input.setAttribute('aria-label', 'Private bearer token')
+          $('#generate').replaceWith(input)
+          input.select()
+        } catch (e) {
+          dialog.querySelector('.error').textContent = e.message
+        }
+      }
+      $('#disconnect').onclick = async () => {
+        try {
+          await api('mcp/revoke', {})
+          dialog.close()
+          toast('Assistant disconnected')
+        } catch (e) {
+          dialog.querySelector('.error').textContent = e.message
+        }
+      }
+    }
     $('#logout').onclick = async () => {
       source.close()
       await api('logout', {})
@@ -382,11 +488,14 @@ function profile() {
       else v[key] = Number(v[key])
     try {
       const result = await api('profile', v)
-      me.profile = result.profile
+      const refreshed = await api('me')
+      me.profile = refreshed.profile
+      me.ideas = refreshed.ideas
       invalidate()
       preferences()
-      update(await api('me'))
+      update(refreshed)
       dialog.close()
+      if (location.hash.startsWith('#join=')) await joinGroup()
       toast(result.cleared ? 'Preferences saved. Your old cart was cleared.' : 'Preferences saved')
     } catch (e) {
       dialog.querySelector('.error').textContent = e.message
@@ -432,14 +541,22 @@ function done(data, entry) {
     if (!matchMedia('(max-width:1050px)').matches) showPanel('orders')
   }
   for (const item of data.options || [])
-    choice(options, item.name + ' · ' + fmt(item.price), () =>
-      chat('Order ' + item.name + ' from ' + item.restaurant),
+    choice(
+      options,
+      item.quantity +
+        ' × ' +
+        item.name +
+        ' · ' +
+        fmt(item.price * item.quantity) +
+        ' · ' +
+        item.restaurant,
+      () => chat('Choose ' + item.id, item.name),
     )
   if (options.childNodes.length) entry.append(options)
   if (voice) speak(data.text)
   voice = false
 }
-async function chat(text) {
+async function chat(text, label = text) {
   if (working || !text.trim() || !me) return
   working = true
   $('#send').disabled = true
@@ -448,7 +565,7 @@ async function chat(text) {
   document.body.classList.add('chat')
   const user = document.createElement('div')
   user.className = 'entry mine'
-  user.textContent = text
+  user.textContent = label
   const entry = document.createElement('div')
   entry.className = 'entry'
   entry.innerHTML =
@@ -567,6 +684,8 @@ async function start() {
   }
   preferences()
   update(me)
+  window.addEventListener('hashchange', joinGroup)
+  await joinGroup()
   source = new EventSource('/api/events')
   source.addEventListener('state', (e) => update(JSON.parse(e.data)))
 }

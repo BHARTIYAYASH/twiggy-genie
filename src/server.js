@@ -1,11 +1,10 @@
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
 import { z } from 'zod'
 import { database, signup, login, profileSchema, check, Problem, digest } from './db.js'
 import { commerce } from './commerce.js'
 import { tools, handleMcp, withClient } from './protocol.js'
-import { respond } from './genie.js'
+import { respond, suggestions } from './genie.js'
 
 const auth = z.strictObject({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -115,7 +114,8 @@ export function app({
         })
         return res.end(data)
       }
-      if (get && path === '/health') return json({ status: 'ok' })
+      if (get && path === '/health')
+        return json({ status: 'ok', revision: process.env.GENIE_COMMIT?.slice(0, 12) })
       const cookie = (token) =>
         res.setHeader(
           'Set-Cookie',
@@ -166,10 +166,23 @@ export function app({
       if (get && path === '/api/me')
         return json({
           profile: db.profile(owner),
+          ideas: suggestions(db.profile(owner)),
           email: db.get('SELECT email FROM users WHERE id=?', owner).email,
           cart: service.cart(owner),
           orders: service.history(owner),
         })
+      if (post && ['/api/mcp/token', '/api/mcp/revoke'].includes(path)) {
+        await bodyOf(req)
+        check(
+          !req.headers.authorization &&
+            db.get('SELECT email FROM users WHERE id=?', owner)?.email &&
+            !db.get('SELECT 1 FROM client_keys WHERE hash=?', digest(token)),
+          'SESSION',
+          'Use your signed-in browser to manage connections.',
+          403,
+        )
+        return json(db.clientKey(owner, path.endsWith('/token')))
+      }
       if (post && path === '/api/logout') {
         db.run('DELETE FROM sessions WHERE hash=?', digest(token))
         conversations.delete(owner)
@@ -180,6 +193,22 @@ export function app({
         const updated = service.changeProfile(owner, profileSchema.parse(await bodyOf(req)))
         conversations.delete(owner)
         return json(updated)
+      }
+      if (post && path.startsWith('/api/group/')) {
+        const action = z
+          .enum(['create', 'revoke', 'add', 'menu'])
+          .parse(path.slice('/api/group/'.length))
+        const args = z
+          .strictObject({
+            invite: z.string().length(43).optional(),
+            dish_id: z
+              .string()
+              .regex(/^D\d{4}$/)
+              .optional(),
+          })
+          .parse(await bodyOf(req))
+        limit('invite' + owner, 60)
+        return json(service.group(owner, action, args))
       }
       if (get && path === '/api/orders') return json({ orders: service.history(owner) })
       if (get && path === '/api/events') {
@@ -272,7 +301,7 @@ export function app({
   return server
 }
 const pathRuntime = process.env.NODE_ENV
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (import.meta.main) {
   const port = Number(process.env.PORT || 3000)
   app().listen(port, process.env.HOST || '127.0.0.1', () =>
     console.log('Genie listening on port ' + port),

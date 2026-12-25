@@ -86,9 +86,20 @@ export function database(path) {
     CREATE TABLE IF NOT EXISTS sessions(
       hash TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users ON DELETE CASCADE, expires INTEGER NOT NULL
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS client_keys(
+      owner TEXT PRIMARY KEY REFERENCES users ON DELETE CASCADE,
+      hash TEXT UNIQUE NOT NULL REFERENCES sessions(hash) ON DELETE CASCADE
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS carts(
       owner TEXT PRIMARY KEY REFERENCES users ON DELETE CASCADE, revision INTEGER NOT NULL DEFAULT 0,
       lines TEXT NOT NULL DEFAULT '[]'
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS cart_limits(
+      owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, amount INTEGER NOT NULL
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS invitations(
+      owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, hash TEXT UNIQUE NOT NULL,
+      venue TEXT NOT NULL, expires INTEGER NOT NULL
     ) STRICT;
     CREATE TABLE IF NOT EXISTS previews(
       owner TEXT PRIMARY KEY REFERENCES users ON DELETE CASCADE, hash TEXT UNIQUE NOT NULL,
@@ -118,6 +129,15 @@ export function database(path) {
     const token = secret()
     run('INSERT INTO sessions VALUES(?,?,?)', digest(token), owner, Date.now() + 86400000)
     return token
+  }
+  function clientKey(id, issue) {
+    return atomic(() => {
+      run('DELETE FROM sessions WHERE hash=(SELECT hash FROM client_keys WHERE owner=?)', id)
+      if (!issue) return { revoked: true }
+      const token = session(id)
+      run('INSERT INTO client_keys VALUES(?,?)', id, digest(token))
+      return { token }
+    })
   }
   function create(profile, email = null, password = null) {
     return atomic(() => {
@@ -154,7 +174,19 @@ export function database(path) {
     run('DELETE FROM users WHERE email IS NULL AND created<?', Date.now() - 86400000)
     run('DELETE FROM previews WHERE expires<=?', Date.now())
   }
-  return { get, run, all, atomic, create, session, owner, profile, prune, close: () => db.close() }
+  return {
+    get,
+    run,
+    all,
+    atomic,
+    create,
+    session,
+    owner,
+    profile,
+    clientKey,
+    prune,
+    close: () => db.close(),
+  }
 }
 const derive = promisify(scrypt)
 async function hash(password, salt) {

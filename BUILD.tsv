@@ -2,3 +2,10 @@ ts	phase	decision	why	evidence	result
 2026-12-26T02:41:00+05:30	Scope	Check all 40 requests and independent checkout invariants	Two requests name unavailable inventory	data/intents.json	40 fixtures
 2026-12-26T02:42:00+05:30	Design	Use one transaction boundary and an official SDK client over loopback	Separate MCP and web cart logic would risk divergent checks	src/commerce.js	planned
 2026-12-26T02:43:00+05:30	Verification	Run SDK integration, eval, desktop and narrow browser workflows, then check publication	Each exercises a separate boundary	tests/	planned
+2026-12-26T02:52:00+05:30	SDK	Test all eight tools over Streamable HTTP	A direct internal call would miss protocol errors	tests/smoke.test.js	passed
+2026-12-26T02:57:00+05:30	Inventory	Preserve spice zero in schema and filters	430 source records have level zero	tests/chat.test.js	passed
+2026-12-26T03:02:00+05:30	Review	Use dish-only search, retain exact offered IDs and reject ambiguous edits	Restaurant names and duplicate item names caused wrong matches	tests/chat.test.js	seven regressions reproduced then fixed
+2026-12-26T03:04:00+05:30	Release	Pin a public release in the Node image	The Railway workspace could not attach the repository directly	ARCHITECTURE.md	initial live browser check passed
+2026-12-26T03:07:00+05:30	Group	Delegate additions without exposing host data	Contributions require both profiles and revoke existing previews	tests/group.test.js	passed
+2026-12-26T03:10:00+05:30	Identity	Separate client keys from browser sessions	Assistants need a revocable account token	tests/safety.test.js	passed
+2026-12-26T03:12:00+05:30	Benchmark	Separate correct refusals from confirmed orders	Do not turn impossible prompts into task success	eval/results.json	34 met expectations out of 40

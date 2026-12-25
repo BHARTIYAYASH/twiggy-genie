@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-25T21:28:34.545Z",
+  "generated_at": "2026-12-25T21:39:29.620Z",
   "node": "v24.13.1",
   "method": "Local HTTP/SSE, fresh bearer per case, normal streaming delays. Sum of chat turns, nearest-rank percentiles. Verification requests excluded.",
   "summary": {
@@ -19,9 +19,9 @@
     "incomplete_cases": 0,
     "mean_tool_calls": 3.525,
     "latency_ms": {
-      "mean": 294.625,
-      "p50": 271,
-      "p95": 453
+      "mean": 333.075,
+      "p50": 285,
+      "p95": 513
     },
     "external_inference_inr": 0
   },
@@ -48,7 +48,7 @@
       "eligible_dishes": 6,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 503,
+      "latency_ms": 794,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -56,36 +56,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 12,
+              "ms": 42,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 8,
+              "ms": 27,
               "ok": true,
               "detail": "5 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 8,
+              "ms": 23,
               "ok": true,
               "detail": "20 dishes at Sweet Corner 85"
             },
             {
               "name": "add_to_cart",
-              "ms": 7,
+              "ms": 24,
               "ok": true,
               "detail": "₹272"
             },
             {
               "name": "preview_order",
-              "ms": 7,
+              "ms": 17,
               "ok": true,
               "detail": "₹272"
             }
           ],
-          "latency_ms": 355,
+          "latency_ms": 612,
           "cart": {
             "revision": 1,
             "items": [
@@ -110,7 +110,7 @@
             "restaurant": "Sweet Corner 85",
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
-            "budget": 500,
+            "budget": 299,
             "requires_double_confirmation": false
           },
           "orders": [],
@@ -122,12 +122,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 7,
+              "ms": 18,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 148,
+          "latency_ms": 182,
           "cart": {
             "revision": 2,
             "items": [],
@@ -164,16 +164,16 @@
               "restaurant": "Sweet Corner 85",
               "city": "Bengaluru",
               "address": "Bengaluru city centre",
-              "budget": 500,
+              "budget": 299,
               "requires_double_confirmation": false,
-              "order_id": "TG-111efe98-23b9-4960-b6c7-76c4e29aed44",
+              "order_id": "TG-cad4da49-ef31-4c11-a6ea-1368a0d649d9",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:22.745Z"
+              "created_at": "2026-12-25T21:39:16.200Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Sweet Corner 85 for ₹272. I’ll follow the delivery here.",
-          "order_id": "TG-111efe98-23b9-4960-b6c7-76c4e29aed44"
+          "order_id": "TG-cad4da49-ef31-4c11-a6ea-1368a0d649d9"
         }
       ]
     },
@@ -195,7 +195,7 @@
       "eligible_dishes": 108,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 408,
+      "latency_ms": 513,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -203,36 +203,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 4,
+              "ms": 14,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 6,
+              "ms": 15,
               "ok": true,
               "detail": "8 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 4,
+              "ms": 13,
               "ok": true,
               "detail": "15 dishes at Desi Kitchen 74"
             },
             {
               "name": "add_to_cart",
-              "ms": 4,
+              "ms": 12,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 3,
+              "ms": 12,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 257,
+          "latency_ms": 341,
           "cart": {
             "revision": 1,
             "items": [
@@ -272,12 +272,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 8,
+              "ms": 15,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 151,
+          "latency_ms": 172,
           "cart": {
             "revision": 2,
             "items": [],
@@ -319,14 +319,14 @@
               "address": "Mumbai city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-0cd6513c-e803-402b-89e0-65ec4b8a66a8",
+              "order_id": "TG-b7dd101b-8a3a-4df1-adff-3892c63fbc5d",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:23.156Z"
+              "created_at": "2026-12-25T21:39:16.774Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Desi Kitchen 74 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-0cd6513c-e803-402b-89e0-65ec4b8a66a8"
+          "order_id": "TG-b7dd101b-8a3a-4df1-adff-3892c63fbc5d"
         }
       ]
     },
@@ -350,7 +350,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 269,
+      "latency_ms": 298,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -358,18 +358,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 10,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 9,
+              "ms": 10,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 269,
+          "latency_ms": 298,
           "cart": {
             "revision": 0,
             "items": [],
@@ -404,7 +404,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 148,
+      "latency_ms": 166,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -412,12 +412,12 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 7,
+              "ms": 13,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 148,
+          "latency_ms": 166,
           "cart": {
             "revision": 0,
             "items": [],
@@ -452,7 +452,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 310,
+      "latency_ms": 332,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -460,18 +460,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 20,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 3,
+              "ms": 13,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 310,
+          "latency_ms": 332,
           "cart": {
             "revision": 0,
             "items": [],
@@ -509,7 +509,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 173,
+      "latency_ms": 189,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -517,12 +517,12 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 2,
+              "ms": 14,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 173,
+          "latency_ms": 189,
           "cart": {
             "revision": 0,
             "items": [],
@@ -561,7 +561,7 @@
       "eligible_dishes": 146,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 417,
+      "latency_ms": 533,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -569,36 +569,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 6,
+              "ms": 17,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 14,
+              "ms": 17,
               "ok": true,
-              "detail": "18 restaurants"
+              "detail": "13 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 10,
+              "ms": 13,
               "ok": true,
               "detail": "23 dishes at Sweet Corner 85"
             },
             {
               "name": "add_to_cart",
-              "ms": 7,
+              "ms": 10,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 9,
+              "ms": 13,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 280,
+          "latency_ms": 345,
           "cart": {
             "revision": 1,
             "items": [
@@ -623,7 +623,7 @@
             "restaurant": "Sweet Corner 85",
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
-            "budget": 500,
+            "budget": 349,
             "requires_double_confirmation": false
           },
           "orders": [],
@@ -635,12 +635,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 3,
+              "ms": 19,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 137,
+          "latency_ms": 188,
           "cart": {
             "revision": 2,
             "items": [],
@@ -677,16 +677,16 @@
               "restaurant": "Sweet Corner 85",
               "city": "Bengaluru",
               "address": "Bengaluru city centre",
-              "budget": 500,
+              "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-86a46ef6-5f9a-4944-adf0-73550860a9f3",
+              "order_id": "TG-2345ef4a-dc31-44ab-8f4c-72789d65d51e",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:24.551Z"
+              "created_at": "2026-12-25T21:39:18.411Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Sweet Corner 85 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-86a46ef6-5f9a-4944-adf0-73550860a9f3"
+          "order_id": "TG-2345ef4a-dc31-44ab-8f4c-72789d65d51e"
         }
       ]
     },
@@ -707,7 +707,7 @@
       "eligible_dishes": 8,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 407,
+      "latency_ms": 507,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -715,36 +715,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 19,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 8,
+              "ms": 15,
               "ok": true,
               "detail": "3 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 7,
+              "ms": 13,
               "ok": true,
               "detail": "25 dishes at Masala Cafe 68"
             },
             {
               "name": "add_to_cart",
-              "ms": 5,
+              "ms": 14,
               "ok": true,
               "detail": "₹462"
             },
             {
               "name": "preview_order",
-              "ms": 6,
+              "ms": 11,
               "ok": true,
               "detail": "₹462"
             }
           ],
-          "latency_ms": 273,
+          "latency_ms": 336,
           "cart": {
             "revision": 1,
             "items": [
@@ -781,12 +781,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 5,
+              "ms": 12,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 134,
+          "latency_ms": 171,
           "cart": {
             "revision": 2,
             "items": [],
@@ -825,14 +825,14 @@
               "address": "Mumbai city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-3e6b38b4-ce70-4f6e-83f9-c64bc6f931cb",
+              "order_id": "TG-350c545b-5b6b-4236-8062-64ca757546e0",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:24.974Z"
+              "created_at": "2026-12-25T21:39:18.970Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Masala Cafe 68 for ₹462. I’ll follow the delivery here.",
-          "order_id": "TG-3e6b38b4-ce70-4f6e-83f9-c64bc6f931cb"
+          "order_id": "TG-350c545b-5b6b-4236-8062-64ca757546e0"
         }
       ]
     },
@@ -856,7 +856,7 @@
       "eligible_dishes": 82,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 394,
+      "latency_ms": 456,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -864,36 +864,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 4,
+              "ms": 11,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 6,
+              "ms": 13,
               "ok": true,
               "detail": "8 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 4,
+              "ms": 11,
               "ok": true,
               "detail": "6 dishes at Dragon Express 9"
             },
             {
               "name": "add_to_cart",
-              "ms": 4,
+              "ms": 10,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 244,
+          "latency_ms": 295,
           "cart": {
             "revision": 1,
             "items": [
@@ -932,12 +932,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 7,
+              "ms": 14,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 150,
+          "latency_ms": 161,
           "cart": {
             "revision": 2,
             "items": [],
@@ -978,14 +978,14 @@
               "address": "Delhi city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-82d31dd7-3caa-4f13-b4da-5a0cb0f692cf",
+              "order_id": "TG-dbe1982b-084a-408b-85ec-15632d9f5986",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:25.371Z"
+              "created_at": "2026-12-25T21:39:19.465Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Dragon Express 9 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-82d31dd7-3caa-4f13-b4da-5a0cb0f692cf"
+          "order_id": "TG-dbe1982b-084a-408b-85ec-15632d9f5986"
         }
       ]
     },
@@ -1009,7 +1009,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 243,
+      "latency_ms": 254,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1017,18 +1017,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 3,
+              "ms": 10,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 6,
+              "ms": 10,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 243,
+          "latency_ms": 254,
           "cart": {
             "revision": 0,
             "items": [],
@@ -1063,7 +1063,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 76,
+      "latency_ms": 95,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1071,12 +1071,12 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 2,
+              "ms": 11,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 76,
+          "latency_ms": 95,
           "cart": {
             "revision": 0,
             "items": [],
@@ -1114,7 +1114,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 268,
+      "latency_ms": 299,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1122,18 +1122,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 10,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 4,
+              "ms": 13,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 268,
+          "latency_ms": 299,
           "cart": {
             "revision": 0,
             "items": [],
@@ -1171,7 +1171,7 @@
       "eligible_dishes": 36,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 419,
+      "latency_ms": 439,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1179,36 +1179,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 6,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 10,
               "ok": true,
               "detail": "5 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 7,
+              "ms": 9,
               "ok": true,
               "detail": "16 dishes at Desi Cafe 55"
             },
             {
               "name": "add_to_cart",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "₹100"
             },
             {
               "name": "preview_order",
-              "ms": 5,
+              "ms": 8,
               "ok": true,
               "detail": "₹100"
             }
           ],
-          "latency_ms": 270,
+          "latency_ms": 290,
           "cart": {
             "revision": 1,
             "items": [
@@ -1235,7 +1235,7 @@
             "restaurant": "Desi Cafe 55",
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
-            "budget": 500,
+            "budget": 149,
             "requires_double_confirmation": false
           },
           "orders": [],
@@ -1247,7 +1247,7 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 9,
+              "ms": 11,
               "ok": true,
               "detail": "PLACED"
             }
@@ -1291,16 +1291,16 @@
               "restaurant": "Desi Cafe 55",
               "city": "Bengaluru",
               "address": "Bengaluru city centre",
-              "budget": 500,
+              "budget": 149,
               "requires_double_confirmation": false,
-              "order_id": "TG-b7f73c22-053d-4326-8712-d5f05648fd2e",
+              "order_id": "TG-557f1b53-0d34-4c43-abc0-1cd38ecf9913",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:26.424Z"
+              "created_at": "2026-12-25T21:39:20.624Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Desi Cafe 55 for ₹100. I’ll follow the delivery here.",
-          "order_id": "TG-b7f73c22-053d-4326-8712-d5f05648fd2e"
+          "order_id": "TG-557f1b53-0d34-4c43-abc0-1cd38ecf9913"
         }
       ]
     },
@@ -1325,7 +1325,7 @@
       "eligible_dishes": 166,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 360,
+      "latency_ms": 414,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1333,36 +1333,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 8,
+              "ms": 12,
               "ok": true,
               "detail": "15 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "16 dishes at Spice Point 50"
             },
             {
               "name": "add_to_cart",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "₹204"
             },
             {
               "name": "preview_order",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "₹204"
             }
           ],
-          "latency_ms": 224,
+          "latency_ms": 252,
           "cart": {
             "revision": 1,
             "items": [
@@ -1390,7 +1390,7 @@
             "restaurant": "Spice Point 50",
             "city": "Mumbai",
             "address": "Mumbai city centre",
-            "budget": 500,
+            "budget": 349,
             "requires_double_confirmation": false
           },
           "orders": [],
@@ -1402,12 +1402,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 4,
+              "ms": 16,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 136,
+          "latency_ms": 162,
           "cart": {
             "revision": 2,
             "items": [],
@@ -1447,16 +1447,16 @@
               "restaurant": "Spice Point 50",
               "city": "Mumbai",
               "address": "Mumbai city centre",
-              "budget": 500,
+              "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-2361570d-f49e-4d8b-80b9-a5c8ef899e7e",
+              "order_id": "TG-27641a03-bcd1-4e08-bb9a-dc7773b460d5",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:26.793Z"
+              "created_at": "2026-12-25T21:39:21.053Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Spice Point 50 for ₹204. I’ll follow the delivery here.",
-          "order_id": "TG-2361570d-f49e-4d8b-80b9-a5c8ef899e7e"
+          "order_id": "TG-27641a03-bcd1-4e08-bb9a-dc7773b460d5"
         }
       ]
     },
@@ -1477,7 +1477,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 239,
+      "latency_ms": 253,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1485,18 +1485,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 4,
+              "ms": 10,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 239,
+          "latency_ms": 253,
           "cart": {
             "revision": 0,
             "items": [],
@@ -1534,7 +1534,7 @@
       "eligible_dishes": 127,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 410,
+      "latency_ms": 464,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1542,36 +1542,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 6,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 12,
               "ok": true,
               "detail": "10 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 7,
+              "ms": 9,
               "ok": true,
               "detail": "16 dishes at Tadka House 106"
             },
             {
               "name": "add_to_cart",
-              "ms": 7,
+              "ms": 9,
               "ok": true,
               "detail": "₹483"
             },
             {
               "name": "preview_order",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "₹483"
             }
           ],
-          "latency_ms": 260,
+          "latency_ms": 285,
           "cart": {
             "revision": 1,
             "items": [
@@ -1610,12 +1610,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 9,
+              "ms": 13,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 150,
+          "latency_ms": 179,
           "cart": {
             "revision": 2,
             "items": [],
@@ -1656,14 +1656,14 @@
               "address": "Hyderabad city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-02ad7f54-7571-49ee-8468-a3a8e9b09049",
+              "order_id": "TG-412c7917-a7ac-4e73-b2d4-d209e0f51bb1",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:27.464Z"
+              "created_at": "2026-12-25T21:39:21.797Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Tadka House 106 for ₹483. I’ll follow the delivery here.",
-          "order_id": "TG-02ad7f54-7571-49ee-8468-a3a8e9b09049"
+          "order_id": "TG-412c7917-a7ac-4e73-b2d4-d209e0f51bb1"
         }
       ]
     },
@@ -1687,7 +1687,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 243,
+      "latency_ms": 252,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1695,18 +1695,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 6,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 13,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 243,
+          "latency_ms": 252,
           "cart": {
             "revision": 0,
             "items": [],
@@ -1741,7 +1741,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 85,
+      "latency_ms": 98,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1749,12 +1749,12 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 11,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 85,
+          "latency_ms": 98,
           "cart": {
             "revision": 0,
             "items": [],
@@ -1792,7 +1792,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 276,
+      "latency_ms": 284,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1800,18 +1800,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 5,
+              "ms": 10,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 276,
+          "latency_ms": 284,
           "cart": {
             "revision": 0,
             "items": [],
@@ -1849,7 +1849,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 261,
+      "latency_ms": 284,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1857,18 +1857,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 3,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 5,
+              "ms": 8,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 261,
+          "latency_ms": 284,
           "cart": {
             "revision": 0,
             "items": [],
@@ -1907,7 +1907,7 @@
       "eligible_dishes": 146,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 366,
+      "latency_ms": 412,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1915,36 +1915,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 4,
+              "ms": 11,
               "ok": true,
-              "detail": "16 restaurants"
+              "detail": "13 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 3,
+              "ms": 9,
               "ok": true,
               "detail": "17 dishes at Dosa Cafe 21"
             },
             {
               "name": "add_to_cart",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "₹92"
             },
             {
               "name": "preview_order",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "₹92"
             }
           ],
-          "latency_ms": 214,
+          "latency_ms": 250,
           "cart": {
             "revision": 1,
             "items": [
@@ -1972,7 +1972,7 @@
             "restaurant": "Dosa Cafe 21",
             "city": "Delhi",
             "address": "Delhi city centre",
-            "budget": 500,
+            "budget": 349,
             "requires_double_confirmation": false
           },
           "orders": [],
@@ -1984,12 +1984,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 10,
+              "ms": 11,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 152,
+          "latency_ms": 162,
           "cart": {
             "revision": 2,
             "items": [],
@@ -2029,16 +2029,16 @@
               "restaurant": "Dosa Cafe 21",
               "city": "Delhi",
               "address": "Delhi city centre",
-              "budget": 500,
+              "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-81c20038-6174-47bd-ab97-4c42d97ce1dc",
+              "order_id": "TG-663d3c7c-78d9-4887-a228-85eecb848d7c",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:28.725Z"
+              "created_at": "2026-12-25T21:39:23.199Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Dosa Cafe 21 for ₹92. I’ll follow the delivery here.",
-          "order_id": "TG-81c20038-6174-47bd-ab97-4c42d97ce1dc"
+          "order_id": "TG-663d3c7c-78d9-4887-a228-85eecb848d7c"
         }
       ]
     },
@@ -2059,7 +2059,7 @@
       "eligible_dishes": 6,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 453,
+      "latency_ms": 508,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2067,36 +2067,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 3,
+              "ms": 9,
               "ok": true,
               "detail": "3 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "25 dishes at Masala Point 100"
             },
             {
               "name": "add_to_cart",
-              "ms": 3,
+              "ms": 10,
               "ok": true,
               "detail": "₹456"
             },
             {
               "name": "preview_order",
-              "ms": 4,
+              "ms": 8,
               "ok": true,
               "detail": "₹456"
             }
           ],
-          "latency_ms": 303,
+          "latency_ms": 346,
           "cart": {
             "revision": 1,
             "items": [
@@ -2133,12 +2133,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 8,
+              "ms": 9,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 150,
+          "latency_ms": 162,
           "cart": {
             "revision": 2,
             "items": [],
@@ -2177,14 +2177,14 @@
               "address": "Hyderabad city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-af63dc51-7511-42dc-9897-20604c79e42f",
+              "order_id": "TG-a6ec3b4d-5448-4566-886a-99b4dd6ee7b8",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:29.188Z"
+              "created_at": "2026-12-25T21:39:23.728Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Masala Point 100 for ₹456. I’ll follow the delivery here.",
-          "order_id": "TG-af63dc51-7511-42dc-9897-20604c79e42f"
+          "order_id": "TG-a6ec3b4d-5448-4566-886a-99b4dd6ee7b8"
         }
       ]
     },
@@ -2208,7 +2208,7 @@
       "eligible_dishes": 105,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 372,
+      "latency_ms": 419,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2216,36 +2216,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 3,
+              "ms": 9,
               "ok": true,
               "detail": "10 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 3,
+              "ms": 8,
               "ok": true,
               "detail": "17 dishes at Chaat Point 23"
             },
             {
               "name": "add_to_cart",
-              "ms": 4,
+              "ms": 8,
               "ok": true,
               "detail": "₹151"
             },
             {
               "name": "preview_order",
-              "ms": 4,
+              "ms": 7,
               "ok": true,
               "detail": "₹151"
             }
           ],
-          "latency_ms": 223,
+          "latency_ms": 268,
           "cart": {
             "revision": 1,
             "items": [
@@ -2285,12 +2285,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 149,
+          "latency_ms": 151,
           "cart": {
             "revision": 2,
             "items": [],
@@ -2332,14 +2332,14 @@
               "address": "Pune city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-8bd589b4-c1e5-45a5-8d91-9a9d55b18e8c",
+              "order_id": "TG-f4c5e5e2-0d60-421c-b399-076ccfabea36",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:29.574Z"
+              "created_at": "2026-12-25T21:39:24.175Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Chaat Point 23 for ₹151. I’ll follow the delivery here.",
-          "order_id": "TG-8bd589b4-c1e5-45a5-8d91-9a9d55b18e8c"
+          "order_id": "TG-f4c5e5e2-0d60-421c-b399-076ccfabea36"
         }
       ]
     },
@@ -2363,7 +2363,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 225,
+      "latency_ms": 252,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2371,18 +2371,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 3,
+              "ms": 7,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 3,
+              "ms": 8,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 225,
+          "latency_ms": 252,
           "cart": {
             "revision": 0,
             "items": [],
@@ -2417,7 +2417,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 83,
+      "latency_ms": 98,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2425,12 +2425,12 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 6,
+              "ms": 10,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 83,
+          "latency_ms": 98,
           "cart": {
             "revision": 0,
             "items": [],
@@ -2468,7 +2468,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 242,
+      "latency_ms": 258,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2476,18 +2476,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 4,
+              "ms": 8,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 242,
+          "latency_ms": 258,
           "cart": {
             "revision": 0,
             "items": [],
@@ -2525,7 +2525,7 @@
       "eligible_dishes": 22,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 395,
+      "latency_ms": 436,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2533,36 +2533,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 4,
+              "ms": 8,
               "ok": true,
               "detail": "3 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "15 dishes at Sweet Co 111"
             },
             {
               "name": "add_to_cart",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "₹126"
             },
             {
               "name": "preview_order",
-              "ms": 3,
+              "ms": 9,
               "ok": true,
               "detail": "₹126"
             }
           ],
-          "latency_ms": 258,
+          "latency_ms": 287,
           "cart": {
             "revision": 1,
             "items": [
@@ -2590,7 +2590,7 @@
             "restaurant": "Sweet Co 111",
             "city": "Delhi",
             "address": "Delhi city centre",
-            "budget": 500,
+            "budget": 149,
             "requires_double_confirmation": false
           },
           "orders": [],
@@ -2602,12 +2602,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 4,
+              "ms": 10,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 137,
+          "latency_ms": 149,
           "cart": {
             "revision": 2,
             "items": [],
@@ -2647,16 +2647,16 @@
               "restaurant": "Sweet Co 111",
               "city": "Delhi",
               "address": "Delhi city centre",
-              "budget": 500,
+              "budget": 149,
               "requires_double_confirmation": false,
-              "order_id": "TG-433a95ea-1eff-4899-97ed-afb8d472ad17",
+              "order_id": "TG-05e29924-4a6c-497d-b801-6486a7a70d4f",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:30.561Z"
+              "created_at": "2026-12-25T21:39:25.272Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Sweet Co 111 for ₹126. I’ll follow the delivery here.",
-          "order_id": "TG-433a95ea-1eff-4899-97ed-afb8d472ad17"
+          "order_id": "TG-05e29924-4a6c-497d-b801-6486a7a70d4f"
         }
       ]
     },
@@ -2681,7 +2681,7 @@
       "eligible_dishes": 138,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 428,
+      "latency_ms": 463,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2689,36 +2689,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 7,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 11,
               "ok": true,
               "detail": "14 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "21 dishes at Dosa Darbar 58"
             },
             {
               "name": "add_to_cart",
-              "ms": 5,
+              "ms": 8,
               "ok": true,
               "detail": "₹272"
             },
             {
               "name": "preview_order",
-              "ms": 5,
+              "ms": 7,
               "ok": true,
               "detail": "₹272"
             }
           ],
-          "latency_ms": 291,
+          "latency_ms": 314,
           "cart": {
             "revision": 1,
             "items": [
@@ -2743,7 +2743,7 @@
             "restaurant": "Dosa Darbar 58",
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
-            "budget": 500,
+            "budget": 349,
             "requires_double_confirmation": false
           },
           "orders": [],
@@ -2755,12 +2755,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 8,
+              "ms": 9,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 137,
+          "latency_ms": 149,
           "cart": {
             "revision": 2,
             "items": [],
@@ -2797,16 +2797,16 @@
               "restaurant": "Dosa Darbar 58",
               "city": "Hyderabad",
               "address": "Hyderabad city centre",
-              "budget": 500,
+              "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-7caca195-6b59-485d-9e76-0aac88d7b65f",
+              "order_id": "TG-23ee770a-97cc-4132-b42d-82c4590c1008",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:31.001Z"
+              "created_at": "2026-12-25T21:39:25.751Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Dosa Darbar 58 for ₹272. I’ll follow the delivery here.",
-          "order_id": "TG-7caca195-6b59-485d-9e76-0aac88d7b65f"
+          "order_id": "TG-23ee770a-97cc-4132-b42d-82c4590c1008"
         }
       ]
     },
@@ -2827,7 +2827,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 256,
+      "latency_ms": 260,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2835,18 +2835,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 6,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 5,
+              "ms": 7,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 256,
+          "latency_ms": 260,
           "cart": {
             "revision": 0,
             "items": [],
@@ -2884,7 +2884,7 @@
       "eligible_dishes": 111,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 480,
+      "latency_ms": 482,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2892,31 +2892,31 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 17,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 13,
+              "ms": 9,
               "ok": true,
               "detail": "9 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 8,
+              "ms": 7,
               "ok": true,
               "detail": "9 dishes at Tiffin Junction 90"
             },
             {
               "name": "add_to_cart",
-              "ms": 4,
+              "ms": 7,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 3,
+              "ms": 7,
               "ok": true,
               "detail": "₹341"
             }
@@ -2958,12 +2958,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 7,
+              "ms": 9,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 178,
+          "latency_ms": 180,
           "cart": {
             "revision": 2,
             "items": [],
@@ -3002,14 +3002,14 @@
               "address": "Chennai city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-f58bf5ef-43d9-4c24-bd7d-07d60175d0a3",
+              "order_id": "TG-0e060718-b199-4505-9afc-58f06d88232c",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:31.723Z"
+              "created_at": "2026-12-25T21:39:26.499Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Tiffin Junction 90 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-f58bf5ef-43d9-4c24-bd7d-07d60175d0a3"
+          "order_id": "TG-0e060718-b199-4505-9afc-58f06d88232c"
         }
       ]
     },
@@ -3033,7 +3033,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 238,
+      "latency_ms": 254,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3041,18 +3041,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 6,
+              "ms": 7,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 238,
+          "latency_ms": 254,
           "cart": {
             "revision": 0,
             "items": [],
@@ -3087,7 +3087,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 84,
+      "latency_ms": 85,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3095,12 +3095,12 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 6,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 84,
+          "latency_ms": 85,
           "cart": {
             "revision": 0,
             "items": [],
@@ -3138,7 +3138,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 226,
+      "latency_ms": 254,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3146,18 +3146,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 3,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 3,
+              "ms": 7,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 226,
+          "latency_ms": 254,
           "cart": {
             "revision": 0,
             "items": [],
@@ -3195,7 +3195,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 272,
+      "latency_ms": 285,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3203,18 +3203,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 4,
+              "ms": 7,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 272,
+          "latency_ms": 285,
           "cart": {
             "revision": 0,
             "items": [],
@@ -3253,7 +3253,7 @@
       "eligible_dishes": 184,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 391,
+      "latency_ms": 403,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3261,36 +3261,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 5,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 9,
+              "ms": 10,
               "ok": true,
-              "detail": "19 restaurants"
+              "detail": "15 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 11,
+              "ms": 8,
               "ok": true,
               "detail": "17 dishes at Green Cafe 77"
             },
             {
               "name": "add_to_cart",
-              "ms": 7,
+              "ms": 8,
               "ok": true,
               "detail": "₹143"
             },
             {
               "name": "preview_order",
-              "ms": 6,
+              "ms": 9,
               "ok": true,
               "detail": "₹143"
             }
           ],
-          "latency_ms": 241,
+          "latency_ms": 254,
           "cart": {
             "revision": 1,
             "items": [
@@ -3318,7 +3318,7 @@
             "restaurant": "Green Cafe 77",
             "city": "Pune",
             "address": "Pune city centre",
-            "budget": 500,
+            "budget": 349,
             "requires_double_confirmation": false
           },
           "orders": [],
@@ -3330,12 +3330,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 9,
+              "ms": 11,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 150,
+          "latency_ms": 149,
           "cart": {
             "revision": 2,
             "items": [],
@@ -3375,16 +3375,16 @@
               "restaurant": "Green Cafe 77",
               "city": "Pune",
               "address": "Pune city centre",
-              "budget": 500,
+              "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-f860606a-4c85-4d24-a1d0-fe9219e45e98",
+              "order_id": "TG-2b9e02f9-1118-4a91-9cdd-3b52a644df69",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:33.004Z"
+              "created_at": "2026-12-25T21:39:27.879Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Green Cafe 77 for ₹143. I’ll follow the delivery here.",
-          "order_id": "TG-f860606a-4c85-4d24-a1d0-fe9219e45e98"
+          "order_id": "TG-2b9e02f9-1118-4a91-9cdd-3b52a644df69"
         }
       ]
     },
@@ -3405,7 +3405,7 @@
       "eligible_dishes": 13,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 408,
+      "latency_ms": 480,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3413,36 +3413,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 4,
+              "ms": 9,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 3,
+              "ms": 9,
               "ok": true,
               "detail": "4 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 3,
+              "ms": 8,
               "ok": true,
               "detail": "25 dishes at Grill Darbar 108"
             },
             {
               "name": "add_to_cart",
-              "ms": 3,
+              "ms": 7,
               "ok": true,
               "detail": "₹456"
             },
             {
               "name": "preview_order",
-              "ms": 4,
+              "ms": 7,
               "ok": true,
               "detail": "₹456"
             }
           ],
-          "latency_ms": 272,
+          "latency_ms": 332,
           "cart": {
             "revision": 1,
             "items": [
@@ -3479,12 +3479,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 4,
+              "ms": 10,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 136,
+          "latency_ms": 148,
           "cart": {
             "revision": 2,
             "items": [],
@@ -3523,14 +3523,14 @@
               "address": "Chennai city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-5622bd86-a795-4e2f-a742-f0810e3c6eac",
+              "order_id": "TG-0b999da9-4ae0-42e1-bbd3-46523dbf6c08",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:33.428Z"
+              "created_at": "2026-12-25T21:39:28.379Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Grill Darbar 108 for ₹456. I’ll follow the delivery here.",
-          "order_id": "TG-5622bd86-a795-4e2f-a742-f0810e3c6eac"
+          "order_id": "TG-0b999da9-4ae0-42e1-bbd3-46523dbf6c08"
         }
       ]
     },
@@ -3554,7 +3554,7 @@
       "eligible_dishes": 133,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 368,
+      "latency_ms": 415,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3562,36 +3562,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 4,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 3,
+              "ms": 11,
               "ok": true,
               "detail": "12 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 2,
+              "ms": 7,
               "ok": true,
               "detail": "11 dishes at Sweet Corner 85"
             },
             {
               "name": "add_to_cart",
-              "ms": 2,
+              "ms": 7,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 2,
+              "ms": 7,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 245,
+          "latency_ms": 270,
           "cart": {
             "revision": 1,
             "items": [
@@ -3628,12 +3628,12 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 2,
+              "ms": 9,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 123,
+          "latency_ms": 145,
           "cart": {
             "revision": 2,
             "items": [],
@@ -3672,14 +3672,14 @@
               "address": "Bengaluru city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-8373414b-75dc-40a1-83b5-b2a3286d9a98",
+              "order_id": "TG-d0ecf0e6-f87b-4865-825c-d2a9316ff62c",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:28:33.811Z"
+              "created_at": "2026-12-25T21:39:28.816Z"
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Sweet Corner 85 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-8373414b-75dc-40a1-83b5-b2a3286d9a98"
+          "order_id": "TG-d0ecf0e6-f87b-4865-825c-d2a9316ff62c"
         }
       ]
     },
@@ -3703,7 +3703,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 231,
+      "latency_ms": 254,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3711,18 +3711,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 2,
+              "ms": 7,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 2,
+              "ms": 7,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 231,
+          "latency_ms": 254,
           "cart": {
             "revision": 0,
             "items": [],
@@ -3757,7 +3757,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 87,
+      "latency_ms": 99,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3765,12 +3765,12 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 10,
+              "ms": 16,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 87,
+          "latency_ms": 99,
           "cart": {
             "revision": 0,
             "items": [],
@@ -3808,7 +3808,7 @@
       "eligible_dishes": 0,
       "violations": [],
       "tool_calls": 2,
-      "latency_ms": 271,
+      "latency_ms": 282,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3816,18 +3816,18 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 6,
+              "ms": 8,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 8,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 271,
+          "latency_ms": 282,
           "cart": {
             "revision": 0,
             "items": [],

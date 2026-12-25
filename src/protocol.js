@@ -59,6 +59,8 @@ const order = {
 }
 const filters = {
   query: str,
+  dish_only: bool,
+  meal_only: bool,
   cuisine: str,
   city: str,
   restaurant_id,
@@ -100,7 +102,7 @@ export const tools = {
     true,
   ),
   add_to_cart: tool(
-    'Add a dish by dish_id, set quantity, remove it, swap replace_dish_id for dish_id, or clear the cart. All operations except clear require dish_id. Use max_total for a tighter cap. Invalidates previews.',
+    'Add a dish by dish_id, set quantity, remove it, swap replace_dish_id for dish_id, or clear the cart. All operations except clear require dish_id. Use max_total for a tighter cap that lasts until the cart is emptied. Invalidates previews.',
     {
       dish_id: dish_id.optional(),
       quantity: z.int().min(1).max(50).optional(),

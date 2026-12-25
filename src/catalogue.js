@@ -61,9 +61,12 @@ export function listings(p, f = {}, menuId) {
       r.rating < (f.min_rating ?? 0)
     )
       continue
+    if (f.meal_only && r.cuisine === 'Desserts') continue
     const query = f.query?.trim()
     const whole =
-      !query || contains(r.name, query) || contains(r.cuisine, query) || r.id === query.toUpperCase()
+      !query ||
+      (!f.dish_only &&
+        (contains(r.name, query) || contains(r.cuisine, query) || r.id === query.toUpperCase()))
     const items = []
     for (const d of menus.get(r.id)) {
       if (!whole && !contains(d.name, query) && d.id !== query.toUpperCase()) continue

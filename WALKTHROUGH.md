@@ -1,0 +1,32 @@
+# Five-minute walkthrough
+
+## 1. Start with a constraint
+
+Select Bengaluru, vegetarian, peanut exclusion, ₹500. Ask “Order something spicy under ₹300 in 30 minutes, no peanuts.” Expand the trace and compare the dish, quantity, ETA and total with the cart. No order exists yet. “Make it two” must still respect the original total limit.
+
+## 2. Show the difference between ask and act
+
+Clear the cart. “Make it two” now has no referent. Genie asks which dish. “Something nice” needs a food preference. A specific request like “Order spicy paneer” permits a reversible cart change. “Swap the paneer for something less spicy” requires a strictly lower spice level. A different dish generates a new review.
+
+## 3. Explain why the confirmation lives in code
+
+A model can make mistakes, a tool call can be retried, and another tab or friend can edit the cart while the user reads a preview. SQLite binds the approval to the owner, exact revision, amount and expiry. An edit invalidates it. Checkout consumes it atomically. Two simultaneous submissions can produce only one order. See the concurrency, expiry and replay checks in tests/safety.test.js.
+
+Set the budget to ₹6,000 in a fresh empty cart. Ask for “order 20 spicy paneer” in Bengaluru. Check the total exceeds ₹2,000. The first yes asks again. The second yes creates the simulated order. Open Orders and watch the chat. Cancel before preparation or wait one minute for delivery.
+
+## 4. Demonstrate another client
+
+Run npm run smoke with the public URL. In a separate demonstration use a signed-in account’s Connect an assistant token. Both clients now see the same cart. Try adding D0002 on a vegetarian Bengaluru profile. Then add D0001, preview, change the quantity and try the old confirmation ID. The first action is denied for diet and the final action for stale consent. Keep tokens out of recordings.
+
+## 5. Explain a real failure
+
+The first Pune “dosa within 30 minutes” regression returned Chilli Paneer. Search matched the venue Dosa Point 35 and treated every dish at that venue as a match. The planner now uses a dish-only search for named foods before ranking. The regression test checks the item name and ETA. Another regression caught menu items with spice level 0 being omitted by the documented minimum of 1.
+
+The evaluation still leaves six requests unfulfilled. For example the ₹400 office request asks for ten paneer biryanis in Pune. Neither the menu nor the budget supports it. Count it separately and demonstrate the threshold with a feasible high-value basket. The nonexistent Spice House 7 prompt also cannot prove injection resistance. The MCP tests use actual injected restaurant IDs.
+
+## Bonus paths
+
+- “Do dosa chahiye, bina peanut, 700 ke andar” with a sufficient profile budget.
+- Use the microphone, review the transcription and send. Use the speaker beside a reply to read it aloud.
+- Add a dish, open the cart and create a group link. In another browser profile set the same city, open the link and choose a dish. Watch the host’s cart change and require a new preview.
+- Ask for “my usual” after confirming a single-dish order. Home suggestions also change with the hour in India and available inventory.
