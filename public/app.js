@@ -65,7 +65,11 @@ async function request(route, body) {
   try {
     r = await fetch('/api/' + route, {
       method: body ? 'POST' : 'GET',
-      headers: { 'Content-Type': 'application/json', 'X-Genie-Chat': thread },
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Genie-Chat': thread,
+        ...(body && me?.session_tag ? { 'X-Genie-Session': me.session_tag } : {}),
+      },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(30000),
     })
@@ -74,6 +78,7 @@ async function request(route, body) {
   }
   if (!r.ok) {
     const info = await r.json().catch(() => null)
+    if (info?.code === 'CHANGED_SESSION') location.reload()
     throw Object.assign(Error(info?.message || 'Genie is temporarily unavailable. Try again shortly.'), {
       status: r.status,
     })
@@ -457,7 +462,11 @@ async function mutate(route, args) {
     busy(false)
   }
 }
-function update({ cart, orders }) {
+function update({ cart, orders, session_tag }) {
+  if (session_tag && session_tag !== me.session_tag) {
+    location.reload()
+    return
+  }
   if (!cart || !orders || cart.revision < me.cart.revision) return
   if (me.cart.revision !== cart.revision) invalidate()
   for (const o of orders) {
@@ -571,7 +580,12 @@ async function chat(text, label = text) {
             line.textContent = [data.name, data.code, data.detail, data.ms + ' ms']
               .filter(Boolean)
               .join(' · ')
-          } else line.textContent = [data.model, data.status, data.ms + ' ms'].join(' · ')
+          } else
+            line.textContent = [
+              data.model,
+              data.agreement === false ? 'catalogue match corrected model' : data.status,
+              data.ms + ' ms',
+            ].join(' · ')
           trace.append(line)
           trace.querySelector('summary').textContent = count + ' MCP checks · ' + ms + ' ms'
         }
@@ -716,11 +730,15 @@ async function sync() {
   home()
   update(me)
   source = new EventSource('/api/events')
+  localStorage.setItem('genie-session', me.session_tag)
   source.onopen = () => ($('#connection').hidden = true)
   source.onerror = () => ($('#connection').hidden = false)
   source.addEventListener('state', (e) => update(JSON.parse(e.data)))
   await ui.joinGroup()
 }
+window.addEventListener('storage', (e) => {
+  if (e.key === 'genie-session' && me && e.newValue !== me.session_tag) location.reload()
+})
 window.addEventListener('hashchange', () => ui.joinGroup())
 sync().catch((e) => {
   toast(e.message)

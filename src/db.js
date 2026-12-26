@@ -94,6 +94,9 @@ export function database(path) {
       owner TEXT PRIMARY KEY REFERENCES users ON DELETE CASCADE, revision INTEGER NOT NULL DEFAULT 0,
       lines TEXT NOT NULL DEFAULT '[]'
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS cart_rules(
+      owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, rules TEXT NOT NULL
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS cart_limits(
       owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, amount INTEGER NOT NULL
     ) STRICT;

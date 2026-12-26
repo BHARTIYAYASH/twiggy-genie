@@ -104,7 +104,15 @@ export function ideas(profile, lastOrder, hour) {
       title: dish.name + (lastOrder.items.length > 1 ? ' + ' + (lastOrder.items.length - 1) : ''),
       subtitle: lastOrder.restaurant,
       message: 'Order my usual',
-      dish,
+      dish: {
+        ...dish,
+        allergens: [...new Set(lastOrder.items.flatMap((x) => x.allergens))],
+        veg_type: ['nonveg', 'egg', 'veg'].find((type) =>
+          lastOrder.items.some((x) => x.veg_type === type),
+        ),
+        jain_friendly: lastOrder.items.every((x) => x.jain_friendly),
+        spice_level: Math.max(...lastOrder.items.map((x) => x.spice_level)),
+      },
       restaurant,
       order: lastOrder,
     })
@@ -131,7 +139,12 @@ async function select(state, call, dish, edit, filters) {
   const menu = await call('get_menu', { restaurant_id: dish.restaurant_id })
   if (!menu.is_open || !menu.dishes.some((d) => d.id === dish.id && d.price === dish.price))
     return refuse('That dish is no longer available at this price. Try a different restaurant?')
-  await call('add_to_cart', { ...edit, dish_id: dish.id })
+  await call('add_to_cart', {
+    ...edit,
+    diet: filters?.diet,
+    exclude_allergens: filters?.exclude_allergens,
+    dish_id: dish.id,
+  })
   state.filters = filters
   return preview(state, await call('preview_order'))
 }
@@ -283,7 +296,7 @@ async function turn(message, state, p, call, interpret) {
   }
   if (/^(no|no thanks|stop|nah|nahi|cancel)[.! ]*$/.test(text))
     return { kind: 'paused', text: 'I haven’t placed anything. You can edit your cart or clear it.' }
-  if (/\b(track|status|where is|kahan hai|cancel (my |the )?order)\b/.test(text)) {
+  if (/\b(track|status|where is|kahan hai|cancel (my |the )?(last )?order)\b/.test(text)) {
     const current = await call('track_order')
     const order = /^(please )?cancel (my |the )?(last )?order( please)?[.! ]*$/.test(text)
       ? await call('cancel_order', { order_id: current.order_id })
@@ -446,7 +459,9 @@ async function turn(message, state, p, call, interpret) {
       dish_id: target.id,
       quantity,
       expected_revision: cart.revision,
-      max_total: costLimit < p.budget ? costLimit : undefined,
+      max_total: req.cap,
+      diet: filters.diet,
+      exclude_allergens: filters.exclude_allergens,
     })
     if (!next.items.length) return { kind: 'cleared', text: 'Removed. Your cart is empty.' }
     return preview(state, await call('preview_order'))
@@ -487,7 +502,10 @@ async function turn(message, state, p, call, interpret) {
     operation: swap ? 'swap' : 'add',
     replace_dish_id: swap ? target.id : undefined,
     quantity,
-    max_total: costLimit < p.budget ? costLimit : undefined,
+    max_total:
+      req.cap !== undefined || cart.max_total != null
+        ? Math.min(req.cap ?? Infinity, cart.max_total ?? Infinity)
+        : undefined,
     expected_revision: cart.revision,
   }
   const locked = cart.items.length > (swap ? 1 : 0)

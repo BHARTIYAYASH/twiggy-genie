@@ -6,6 +6,8 @@ The critical boundary is the transaction that changes a cart or creates an order
 flowchart TD
     A["External assistant"] -->|Bearer| M["Streamable HTTP /mcp"]
     B["Genie web client"] -->|Chat| P["Planner and SDK client"]
+    P -->|Unclear food| L["Bounded language interpreter"]
+    L -->|Validated hints| P
     P -->|Loopback bearer| M
     B -->|Profile and cart| H["HTTP API"]
     M --> C["Commerce transactions"]
@@ -20,7 +22,7 @@ flowchart TD
 
 - Use one process for this dataset. 120 restaurants and 3,000 dishes fit in immutable lookup maps. Node's SQLite interface serializes short transactions. No transaction awaits a network call. A managed relational store with row locks would be appropriate for multiple replicas.
 - Keep restaurant IDs and dish IDs unchanged. Project restaurant records onto approved fields when loading them. Descriptions never enter the planner, search index, MCP output or DOM. The adapter uses typed Zod input and output schemas, structuredContent and a serialized text result.
-- Use the official SDK for client and server. Each stateless Streamable HTTP POST binds to the authenticated owner. The service uses JSON responses, with no persistent MCP session or standalone event stream. GET returns 405 after authentication. Chat tokens and tracking use separate SSE routes.
+- Use the official SDK for client and server. Each stateless Streamable HTTP POST binds to the authenticated owner. The service uses JSON responses, with no persistent MCP session or standalone event stream. GET returns 405 after authentication. Chat progress and tracking use separate SSE routes.
 - Use an explicit planner for this finite catalogue. The planner recognizes foods, optional quantities, meal type, exclusions, price, time, named venues and references. It issues the same remote tools a third-party assistant uses. It does not receive credentials, search fixtures or expected answers. Service-side code supplies the bearer on the loopback connection.
 - Store a profile as validated JSON and cart lines as dish IDs and quantities. An order gets a complete immutable bill snapshot. Prices and ETA are recomputed from source records at checkout. The only mutable order field is cancellation time.
 
@@ -45,12 +47,20 @@ The challenge is persisted on the first attempt above ₹2,000 even if the first
 
 A 15-minute group invitation is an add-only capability for the host's restaurant. The URL fragment is read by the browser and submitted in JSON. No address or order history is returned to invitees. The joiner and host must be in the same city. Menu and add both enforce both profiles' dish restrictions, the guest's per-dish budget and the host's remaining cart cap. A contribution forces fresh host approval. The host can rotate or revoke a link. Changing venue, emptying the cart, updating the profile and checkout revoke it. Each person should declare allergies in their own profile.
 
+## Language boundary and state
+
+The browser generates an independent conversation ID on load and on Home. The server keys conversation state by the session digest and that ID. An explicit reset deletes only the matching stored preview. A new page cannot approve a previous page's quote. An opaque session and profile fingerprint detects stale browser writes. SQLite retains price and dietary restrictions on the cart across conversations, quantity edits, group invites and generic MCP clients. A profile change can invalidate the cart. Emptying it removes these additional restrictions.
+
+The [request parser](src/food-request.js) identifies constraints and reserves approvals, cancellations and edits for explicit commands. Unexplained food descriptions can call the [language adapter](src/language.js). Hosted inference returns JSON suggestions that must pass a strict allowlist. Local inference uses [Qwen2.5 0.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF) through [node-llama-cpp](https://node-llama-cpp.withcat.ai/guide/grammar) on a separate CPU process. The GGUF download is checked against its published SHA-256. CPU inference runs in a fresh context per request, with a deadline, one in-flight job and an idle shutdown. The optional runtime has pinned direct versions but resolves its own transitive packages during provisioning. A larger production installation should bake a reviewed lockfile and weights into its image.
+
+The local worker retrieves up to four plausible food families from curated text, weighting rare words more heavily. Constrained decoding returns a label or unknown. A model vote can resolve close matches. Multiple distinctive words outweigh a conflicting prediction. Insufficient evidence prompts a question. Agreement is recorded in the trace. The planner combines optional hints with explicit limits and performs the real search with MCP. Only a user-selected option can reach cart mutation on that path. Restaurant prose, stored profiles and order history are never supplied to a model. The UI receives tool events as they happen and the complete checked sentence as a delta. Model-generated prose is never presented as a verified receipt.
+
 ## Matching and decisions
 
 1. Resolve affirmative replies, explicit cancellation, tracking and existing-cart operations first. A vague message or an unresolved item reference produces one question. A negated request cannot cancel an order.
 2. Extract constraints. Search only the profile city. Jain requires vegetarian and the Jain flag. Eggetarian allows vegetarian dishes and eggs. Vegetarian excludes eggs and meat. Nonveg permits all three types. Unknown profile allergens block selection. The source includes 430 dishes at spice 0, so the implemented range is 0 through 5.
-3. Require all filters on a single dish. An explicit food term uses dish_only so a venue called Dosa Point cannot satisfy a dosa request with paneer. A meal excludes desserts. Interpret light as spice at most 2, spicy as at least 4, and “under” as strictly less. Travel minutes equal ceil(Haversine distance in km × 60 / 24). Parallel preparation makes cart ETA the slowest item plus travel. Only is_open determines availability in this static simulated dataset.
-4. Apply a full-cart cap, including requested quantity and existing items. A tighter max_total survives all subsequent writes until the cart is empty. Rank eligible dishes by dish rating plus a third of the venue rating minus minutes divided by 100. A paneer swap also deprioritizes other paneer. Options retain exact IDs, quantities, caps and cart revision. The selected dish is checked against the menu before the normal preview.
+3. Require all filters on a single dish. An explicit food term uses dish_only so a venue called Dosa Point cannot satisfy a dosa request with paneer. A meal excludes desserts and street food. Interpret light as spice at most 2, spicy as at least 4, and “under” as strictly less. Travel minutes equal ceil(Haversine distance in km × 60 / 24). Parallel preparation makes cart ETA the slowest item plus travel. Only is_open determines availability in this static simulated dataset.
+4. Apply a full-cart cap, including requested quantity and existing items. A tighter max_total survives all subsequent writes until the cart is empty or an explicit revision-checked reset. Rank eligible dishes by dish rating plus a third of the venue rating minus minutes divided by 100. A paneer swap also deprioritizes other paneer. Options retain exact IDs, quantities, caps and cart revision. The selected dish is checked against the menu before the normal preview.
 5. Return a refusal when inventory cannot meet the request. Never switch city or silently drop a restriction. No substitutions on an unavailable exact dish. Local natural-language coverage is bounded. Complex multi-item phrases, unusual negations, misspellings and open-ended requests may need shorter follow-ups. Browser speech availability depends on the device and browser. The microphone only fills the composer. Sending requires a separate action.
 
 ## Simulation and operating limits

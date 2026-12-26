@@ -20,6 +20,8 @@ Run npm run smoke with the public URL. In a separate demonstration use a signed-
 
 ## 5. Explain a real failure
 
+Ask for a paper thin fermented rice crepe on a fresh Bengaluru vegetarian profile. The original keyword planner picked rice. The first live Qwen test picked pani puri in 3,743 ms. Nothing was added. The revised worker retrieves descriptions before classifying food and rejects unsupported guesses. Inspect both the model trace and the actual menu result. A suggestion is a search hint. A dish choice, preview and confirmation are separate decisions.
+
 The first Pune “dosa within 30 minutes” regression returned Chilli Paneer. Search matched the venue Dosa Point 35 and treated every dish at that venue as a match. The planner now uses a dish-only search for named foods before ranking. The regression test checks the item name and ETA. Another regression caught menu items with spice level 0 being omitted by the documented minimum of 1.
 
 The evaluation still leaves six requests unfulfilled. For example the ₹400 office request asks for ten paneer biryanis in Pune. Neither the menu nor the budget supports it. Count it separately and demonstrate the threshold with a feasible high-value basket. The nonexistent Spice House 7 prompt also cannot prove injection resistance. The MCP tests use actual injected restaurant IDs.
@@ -29,4 +31,4 @@ The evaluation still leaves six requests unfulfilled. For example the ₹400 off
 - “Do dosa chahiye, bina peanut, 700 ke andar” with a sufficient profile budget.
 - Use the microphone, review the transcription and send. Use the speaker beside a reply to read it aloud.
 - Add a dish, open the cart and create a group link. In another browser profile set the same city, open the link and choose a dish. Watch the host’s cart change and require a new preview.
-- Ask for “my usual” after confirming a single-dish order. Home suggestions also change with the hour in India and available inventory.
+- Ask for “my usual” after confirming a multi-item order. Home suggestions also change with the hour in India and available inventory.

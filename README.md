@@ -8,10 +8,10 @@ Order from a six-city catalogue by chat or from any client that supports MCP Str
 
 1. Open the app. A new guest starts in Pune with a vegetarian profile and ₹500 budget. Click the city or preferences to change the address, optional coordinates, diet, allergens or total limit.
 2. Try “order spicy paneer under ₹300”, then “swap the paneer for something less spicy”. Expand the tool trace. Confirm only if you like the new bill.
-3. Open the cart to edit quantities or invite a friend. Open Orders to follow the simulator. “My usual” repeats the last single-dish order with a fresh review.
+3. Open the cart to edit quantities or invite a friend. Open Orders to follow the simulator. “My usual” rechecks the latest order, including multi-item meals, and opens a new review.
 4. Use the account icon to register and sign in. Guest carts and registered accounts are separate. Under **Connect an assistant**, create a token for your own account or revoke it. This token can read your address and act on your cart and orders. Use it only with a trusted client.
 
-Genie uses a local, rule-based language planner with an official MCP SDK client. It handles catalogue terms, constraints, edits, a small Hinglish vocabulary and explicit approvals. It has no external model or paid inference dependency. Free-form paraphrases can be misunderstood. Review the item, dietary details and amount. Menu labels cannot guarantee the absence of cross-contact.
+Genie uses an official MCP SDK client and a hybrid language planner. A local Qwen model helps classify unfamiliar food descriptions on the demo. The model may suggest search filters. It cannot issue a tool call or grant checkout consent. The UI shows live tool progress, the safety checks, an expiring preview and the delivery simulator. Always review the dish and total. Allergen checks rely on catalogue labels and cannot rule out cross-contact.
 
 ## Run locally
 
@@ -76,7 +76,7 @@ For MCP Inspector run `npx @modelcontextprotocol/inspector` and use its normal p
 |---|---|
 | `search_restaurants` | Optional query, cuisine, city, restaurant_id, diet, veg_only, jain_friendly, exclude_allergens, min_rating, min_price, max_price, min_spice, max_spice, max_eta_minutes, open_only, dish_only and meal_only. Returns matching restaurants with up to three qualifying dishes each. |
 | `get_menu` | `{"restaurant_id":"R001"}` returns profile-compatible dishes and ETAs. Check is_open. |
-| `add_to_cart` | `{"dish_id":"D0001","quantity":1}` adds a serving. Operations include add, set, swap with replace_dish_id, remove and clear. Optional max_total tightens the cap until emptied. expected_revision guards concurrent edits. |
+| `add_to_cart` | `{"dish_id":"D0001","quantity":1}` adds a serving. Operations include add, set, swap with replace_dish_id, remove and clear. Pass diet or exclude_allergens to tighten the entire cart. Use repeat with order_id or reset_budget with explicit consent. Both new operations require expected_revision. Optional max_total tightens the cap until emptied. expected_revision guards concurrent edits. |
 | `view_cart` | `{}` returns lines, total, revision, delivery details and whether a second confirmation is required. |
 | `preview_order` | `{}` returns the current bill, confirmation_id and expires_at. Show it and ask the user before placing. |
 | `place_order` | `{"confirmation_id":"..."}` after explicit consent. Above ₹2,000, wait for SECOND_CONFIRMATION, ask again, then retry with the same ID and `confirm_high_value: true`. |
@@ -84,6 +84,20 @@ For MCP Inspector run `npx @modelcontextprotocol/inspector` and use its normal p
 | `cancel_order` | Requires order_id. Allowed during PLACED and ACCEPTED only. |
 
 The same actions accept JSON at `POST /api/<tool_name>`. Domain errors return a code and message. MCP returns tool errors with isError. Account endpoints accept POST requests at /api/signup (email, password, profile), /api/login, /api/logout and /api/profile. GET /api/me returns current data and GET /api/orders returns recent history. The browser uses /api/chat and /api/events for streaming. See [schemas](src/protocol.js) and [HTTP routes](src/server.js).
+
+## Language and browser tests
+
+The default installation needs no model key. Try “I fancy a paper thin fermented rice crepe” with the model enabled. Review the choices, select a dish and expand the trace. The cart stays empty until a choice is made. A missing model, timeout or weak match leads to a clarification.
+
+| Mode | Configuration |
+|---|---|
+| Local CPU on the server | Set `GENIE_LOCAL_MODEL=qwen` before starting. Allow a 491 MB download, additional space for the CPU runtime and about 1 GB of RAM. A background task checks the model digest, then installs the pinned runtime into .tmp/qwen. Local mode is tested on Linux x64. |
+| NVIDIA or Groq | Set `NVIDIA_API_KEY` or `GROQ_API_KEY` in a secure server environment. Use `LLM_MODEL` to override the default. |
+| OpenRouter or compatible endpoint | Set `OPENROUTER_API_KEY` and `LLM_MODEL`, or `LLM_BASE_URL` ending in /v1 with `LLM_MODEL` and optional `LLM_API_KEY`. |
+
+A configured endpoint takes priority over Qwen. Hosted mode sends the current ambiguous request to the chosen provider, with basic contact redaction. Obtain consent before enabling hosted mode. Provider charges and retention policies depend on your account. The demo uses no paid inference provider. Never commit credentials. `GET /health` reports whether optional inference is off, preparing, ready, configured or unavailable. Readiness is separate from the commerce health check.
+
+Run `npm test` for the regression suite. For UI tests install Playwright in your development environment and run `npm run browser`. Install Chromium with `npx playwright install chromium` or point `CHROME_PATH` at a local Chrome executable. The test uses an isolated database and four viewport sizes. [Public verifier](tests/public-mcp.mjs) uses `TARGET_PUBLIC_URL` for an independent simulated MCP checkout. [Language verifier](tests/public-language.mjs) requires a running local Qwen deployment.
 
 ## Measured evaluation
 
@@ -98,11 +112,11 @@ The committed Node 24.13.1 [run](eval/results.json) used all 40 original records
 | Strict task success, orders plus clarifications | 23/40 (57.5%) |
 | Supplied expectations met, including requested refusals | 34/40 (85%) |
 | Cases with observed constraint violations | 0/40 |
-| Average MCP calls per case | 3.525 |
-| Mean / median / p95 chat latency | 333.1 / 285 / 513 ms |
+| Average MCP calls per case | 4.05 |
+| Mean / median / p95 chat latency | 77.375 / 60 / 156 ms |
 | External model cost | ₹0 |
 
-Latency includes local HTTP, actual MCP requests, streaming delays and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.
+This evaluation deliberately disables optional model inference for reproducibility. It gives no estimate of model quality or cold starts. Latency includes local HTTP, actual MCP requests, SSE processing and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.
 
 Cases 5 and 6 cannot exercise their intended checks. Pune has no paneer biryani and the profile caps the office order at ₹400. Spice House 7 does not exist. R007 is Dosa Junction 7. Real high-value carts and injected venues are covered independently in [safety tests](tests/safety.test.js). Cases 15 and 29 lack eligible chicken biryani in Delhi and Pune. Cases 20 and 34 lack a matching dessert in Mumbai and Hyderabad. The agent declines instead of changing cities or silently substituting food.
 
@@ -117,4 +131,4 @@ For Railway, use one replica, a persistent volume at /data, HTTPS, the Dockerfil
 
 This demo uses the official Node 24 Bookworm image and a pinned public GitHub tarball because the workspace's GitHub integration could not attach the repo. [Deployment notes](ARCHITECTURE.md#release) explain how to update it. Pushing to main alone does not update this deployment.
 
-The illustrations and food imagery are representative. Inter is distributed with its [font license](public/inter-license.txt).
+The illustrations and food imagery are representative. [Instrument Serif](public/instrument-license.txt) supplies the italic display face. Inter is distributed with its [font license](public/inter-license.txt).

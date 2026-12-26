@@ -135,7 +135,8 @@ export function language(env = process.env, fetcher = fetch) {
       return null
     }
     active = true
-    let result = null
+    let result = null,
+      agreement
     try {
       // No account, address, conversation, venue information, credentials or tool data.
       const text = message.replace(
@@ -146,12 +147,21 @@ export function language(env = process.env, fetcher = fetch) {
       const output = local
         ? await worker.predict(text, signal)
         : await hosted(config, fetcher, text, signal)
+      if (local && output) {
+        agreement = output.agreement
+        delete output.agreement
+      }
       result = validateHint(output)
     } catch {
       /* No user text, provider errors or keys in logs. */
     } finally {
       active = false
-      trace({ model, status: result ? 'interpreted' : 'fallback', ms: Date.now() - start })
+      trace({
+        model,
+        ...(typeof agreement === 'boolean' ? { agreement } : {}),
+        status: result ? 'interpreted' : 'fallback',
+        ms: Date.now() - start,
+      })
     }
     return result
   }

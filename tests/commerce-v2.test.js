@@ -320,3 +320,28 @@ test('a blocked edit names the binding budget if it exceeds both limits', (t) =>
   edit({ dish_id: 'D0001', max_total: 350 })
   assert.throws(() => edit({ dish_id: 'D0001' }), /350 request limit/)
 })
+
+test('chat exclusions survive guest additions, other clients, quantity edits and budget resets', async (t) => {
+  const { service, edit, cart, owner, create, call, db } = fixture(t, { diet: 'nonveg' })
+  const { respond } = await import('../src/genie.js')
+  const result = await respond(
+    'order a vegetarian dosa from Chaat Hub 1, no peanuts',
+    {},
+    db.profile(owner),
+    async (name, args) => call(name, args),
+  )
+  assert.equal(result.kind, 'preview')
+  assert.deepEqual(cart().request_allergens, ['peanut'])
+  const guest = create({ diet: 'nonveg' })
+  const link = service.group(owner, 'create', {})
+  const menu = service.group(guest, 'menu', link)
+  assert.ok(menu.dishes.every((d) => !d.allergens.includes('peanut') && d.veg_type === 'veg'))
+  assert.throws(() => service.group(guest, 'add', { ...link, dish_id: 'D0010' }), /Unavailable/)
+  edit({ operation: 'reset_budget', expected_revision: cart().revision })
+  edit({ operation: 'set', dish_id: cart().items[0].id, quantity: 2 })
+  assert.throws(() => edit({ dish_id: 'D0010' }), /peanut/)
+  assert.throws(() => edit({ dish_id: 'D0002' }), /veg/)
+  assert.equal(cart().items.length, 1)
+  edit({ operation: 'clear' })
+  assert.equal(edit({ dish_id: 'D0010' }).items.length, 1)
+})

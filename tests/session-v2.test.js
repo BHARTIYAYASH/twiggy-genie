@@ -56,3 +56,33 @@ test('model-assisted search streams suggestions with no auto-add or permission t
   assert.equal(answer.cart.total, 0)
   assert.equal((await say('yes')).orders.length, 0)
 })
+
+test('a stale browser tab cannot overwrite another session or a newly saved allergen', async (t) => {
+  const s = app({ path: ':memory:' }).listen(0, '127.0.0.1')
+  await once(s, 'listening')
+  t.after(() => {
+    s.closeAllConnections()
+    s.close()
+  })
+  const base = 'http://127.0.0.1:' + s.address().port
+  const first = await fresh(base),
+    second = await fresh(base)
+  const me = (token) =>
+    fetch(base + '/api/me', { headers: { Authorization: 'Bearer ' + token } }).then((r) => r.json())
+  const { session_tag, profile } = await me(first)
+  assert.ok(session_tag)
+  const edit = (token, allergens) =>
+    fetch(base + '/api/profile', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer ' + token,
+        'X-Genie-Session': session_tag,
+      },
+      body: JSON.stringify({ ...profile, allergens }),
+    })
+  assert.equal((await edit(second, ['egg'])).status, 409)
+  assert.equal((await edit(first, ['peanut'])).status, 200)
+  assert.equal((await edit(first, [])).status, 409)
+  assert.deepEqual((await me(first)).profile.allergens, ['peanut'])
+})

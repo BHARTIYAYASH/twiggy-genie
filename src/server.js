@@ -179,6 +179,16 @@ export function app({
       const token = tokenOf(req)
       if (path === '/mcp') check(req.headers.authorization, 'AUTH', 'Bearer required.', 401)
       const owner = db.owner(token)
+      // An opaque browser marker binds edits to the profile that was displayed.
+      const sessionTag = () => digest('view:' + token + ':' + JSON.stringify(db.profile(owner)))
+      const requireCurrent = () =>
+        check(
+          !req.headers['x-genie-session'] || req.headers['x-genie-session'] === sessionTag(),
+          'CHANGED_SESSION',
+          'Your account or preferences changed in another tab. Reload to continue.',
+          409,
+        )
+      requireCurrent()
       if (path === '/mcp') {
         if (!post) {
           res.writeHead(405, { Allow: 'POST' })
@@ -192,6 +202,7 @@ export function app({
           status = db.clientKeyStatus(owner)
         return json({
           profile,
+          session_tag: sessionTag(),
           mcp_connected: status.active,
           mcp_expires_at: status.expires_at,
           ideas: ideas(profile, orders[0]),
@@ -236,7 +247,9 @@ export function app({
         return json({ ok: true })
       }
       if (post && path === '/api/profile') {
-        const updated = service.changeProfile(owner, profileSchema.parse(await bodyOf(req)))
+        const next = profileSchema.parse(await bodyOf(req))
+        requireCurrent()
+        const updated = service.changeProfile(owner, next)
         forget(owner)
         return json(updated)
       }
@@ -267,7 +280,7 @@ export function app({
             const cart = service.cart(owner),
               orders = service.history(owner)
             const key = cart.revision + '|' + orders.map((o) => o.order_id + o.status).join()
-            if (key !== previous) send('state', { cart, orders })
+            if (key !== previous) send('state', { cart, orders, session_tag: sessionTag() })
             else res.write(': keepalive\n\n')
             previous = key
           } catch {

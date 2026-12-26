@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { restaurants, dishes, restriction, eta, listings } from './catalogue.js'
-import { secret, digest, check, cities, Problem } from './db.js'
+import { secret, digest, check, cities, Problem, normalize } from './db.js'
 
 const stages = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED']
 export const reviewMs = 5 * 60 * 1000
@@ -76,14 +76,43 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
   function capFor(owner) {
     return db.get('SELECT amount FROM cart_limits WHERE owner=?', owner)?.amount ?? Infinity
   }
+  // Cart rules survive browser resets, group contributions and unrelated profile edits.
+  function rulesFor(owner, extra = {}) {
+    const saved = JSON.parse(db.get('SELECT rules FROM cart_rules WHERE owner=?', owner)?.rules || '{}')
+    const diet = ['jain', 'veg', 'eggetarian', 'nonveg'].find(
+      (d) => d === saved.diet || d === extra.diet,
+    )
+    return {
+      diet,
+      allergens: normalize([...(saved.allergens || []), ...(extra.exclude_allergens || [])]),
+    }
+  }
+  function scoped(owner, rules = rulesFor(owner)) {
+    const profile = db.profile(owner)
+    return {
+      ...profile,
+      diet: ['jain', 'veg', 'eggetarian', 'nonveg'].find((d) => d === profile.diet || d === rules.diet),
+      allergens: normalize([...profile.allergens, ...rules.allergens]),
+    }
+  }
+  function checkedQuote(owner, lines, revision, cap, rules) {
+    return {
+      ...quote(scoped(owner, rules), lines, revision, cap),
+      request_allergens: rules.allergens,
+      request_diet: rules.diet ?? null,
+    }
+  }
   function cart(owner) {
     const { lines, revision } = cartRow(owner)
-    return quote(db.profile(owner), lines, revision, capFor(owner))
+    return checkedQuote(owner, lines, revision, capFor(owner), rulesFor(owner))
   }
   function write(owner, lines) {
     db.run('UPDATE carts SET lines=?,revision=revision+1 WHERE owner=?', JSON.stringify(lines), owner)
     db.run('DELETE FROM previews WHERE owner=?', owner)
-    if (!lines.length) db.run('DELETE FROM cart_limits WHERE owner=?', owner)
+    if (!lines.length) {
+      db.run('DELETE FROM cart_limits WHERE owner=?', owner)
+      db.run('DELETE FROM cart_rules WHERE owner=?', owner)
+    }
     db.run(
       'DELETE FROM invitations WHERE owner=? AND venue<>?',
       owner,
@@ -160,7 +189,10 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         next.push({ dish_id, quantity: quantity + (operation === 'set' ? 0 : (old?.quantity ?? 0)) })
     }
     const cap = next.length ? Math.min(args.max_total ?? Infinity, capFor(owner)) : Infinity
-    const result = quote(db.profile(owner), next, revision + 1, cap)
+    const rules = next.length ? rulesFor(owner, args) : { allergens: [] }
+    const result = checkedQuote(owner, next, revision + 1, cap, rules)
+    if (next.length)
+      db.run('INSERT OR REPLACE INTO cart_rules VALUES(?,?)', owner, JSON.stringify(rules))
     if (Number.isFinite(cap)) db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
     write(owner, next)
     return result
@@ -250,6 +282,8 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     const snapshot = JSON.parse(row.snapshot)
     // Older bills recorded only the effective budget, with no venue or separate cap.
     const previous = {
+      request_diet: null,
+      request_allergens: [],
       profile_budget: snapshot.budget,
       max_total: null,
       venue: null,
@@ -312,7 +346,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         db.get('SELECT owner,venue FROM invitations WHERE hash=? AND expires>?', digest(invite), now())
       check(invitation, 'INVITE', 'This invite has expired or has been revoked.', 404)
       const { owner, venue } = invitation
-      const host = db.profile(owner),
+      const host = scoped(owner),
         guest = db.profile(user)
       check(
         host.city === guest.city,
@@ -354,8 +388,8 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     })
   }
   const handlers = {
-    search_restaurants: (owner, args) => listings(db.profile(owner), args),
-    get_menu: (owner, args) => listings(db.profile(owner), {}, args.restaurant_id),
+    search_restaurants: (owner, args) => listings(scoped(owner), args),
+    get_menu: (owner, args) => listings(scoped(owner), {}, args.restaurant_id),
     add_to_cart: edit,
     view_cart: cart,
     preview_order: preview,

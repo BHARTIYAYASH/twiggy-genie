@@ -49,6 +49,8 @@ const cart = {
   venue: z.object(restaurant).nullable(),
   city: str,
   address: z.string(),
+  request_allergens: allergens,
+  request_diet: diet.nullable(),
   profile_budget: int,
   max_total: int.nullable(),
   budget: int,
@@ -108,7 +110,7 @@ export const tools = {
     true,
   ),
   add_to_cart: tool(
-    'Add, set, remove or swap a dish by dish_id. For swap include replace_dish_id. Use clear to empty the cart. To repeat all items in an empty cart use repeat with order_id and expected_revision. max_total tightens the spending cap until the cart is empty. Only on explicit request, use reset_budget with expected_revision to restore the profile budget. All edits invalidate previews.',
+    'Add, set, remove or swap a dish by dish_id. For swap include replace_dish_id. Use clear to empty the cart. To repeat all items in an empty cart use repeat with order_id and expected_revision. Optional diet and exclude_allergens tighten cart rules until emptied. max_total tightens the spending cap until the cart is empty. Only on explicit request, use reset_budget with expected_revision to restore the profile budget. All edits invalidate previews.',
     {
       dish_id: dish_id.optional(),
       quantity: z.int().min(1).max(50).optional(),
@@ -116,6 +118,8 @@ export const tools = {
       order_id: str.optional(),
       replace_dish_id: dish_id.optional(),
       expected_revision: int.optional(),
+      diet: diet.optional(),
+      exclude_allergens: allergens.optional(),
       max_total: int.optional(),
     },
     cart,

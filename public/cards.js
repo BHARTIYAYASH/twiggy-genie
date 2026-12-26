@@ -71,7 +71,12 @@ export function safety(data, profile) {
   box.className = 'safety'
   const parts = [
     labels[profile.diet] + ' profile',
-    ...profile.allergens.map((a) => 'Excludes ' + readable(a)),
+    ...(c.request_diet && c.request_diet !== profile.diet
+      ? [labels[c.request_diet] + ' requested']
+      : []),
+    ...new Set(
+      [...profile.allergens, ...(c.request_allergens || [])].map((a) => 'Excludes ' + readable(a)),
+    ),
   ]
   if (c.items.length) parts.push(fmt(c.total) + ' of ' + fmt(c.budget), c.eta_minutes + ' min ETA')
   else parts.push(fmt(c.budget) + ' cap')

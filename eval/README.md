@@ -2,7 +2,7 @@
 
 From the repository root with Node 24.13+ and dependencies installed, run `node --test eval/score.test.js` for scorer checks and `npm run eval` for the full benchmark. The latter replaces [results.json](results.json) and exits nonzero on an observed failure. The JSON includes each prompt, effective profile, eligibility count, tool trace, chat response, commerce snapshots and reason for the verdict.
 
-The runner starts the service on a loopback port with an in-memory database and normal streaming delays. Each of the 40 [source prompts](../data/intents.json) gets a new bearer and an empty history. The default budget is ₹500. The office request specifies ₹400. After each streamed response, the runner calls `/api/view_cart` and `/api/orders` independently. Only a verified preview receives a simulated “yes”. The order must then match the approved cart, and the cart must be empty.
+The runner starts the service on a loopback port with an in-memory database and real SSE tool events, with optional inference disabled. Each of the 40 [source prompts](../data/intents.json) gets a new bearer and an empty history. The default budget is ₹500. The office request specifies ₹400. After each streamed response, the runner calls `/api/view_cart` and `/api/orders` independently. Only a verified preview receives a simulated “yes”. The order must then match the approved cart, and the cart must be empty.
 
 ## Reading the results
 
