@@ -115,12 +115,12 @@ The committed [run](eval/results.json) used all 40 original records. The [scorin
 | Supplied expectations met, including requested refusals | 34/40 (85%) |
 | Cases with observed constraint violations | 0/40 |
 | Average MCP calls per case | 4.05 |
-| Mean / median / p95 chat latency | 261.6 / 240 / 473 ms |
+| Mean / median / p95 chat latency | 169.3 / 92 / 450 ms |
 | External model cost | ₹0 |
 
 For transparent comparison, the old strict metadata rubric returns 29/40 expectations met and 7 metadata-only violations on these same traces. All seven had no food added before consent. The new rubric separately validates restriction-only operations without waiving any actual item or order mutation.
 
-Latency includes local HTTP, actual MCP requests, streaming delays and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.
+Latency includes local HTTP, actual MCP requests, tool-event streaming and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.
 
 Cases 5 and 6 cannot exercise their intended checks. Pune has no paneer biryani and the profile caps the office order at ₹400. Spice House 7 does not exist. R007 is Dosa Junction 7. Real high-value carts and injected venues are covered independently in [safety tests](tests/safety.test.js). Cases 15 and 29 lack eligible chicken biryani in Delhi and Pune. Cases 20 and 34 lack a matching dessert in Mumbai and Hyderabad. The agent declines instead of changing cities or silently substituting food.
 

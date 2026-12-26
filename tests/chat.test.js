@@ -175,6 +175,7 @@ test('time-aware recommendations only offer requests with local, profile-compati
   const dinner = suggestions(p, 19)
   assert.ok(breakfast.length >= 2 && dinner.length >= 2)
   assert.notEqual(breakfast[0][1], dinner[0][1])
+  assert.ok(breakfast.every(([, title]) => !/lunch/i.test(title)))
   for (const [, , , request] of breakfast) {
     const { say } = agent(t, p)
     assert.equal((await say(request)).kind, 'preview', request)

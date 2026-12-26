@@ -61,6 +61,7 @@ const ask = (text) => ({ kind: 'clarify', text })
 const refuse = (text) => ({ kind: 'unavailable', text })
 function preview(state, p, lead = '') {
   state.preview = p.confirmation_id
+  state.previewExpires = p.expires_at
   const lines = p.items.map((i) => i.quantity + ' × ' + i.name).join(', ')
   const warning = p.requires_double_confirmation ? ' Above ₹2,000, I’ll ask twice.' : ''
   return {
@@ -80,6 +81,7 @@ function preview(state, p, lead = '') {
       warning +
       ' Place this order?',
     expires_at: p.expires_at,
+    requires_double_confirmation: p.requires_double_confirmation,
   }
 }
 function hardRules(...sources) {
@@ -271,7 +273,7 @@ function parse(text) {
     cuisines.find((c) => food.includes(c.toLowerCase())) ||
     (/\b(sweet|dessert|meetha|mithai)\b/.test(food) ? 'Desserts' : undefined)
   if (cuisine) filters.cuisine = cuisine
-  if (/\b(lunch|dinner|breakfast|meal)\b/.test(food) && cuisine !== 'Desserts') filters.meal_only = true
+  if (/\b(lunch|dinner|breakfast|meal|food)\b/.test(food) && !cuisine && !term) filters.meal_only = true
   if (term && !(swap && text === destination && /less spicy|milder/.test(text))) filters.query = term
   if (/\b(healthy|light|halka)\b/.test(text) && !term && !cuisine) filters.max_spice = 2
   if (filters.query) filters.dish_only = true
@@ -291,7 +293,7 @@ const inspiration = [
 export function suggestions(profile, hour = new Date(Date.now() + 19800000).getUTCHours()) {
   const priority =
     hour >= 6 && hour < 11
-      ? [2, 6]
+      ? [2, 8]
       : hour >= 11 && hour < 15
         ? [6, 1]
         : hour >= 15 && hour < 18
@@ -301,7 +303,8 @@ export function suggestions(profile, hour = new Date(Date.now() + 19800000).getU
             : [0, 2]
   const rank = (id) => (priority.includes(id) ? priority.indexOf(id) : 2)
   return inspiration
-    .filter(([, , , message]) => {
+    .filter(([id, , , message]) => {
+      if (hour >= 6 && hour < 11 && id === 6) return false
       const { filters, cap } = parse(message)
       return listings(profile, { ...filters, max_price: cap }).restaurants.length > 0
     })
@@ -312,9 +315,11 @@ async function turn(message, state, p, call, interpreter) {
   const offered = state.offered
   delete state.offered
   const pending = state.preview,
-    second = state.second
+    second = state.second,
+    expires = state.previewExpires
   delete state.preview
   delete state.second
+  delete state.previewExpires
   if (yes.test(text)) {
     if (!pending)
       return ask('I need to show you a current preview first. What would you like to review?')
@@ -335,8 +340,11 @@ async function turn(message, state, p, call, interpreter) {
       if (e.code !== 'SECOND_CONFIRMATION') throw e
       state.preview = pending
       state.second = true
+      state.previewExpires = expires
       return {
         kind: 'second',
+        expires_at: expires,
+        requires_double_confirmation: true,
         text:
           'This order is above ₹2,000. ' +
           e.message.split(' exceeds')[0] +
@@ -400,7 +408,7 @@ async function turn(message, state, p, call, interpreter) {
   cart = await persistExplicit(state, cart, filters, cap, call)
   rememberHardRules(state, cart, filters, cap)
   if (req.missing)
-    return refuse('I couldn’t find ' + req.missing + ' in ' + p.city + '. Which other restaurant would you like?')
+    return refuse('I couldn’t find ' + req.missing.replace(/\b[a-z]/g, (letter) => letter.toUpperCase()) + ' in ' + p.city + '. Try a different restaurant, or tell me a type of food so I can look for open venues.')
   if ((state.unverifiedRestriction || cart.request_restrictions?.exclude_allergens.some((key) => key.startsWith('unverified_'))) && !/^(remove|delete)\b/.test(text))
     return refuse('I can’t verify an excluded ingredient. Clear the cart to start a new request.')
   const usual = /\b(usual|order again|reorder|last meal|same as last time)\b/.test(text)
@@ -414,18 +422,13 @@ async function turn(message, state, p, call, interpreter) {
   if (usual) {
     if (cart.items.length)
       return ask('Your cart already has food. Would you like to clear it before reordering?')
-    const last = await call('track_order')
-    if (last.status === 'CANCELLED' || last.items.length !== 1)
-      return ask('Which dish from your last order should I find?')
-    const item = last.items[0]
     const next = await call('add_to_cart', {
-      dish_id: item.id,
-      quantity: item.quantity,
+      operation: 'repeat',
       expected_revision: cart.revision,
       ...hardRules(cart.request_restrictions, state.filters),
       max_total: Number.isFinite(state.cap) ? state.cap : undefined,
     })
-    return reviewCart(state, next, p, call, 'Your last pick was ')
+    return reviewCart(state, next, p, call, 'Your last order was ')
   }
   // Interpret unfamiliar food descriptions only. All ordering control,
   // review and consent paths above remain deterministic.
@@ -505,7 +508,7 @@ async function turn(message, state, p, call, interpreter) {
       'Your current cart conflicts with this restriction. Remove that item or clear the cart first.',
     )
   if (change && !swap) {
-    if (!target) return ask('Which dish should I change?')
+    if (!target) return ask(cart.items.length ? 'Which dish should I change?' : 'Your cart is empty. What would you like to eat first?')
     const remove = /^(remove|delete)/.test(text)
     const quantity = qty ?? (text.startsWith('double') ? target.quantity * 2 : undefined)
     if (!remove && !quantity) return ask('How many portions would you like?')
@@ -550,6 +553,8 @@ async function turn(message, state, p, call, interpreter) {
     .flatMap((r) =>
       r.matches.map((d) => ({
         ...d,
+        distance_km: r.distance_km, open_hours: r.open_hours, price_band: r.price_band,
+        restaurant_rating: r.rating, match_count: r.match_count, min_price: r.min_price,
         score:
           d.rating +
           r.rating / 3 -
@@ -564,7 +569,7 @@ async function turn(message, state, p, call, interpreter) {
     const term = filters.query || filters.cuisine || 'a matching dish'
     const risks = normalize([...p.allergens, ...(query.exclude_allergens || [])])
     const explanation = risks.length ? ' I excluded ' + risks.join(', ').replaceAll('_', ' ') + '.' : ''
-    const warning = quantity >= 10 ? ' Orders over ₹2,000 also require two confirmations.' : ''
+    const lock = query.restaurant_id && cart.items.length ? ' Your cart is locked to ' + cart.restaurant + '; you can clear it to check other venues.' : ''
     return refuse(
       'I couldn’t find ' +
         term +
@@ -574,8 +579,8 @@ async function turn(message, state, p, call, interpreter) {
         costLimit +
         ' limit.' +
         explanation +
-        warning +
-        ' Would you like a different dish?',
+        lock +
+        ' Try another dish, or a smaller quantity if you requested several portions.',
     )
   }
   const menu = await call('get_menu', { restaurant_id: chosen.restaurant_id })

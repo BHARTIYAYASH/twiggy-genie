@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <meta name="theme-color" content="#fafbf6" />
-    <title>Twiggy Genie · Order food by chat</title>
+    <meta name="theme-color" content="#f5f7ee" />
+    <title>Twiggy Genie · Your personal food genie</title>
     <link rel="icon" href="/genie.svg" />
     <link rel="stylesheet" href="/app.css" />
     <script type="module" src="/app.js"></script>
@@ -12,29 +12,62 @@
   <body>
     <header>
       <button id="home" class="wordmark" aria-label="Twiggy Genie home">
-        <span class="mark" data-icon="brand"></span>Twiggy<span>Genie</span>
+        <span class="mark" data-icon="brand"></span
+        ><span class="brand-text">Twiggy<span>Genie</span></span>
       </button>
-      <button id="location">
+      <button id="location" aria-label="Change delivery city">
         <i data-icon="pin"></i><span id="city">Pune</span><i data-icon="down"></i>
       </button>
       <div class="spacer"></div>
-      <button id="orders" aria-label="Order history">
+      <button id="orders" aria-label="Order history" aria-controls="panel" aria-expanded="false">
         <i data-icon="history"></i><span>Orders</span>
       </button>
-      <button id="bag" aria-label="Your cart">
+      <button id="bag" aria-label="Your cart" aria-controls="panel" aria-expanded="false">
         <i data-icon="bag"></i><span>Cart</span><b id="count">0</b>
       </button>
       <button id="account" aria-label="Your account"><i data-icon="user"></i></button>
     </header>
     <main>
-      <section id="stage">
+      <section id="stage" aria-label="Genie conversation">
         <section id="welcome">
-          <img src="/genie.svg" width="148" height="103" alt="Genie, a waving bowl with a chef’s hat" />
-          <h1>What are you <em>craving?</em></h1>
-          <p>Tell me your mood, budget or dietary needs. I’ll find your next meal.</p>
+          <div class="hero-copy">
+            <div class="eyebrow"><i data-icon="spark"></i> YOUR PERSONAL FOOD GENIE</div>
+            <h1>
+              Good food.<br />
+              <em>One little wish.</em>
+            </h1>
+            <p>
+              Tell Genie what you’re craving, how much you want to spend, or what you can’t eat.
+              We'll find a meal that fits.
+            </p>
+            <div class="hero-proof">
+              <i data-icon="shield"></i> Your preferences. Your budget. Your final say.
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <span class="orbit orbit-one">✦</span><span class="orbit orbit-two">✧</span
+            ><span class="orbit orbit-three">✦</span>
+            <img src="/genie.svg" width="210" height="146" alt="" />
+            <span class="mascot-label">Made for your cravings</span>
+          </div>
         </section>
-        <div id="messages" aria-live="polite"></div>
+        <div id="chat-heading" hidden>
+          <span class="eyebrow">YOUR GENIE</span>
+          <h1>Let’s find your next meal.</h1>
+          <button id="new-chat" class="secondary">New chat</button>
+        </div>
+        <div
+          id="messages"
+          role="log"
+          aria-live="off"
+          aria-label="Conversation"
+          aria-busy="false"
+        ></div>
+        <div id="announcer" class="sr-only" role="status" aria-live="polite"></div>
         <form id="composer">
+          <div class="composer-label">
+            <i data-icon="spark"></i> Ask Genie <span>English · हिन्दी · Hinglish</span>
+          </div>
           <textarea
             id="prompt"
             rows="2"
@@ -51,7 +84,7 @@
               <i data-icon="wallet"></i><span>₹500</span>
             </button>
             <button type="button" class="pill" id="prefs" aria-label="Food preferences">
-              <i data-icon="sliders"></i><span>Preferences</span>
+              <i data-icon="sliders"></i><span>Allergens</span>
             </button>
             <div class="spacer"></div>
             <button type="button" id="mic" title="Voice input" aria-label="Voice input">
@@ -59,26 +92,37 @@
             </button>
             <button id="send" aria-label="Send message"><i data-icon="up"></i></button>
           </div>
-          <label id="assisted-option" hidden>
-            <input type="checkbox" id="assisted" />
-            Use external AI for unfamiliar food descriptions. Your typed request is sent to the configured provider; avoid private details.
-          </label>
+          <label id="assisted-option" hidden
+            ><input type="checkbox" id="assisted" /> Use external AI for unfamiliar food
+            descriptions. Your typed request is sent to the configured provider; avoid private
+            details.</label
+          >
         </form>
+        <div id="coach" aria-label="Example messages">
+          <span>Try asking</span
+          ><button type="button" data-example="do dosa bina peanut">“do dosa bina peanut”</button
+          ><button type="button" data-example="kam teekha paneer">“kam teekha paneer”</button
+          ><button type="button" data-example="my usual">“my usual”</button>
+        </div>
         <section id="ideas">
           <div class="section-head">
-            <h2><i data-icon="spark"></i>Need inspiration?</h2>
-            <button id="shuffle"><i data-icon="shuffle"></i>Shuffle</button>
+            <div>
+              <span class="eyebrow">FIND YOUR NEXT FAVORITE</span>
+              <h2>Need inspiration?</h2>
+            </div>
+            <button id="shuffle" class="secondary"><i data-icon="shuffle"></i>Shuffle</button>
           </div>
           <div id="suggestions"></div>
         </section>
         <footer>
-          <i data-icon="shield"></i>Simulated orders only. You’ll always review before confirming.
+          <i data-icon="shield"></i> Simulated orders only. Genie always lets you review before
+          confirming.
         </footer>
       </section>
       <aside id="panel" aria-label="Cart or order history" hidden></aside>
     </main>
     <div id="shade" hidden></div>
-    <dialog id="dialog"></dialog>
-    <div id="notice" role="status" hidden></div>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <div id="notice" role="status" aria-live="polite"></div>
   </body>
 </html>

@@ -18,6 +18,8 @@ const staticFiles = new Map(
     '/app.css': 'text/css',
     '/food.jpg': 'image/jpeg',
     '/inter.woff2': 'font/woff2',
+    '/fraunces.woff2': 'font/woff2',
+    '/fraunces-license.txt': 'text/plain',
     '/genie.svg': 'image/svg+xml',
     '/inter-license.txt': 'text/plain',
   }).map(([path, type]) => [
@@ -180,6 +182,8 @@ export function app({
           ideas: suggestions(effectiveProfile),
           email: db.get('SELECT email FROM users WHERE id=?', owner).email,
           cart,
+          usual: service.usual(owner),
+          mcp_connected: !!db.get('SELECT 1 FROM client_keys k JOIN sessions s ON s.hash=k.hash WHERE k.owner=? AND s.expires>?', owner, Date.now()),
           orders: service.history(owner),
         })
       }
@@ -196,15 +200,29 @@ export function app({
         return json(db.clientKey(owner, path.endsWith('/token')))
       }
       if (post && path === '/api/logout') {
+        check(!busy.has(owner), 'BUSY', 'Wait for the current reply.', 409)
         db.run('DELETE FROM sessions WHERE hash=?', digest(token))
         conversations.delete(owner)
         cookie('')
         return json({ ok: true })
       }
       if (post && path === '/api/profile') {
-        const updated = service.changeProfile(owner, profileSchema.parse(await bodyOf(req)))
+        const profile = profileSchema.parse(await bodyOf(req))
+        check(db.owner(token) === owner, 'AUTH', 'Please sign in again.', 401)
+        check(!busy.has(owner), 'BUSY', 'Wait for the current reply.', 409)
+        const updated = service.changeProfile(owner, profile)
         conversations.delete(owner)
         return json(updated)
+      }
+      if (post && ['/api/chat/reset', '/api/cart/reset-cap', '/api/cart/clear'].includes(path)) {
+        const home = path === '/api/chat/reset'
+        const args = (home ? z.strictObject({}) : z.strictObject({ expected_revision: z.int().nonnegative() }))
+          .parse(await bodyOf(req))
+        check(db.owner(token) === owner, 'AUTH', 'Please sign in again.', 401)
+        check(!busy.has(owner), 'BUSY', 'Wait for the current reply.', 409)
+        const cart = service.reset(owner, home ? 'home' : path.split('/').at(-1), args.expected_revision)
+        conversations.delete(owner)
+        return json(home ? { cart, orders: service.history(owner), usual: service.usual(owner) } : cart)
       }
       if (post && path.startsWith('/api/group/')) {
         const action = z
@@ -232,7 +250,7 @@ export function app({
             const cart = service.cart(owner),
               orders = service.history(owner)
             const key = cart.revision + '|' + orders.map((o) => o.order_id + o.status).join()
-            if (key !== previous) send('state', { cart, orders })
+            if (key !== previous) send('state', { cart, orders, usual: service.usual(owner) })
             else res.write(': keepalive\n\n')
             previous = key
           } catch {
@@ -263,11 +281,10 @@ export function app({
             (t) => send('tool', t),
             (call) => respond(message, state, db.profile(owner), call, allow_external_inference ? interpreter : undefined),
           )
-          for (const part of answer.text.match(/.{1,20}(?:\s|$)|\S+\s*/g) || []) {
-            send('delta', part)
-            if (pathRuntime !== 'test') await new Promise((resolve) => setTimeout(resolve, 22))
-          }
-          send('done', { ...answer, cart: service.cart(owner), orders: service.history(owner) })
+          // MCP traces stream as the tools finish. A deterministic reply is
+          // returned immediately rather than artificially delayed in chunks.
+          send('delta', answer.text)
+          send('done', { ...answer, cart: service.cart(owner), orders: service.history(owner), usual: service.usual(owner) })
         } catch (error) {
           if (!(error instanceof Problem)) console.error(error)
           send('error', {
@@ -312,7 +329,6 @@ export function app({
   })
   return server
 }
-const pathRuntime = process.env.NODE_ENV
 if (import.meta.main) {
   const port = Number(process.env.PORT || 3000)
   app().listen(port, process.env.HOST || '127.0.0.1', () =>

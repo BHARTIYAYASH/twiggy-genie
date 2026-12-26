@@ -131,7 +131,7 @@ async function main() {
     generated_at: new Date().toISOString(),
     node: process.version,
     method:
-      'Local HTTP/SSE, fresh bearer per case, normal streaming delays. Sum of chat turns, nearest-rank percentiles. Verification requests excluded.',
+      'Local HTTP/SSE, fresh bearer per case, MCP tool events streamed as they complete. Sum of chat turns, nearest-rank percentiles. Verification requests excluded.',
     summary,
     cases: rows.map(({ turns, ...row }) => ({
       ...row,

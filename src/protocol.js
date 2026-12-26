@@ -46,6 +46,10 @@ const cart = {
   total: int,
   eta_minutes: int,
   restaurant: str.nullable(),
+  restaurant_details: z.object({
+    rating: num, cuisine: str, open_hours: str, price_band: int, distance_km: num,
+  }).nullable().optional(),
+  profile_budget: int.optional(),
   city: str,
   address: z.string(),
   budget: int,
@@ -62,6 +66,8 @@ const order = {
   order_id: str,
   status: z.enum(['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']),
   created_at: str,
+  cancel_until: str.nullable(),
+  simulator_step_ms: int,
 }
 const filters = {
   query: str,
@@ -108,11 +114,11 @@ export const tools = {
     true,
   ),
   add_to_cart: tool(
-    'Add a dish by dish_id, set quantity, remove it, swap replace_dish_id for dish_id, or clear the cart. Use restrict without dish_id to record tighter diet, exclusions, or spending limit even on an empty cart. Existing conflicts stay visible and prevent checkout until fixed. Clear resets temporary constraints. Other edits require dish_id. Invalidates previews.',
+    'Add a dish by dish_id, set quantity, remove it, swap replace_dish_id for dish_id, or clear the cart. Use repeat to atomically re-add the latest non-cancelled order to an empty cart, revalidating every dish and total. Use restrict without dish_id to record tighter diet, exclusions, or spending limit even on an empty cart. Existing conflicts stay visible and prevent checkout until fixed. Clear resets temporary constraints. Other edits require dish_id. Invalidates previews.',
     {
       dish_id: dish_id.optional(),
       quantity: z.int().min(1).max(50).optional(),
-      operation: z.enum(['add', 'set', 'remove', 'swap', 'clear', 'restrict']).optional(),
+      operation: z.enum(['add', 'set', 'remove', 'swap', 'clear', 'restrict', 'repeat']).optional(),
       replace_dish_id: dish_id.optional(),
       expected_revision: int.optional(),
       max_total: int.optional(),
@@ -183,22 +189,19 @@ export async function withClient(endpoint, token, trace, run) {
         track_order: () => data.status,
         cancel_order: () => data.status,
       }
+      let error
+      if (response.isError) {
+        try { error = JSON.parse(response.content[0].text) } catch { /* malformed tool response */ }
+      }
       trace({
         name,
         ...(name === 'add_to_cart' ? { operation: args.operation ?? 'add' } : {}),
         ms: Math.round(performance.now() - start),
         ok: !response.isError,
-        detail: response.isError ? 'Blocked' : (summary[name]?.() ?? '₹' + data.total),
+        ...(error?.code ? { code: error.code } : {}),
+        detail: response.isError ? (error?.message || 'Blocked') : (summary[name]?.() ?? '₹' + data.total),
       })
-      if (response.isError) {
-        let error
-        try {
-          error = JSON.parse(response.content[0].text)
-        } catch {
-          throw new Problem('INPUT', 'Please check your request.')
-        }
-        throw new Problem(error.code, error.message)
-      }
+      if (response.isError) throw new Problem(error?.code || 'INPUT', error?.message || 'Please check your request.')
       return data
     }
     return await run(call)
