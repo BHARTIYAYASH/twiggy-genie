@@ -95,6 +95,8 @@ $('#shuffle').onclick = () => {
 }
 function preferences() {
   const p = me.profile
+  $('#assisted-option').hidden = !me.assisted_planner
+  if (!me.assisted_planner) $('#assisted').checked = false
   $('#city').textContent = p.city
   $('#budget span').textContent = fmt(p.budget)
   $('#diet span:last-child').textContent = labels[p.diet]
@@ -132,6 +134,20 @@ function drawPanel() {
         'beforeend',
         '<p>Your cart is empty. Ask Genie to find a meal or try a suggestion.</p>',
       )
+      if (cart.request_restrictions || cart.budget < me.profile.budget) {
+        const constraints = cart.request_restrictions || { exclude_allergens: [] }
+        const note = document.createElement('p')
+        note.textContent = 'Current request limits: ' + [
+          constraints.diet && labels[constraints.diet],
+          ...constraints.exclude_allergens.map((a) => 'No ' + a.replaceAll('_', ' ')),
+          'Budget ' + fmt(cart.budget),
+        ].filter(Boolean).join(' · ')
+        const clear = document.createElement('button')
+        clear.className = 'secondary wide'
+        clear.textContent = 'Clear request limits'
+        clear.onclick = () => chat('Clear cart')
+        panel.append(note, clear)
+      }
       return
     }
     const lines = cart.items
@@ -173,6 +189,8 @@ function drawPanel() {
         ' min · ' +
         escape(cart.address) +
         '</p>' +
+        (cart.request_restrictions ? '<p class="meta">Cart restrictions: ' + escape([cart.request_restrictions.diet && labels[cart.request_restrictions.diet], ...cart.request_restrictions.exclude_allergens.map((a) => 'No ' + a.replaceAll('_', ' '))].filter(Boolean).join(' · ')) + '</p>' : '') +
+        (cart.restriction_conflicts?.length ? '<div class="error" role="alert">' + escape(cart.restriction_conflicts.map((c) => c.message).join(' · ')) + ' Remove affected items or clear the cart before reviewing.</div>' : '') +
         lines +
         '<div class="bill row"><b>Total</b><b>' +
         fmt(cart.total) +
@@ -199,6 +217,7 @@ function drawPanel() {
           }
         }),
     )
+    $('#review').disabled = !!cart.restriction_conflicts?.length
     $('#review').onclick = () => chat('Review my cart')
     $('#clear').onclick = () => chat('Clear cart')
     const group = document.createElement('button')
@@ -585,7 +604,7 @@ async function chat(text, label = text) {
     const r = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text }),
+      body: JSON.stringify({ message: text, allow_external_inference: !!me.assisted_planner && $('#assisted').checked }),
     })
     if (!r.ok) throw new Error((await r.json()).message)
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()

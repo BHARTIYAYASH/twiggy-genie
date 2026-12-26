@@ -10,9 +10,13 @@ Clear the cart. “Make it two” now has no referent. Genie asks which dish. �
 
 ## 3. Explain why the confirmation lives in code
 
-A model can make mistakes, a tool call can be retried, and another tab or friend can edit the cart while the user reads a preview. SQLite binds the approval to the owner, exact revision, amount and expiry. An edit invalidates it. Checkout consumes it atomically. Two simultaneous submissions can produce only one order. See the concurrency, expiry and replay checks in tests/safety.test.js.
+A model can make mistakes, a tool call can be retried, and another tab or friend can edit the cart while the user reads a preview. SQLite binds the approval to the owner, exact revision, amount and expiry. An edit invalidates it. Checkout consumes it atomically. Two simultaneous submissions can produce only one order. See the concurrency, expiry and replay checks in tests/safety.test.js. Also add a dairy dish, then declare a dairy allergy: the cart remains visible with a restriction conflict, its previous preview is revoked, direct MCP checkout is blocked, and removing or replacing the affected item is possible. The cart restriction tests cover cross-client behavior and database restart.
 
 Set the budget to ₹6,000 in a fresh empty cart. Ask for “order 20 spicy paneer” in Bengaluru. Check the total exceeds ₹2,000. The first yes asks again. The second yes creates the simulated order. Open Orders and watch the chat. Cancel before preparation or wait one minute for delivery.
+
+## Optional model demonstration
+
+When an approved provider is configured, opt in to external AI and ask for a specific but unfamiliar food description, e.g. “I fancy a crispy fermented pancake for two.” A valid, catalogue-matching interpretation produces choices, not food or an order. Choosing a dish creates the ordinary preview; checkout still requires consent. The external inference path has been verified with injected responses, not a live provider. Keep the default local planner for the reproducible 40-case benchmark.
 
 ## 4. Demonstrate another client
 

@@ -1,10 +1,11 @@
 import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { database, signup, login, profileSchema, check, Problem, digest } from './db.js'
+import { database, signup, login, profileSchema, check, Problem, digest, strictestDiet, normalize } from './db.js'
 import { commerce } from './commerce.js'
 import { tools, handleMcp, withClient } from './protocol.js'
 import { respond, suggestions } from './genie.js'
+import { createIntentInterpreter } from './interpreter.js'
 
 const auth = z.strictObject({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -55,6 +56,7 @@ export function app({
   path = process.env.DB_PATH || 'twiggy.sqlite',
   stepMs = Number(process.env.STEP_MS || 15000),
   now,
+  interpreter = createIntentInterpreter(),
 } = {}) {
   const db = database(path),
     service = commerce(db, { stepMs, now })
@@ -137,12 +139,13 @@ export function app({
       }
       if (post && ['/api/signup', '/api/login'].includes(path)) {
         limit('auth' + ip, 18)
-        check(hashing < 2, 'BUSY', 'Try again in a few seconds.', 429)
         const body = await bodyOf(req)
         const register = path === '/api/signup'
         const { email, password, profile } = (
           register ? auth.extend({ profile: profileSchema }) : auth
         ).parse(body)
+        // Admission and increment must be adjacent after all awaited work.
+        check(hashing < 2, 'BUSY', 'Try again in a few seconds.', 429)
         hashing++
         try {
           cookie(
@@ -163,14 +166,23 @@ export function app({
         }
         return await handleMcp(req, res, await bodyOf(req), service, owner)
       }
-      if (get && path === '/api/me')
+      if (get && path === '/api/me') {
+        const profile = db.profile(owner), cart = service.cart(owner)
+        const rules = cart.request_restrictions
+        const effectiveProfile = {
+          ...profile, diet: strictestDiet(profile.diet, rules?.diet),
+          allergens: normalize([...profile.allergens, ...(rules?.exclude_allergens || [])]),
+          budget: Math.max(0, cart.budget - cart.total),
+        }
         return json({
-          profile: db.profile(owner),
-          ideas: suggestions(db.profile(owner)),
+          profile,
+          assisted_planner: !!interpreter,
+          ideas: suggestions(effectiveProfile),
           email: db.get('SELECT email FROM users WHERE id=?', owner).email,
-          cart: service.cart(owner),
+          cart,
           orders: service.history(owner),
         })
+      }
       if (post && ['/api/mcp/token', '/api/mcp/revoke'].includes(path)) {
         await bodyOf(req)
         check(
@@ -234,8 +246,8 @@ export function app({
       }
       if (post && path === '/api/chat') {
         limit('chat' + owner, 60)
-        const { message } = z
-          .strictObject({ message: z.string().trim().min(1).max(1000) })
+        const { message, allow_external_inference } = z
+          .strictObject({ message: z.string().trim().min(1).max(1000), allow_external_inference: z.boolean().default(false) })
           .parse(await bodyOf(req))
         check(!busy.has(owner), 'BUSY', 'Wait for the current reply.', 409)
         busy.add(owner)
@@ -249,7 +261,7 @@ export function app({
             endpoint,
             token,
             (t) => send('tool', t),
-            (call) => respond(message, state, db.profile(owner), call),
+            (call) => respond(message, state, db.profile(owner), call, allow_external_inference ? interpreter : undefined),
           )
           for (const part of answer.text.match(/.{1,20}(?:\s|$)|\S+\s*/g) || []) {
             send('delta', part)

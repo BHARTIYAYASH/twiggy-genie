@@ -12,6 +12,12 @@ export const cities = {
   Pune: [18.5204, 73.8567],
 }
 export const diet = z.enum(['veg', 'jain', 'eggetarian', 'nonveg'])
+const dietStrictness = ['nonveg', 'eggetarian', 'veg', 'jain']
+export function strictestDiet(a, b) {
+  if (!a) return b
+  if (!b) return a
+  return dietStrictness.indexOf(a) >= dietStrictness.indexOf(b) ? a : b
+}
 export const allergens = z.array(z.string().trim().min(1).max(32)).max(20)
 const aliases = {
   peanuts: 'peanut',
@@ -23,10 +29,16 @@ const aliases = {
   wheat: 'gluten',
   soya: 'soy',
   soybean: 'soy',
+  soybeans: 'soy',
+  soya_bean: 'soy',
+  soya_beans: 'soy',
   tree_nuts: 'tree_nut',
   almond: 'tree_nut',
+  almonds: 'tree_nut',
   cashew: 'tree_nut',
+  cashews: 'tree_nut',
   prawns: 'shellfish',
+  prawn: 'shellfish',
   shrimp: 'shellfish',
 }
 export function normalize(values) {
@@ -40,6 +52,13 @@ export function normalize(values) {
       }),
     ),
   ]
+}
+// A series of individually valid requests can otherwise exceed the MCP
+// schema's exclusion-list bound. Conservatively block every dish rather than
+// truncate unknown restrictions or make the persisted cart unreadable.
+export function boundedRequestExclusions(values) {
+  const normalized = normalize(values)
+  return normalized.length <= 20 ? normalized : ['unverified_ingredient']
 }
 export const profileSchema = z
   .strictObject({
@@ -96,6 +115,10 @@ export function database(path) {
     ) STRICT;
     CREATE TABLE IF NOT EXISTS cart_limits(
       owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, amount INTEGER NOT NULL
+    ) STRICT;
+    CREATE TABLE IF NOT EXISTS cart_restrictions(
+      owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, diet TEXT,
+      exclude_allergens TEXT NOT NULL
     ) STRICT;
     CREATE TABLE IF NOT EXISTS invitations(
       owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, hash TEXT UNIQUE NOT NULL,

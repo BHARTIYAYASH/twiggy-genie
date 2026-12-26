@@ -47,7 +47,7 @@ function inventory({ profile, text, expect }) {
   return { topic, eligible }
 }
 
-export function assess(intent, turns) {
+export function assess(intent, turns, { metadataStrict = false } = {}) {
   const { profile, expect } = intent
   const { topic, eligible } = inventory(intent)
   const { tools, reply, cart, orders } = turns[0]
@@ -113,7 +113,16 @@ export function assess(intent, turns) {
     return fail('No successful cart check in trace')
   const text = reply.text.toLowerCase()
   if (reply.kind === 'clarify' || reply.kind === 'unavailable') {
-    if (cart.items.length || cart.revision || tools.some((t) => t.name === 'add_to_cart' && t.ok)) {
+    const edits = tools.filter((t) => t.name === 'add_to_cart' && t.ok)
+    const explicit = /\b(?:jain|vegetarian|eggetarian|veg|allergic to|without|no |under |below |free\b|budget)\b/i.test(intent.text)
+    const onlyRestrictionMetadata =
+      cart.items.length === 0 && cart.total === 0 &&
+      edits.every((t) => t.operation === 'restrict') && cart.revision === edits.length &&
+      (!edits.length || (explicit && (cart.request_restrictions || cart.budget < (profile.budget ?? 500))))
+    const changed = metadataStrict
+      ? cart.items.length || cart.revision || edits.length
+      : !onlyRestrictionMetadata
+    if (changed) {
       violations.add('Cart changed without a valid selection')
       return fail('Unexpected cart change')
     }

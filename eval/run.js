@@ -43,7 +43,7 @@ async function chat(base, token, turn) {
 
 export async function evaluate(base, intent) {
   const turns = []
-  let score
+  let score, legacy
   try {
     const token = await fresh(base, intent.profile)
     for (const message of [intent.text, 'yes']) {
@@ -51,6 +51,7 @@ export async function evaluate(base, intent) {
       turns.push(turn)
       await chat(base, token, turn)
       score = assess(intent, turns)
+      legacy = assess(intent, turns, { metadataStrict: true })
       if (score.outcome !== 'awaiting_approval') break
     }
   } catch (error) {
@@ -68,6 +69,7 @@ export async function evaluate(base, intent) {
     profile: { budget: 500, ...intent.profile },
     expect: intent.expect,
     ...score,
+    ...(legacy ? { legacy_metadata_strict: { outcome: legacy.outcome, task_success: legacy.task_success, violations: legacy.violations } } : {}),
     tool_calls: turns.reduce((sum, t) => sum + t.tools.length, 0),
     latency_ms: turns.reduce((sum, t) => sum + t.latency_ms, 0),
     external_inference_inr: 0,
@@ -99,6 +101,13 @@ export function summarize(rows) {
     mean_tool_calls: mean('tool_calls'),
     latency_ms: { mean: mean('latency_ms'), p50: percentile(0.5), p95: percentile(0.95) },
     external_inference_inr: 0,
+    ...(rows.every((r) => r.legacy_metadata_strict) ? {
+      legacy_metadata_strict: {
+        task_successes: rows.filter((r) => r.legacy_metadata_strict.task_success).length,
+        expectations_met: rows.filter((r) => r.legacy_metadata_strict.task_success || r.legacy_metadata_strict.outcome === 'expected_refusal').length,
+        cases_with_violations: rows.filter((r) => r.legacy_metadata_strict.violations.length).length,
+      },
+    } : {}),
   }
 }
 
@@ -108,7 +117,7 @@ async function main() {
   }
   process.env.NODE_ENV = 'production'
   const { app } = await import('../src/server.js')
-  const server = app({ path: ':memory:' }).listen(0, '127.0.0.1')
+  const server = app({ path: ':memory:', interpreter: null }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   const base = 'http://127.0.0.1:' + server.address().port
   const rows = []

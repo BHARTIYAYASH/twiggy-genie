@@ -101,3 +101,19 @@ test('metrics separate fulfilled tasks, expected refusals, unavailable requests 
   assert.equal(summary.mean_tool_calls, 3)
   assert.deepEqual(summary.latency_ms, { mean: 300, p50: 300, p95: 500 })
 })
+
+test('explicit restriction-only metadata is not an item addition, but actual edits still fail', () => {
+  const turn = emptyTurn(17, 'No Chinese food in Pune fits; I excluded soy.')
+  turn.tools.push({ name: 'add_to_cart', operation: 'restrict', ok: true })
+  turn.cart.revision = 1
+  turn.cart.request_restrictions = { exclude_allergens: ['soy'] }
+  assert.equal(assess(intent(17), [turn]).outcome, 'expected_refusal')
+  assert.ok(assess(intent(17), [turn], { metadataStrict: true }).violations.length)
+  turn.tools.push({ name: 'add_to_cart', operation: 'add', ok: true })
+  turn.cart.revision = 2
+  assert.ok(assess(intent(17), [turn]).violations.some((v) => /Cart changed/.test(v)))
+  turn.tools.pop()
+  turn.cart.revision = 1
+  turn.cart.items.push({ id: 'invented', subtotal: 100 })
+  assert.ok(assess(intent(17), [turn]).violations.length)
+})

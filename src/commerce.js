@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { restaurants, dishes, restriction, eta, listings } from './catalogue.js'
-import { secret, digest, check, Problem } from './db.js'
+import { secret, digest, check, Problem, normalize, strictestDiet, boundedRequestExclusions } from './db.js'
 
 const stages = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED']
 export const reviewMs = 5 * 60 * 1000
@@ -9,7 +9,41 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     const { lines, revision } = db.get('SELECT lines,revision FROM carts WHERE owner=?', owner)
     return { lines: JSON.parse(lines), revision }
   }
-  function quote(profile, lines, revision) {
+  function requestRestrictions(owner) {
+    const row = db.get('SELECT diet,exclude_allergens FROM cart_restrictions WHERE owner=?', owner)
+    return row
+      ? { ...(row.diet ? { diet: row.diet } : {}), exclude_allergens: JSON.parse(row.exclude_allergens) }
+      : { exclude_allergens: [] }
+  }
+  function combineRestrictions(previous, { diet, exclude_allergens }) {
+    const stricter = strictestDiet(previous.diet, diet)
+    return {
+      ...(stricter ? { diet: stricter } : {}),
+      exclude_allergens: boundedRequestExclusions([...previous.exclude_allergens, ...(exclude_allergens || [])]),
+    }
+  }
+  function hasRestrictions(rules) {
+    return !!rules.diet || rules.exclude_allergens.length > 0
+  }
+  function restrictedProfile(profile, rules) {
+    return {
+      ...profile,
+      diet: strictestDiet(profile.diet, rules.diet),
+      allergens: normalize([...profile.allergens, ...rules.exclude_allergens]),
+    }
+  }
+  function searchProfile(owner) {
+    const profile = restrictedProfile(db.profile(owner), requestRestrictions(owner))
+    profile.budget = Math.min(profile.budget, capFor(owner))
+    return profile
+  }
+  function quote(profile, lines, revision, rules = { exclude_allergens: [] }, allowConflicts = false) {
+    profile = restrictedProfile(profile, rules)
+    const conflicts = []
+    function conflict(code, message, dish_id) {
+      check(allowConflicts, code, message)
+      conflicts.push({ code, message, ...(dish_id ? { dish_id } : {}) })
+    }
     let total = 0,
       restaurant,
       eta_minutes = 0
@@ -25,7 +59,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         'Choose dishes from one restaurant per order.',
       )
       const reason = restriction(dish, profile)
-      check(!reason, 'RESTRICTED', reason)
+      if (reason) conflict('RESTRICTED', reason, dish.id)
       check(quantity > 0 && quantity <= 50, 'QUANTITY', 'Choose 1 to 50 of a dish.')
       restaurant = r
       total += quantity * dish.price
@@ -33,15 +67,12 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       eta_minutes = Math.max(eta_minutes, minutes)
       return { ...dish, quantity, subtotal: dish.price * quantity, eta_minutes: minutes }
     })
-    check(
-      total <= profile.budget,
-      'BUDGET',
-      '₹' +
-        total +
-        ' exceeds your ₹' +
-        profile.budget +
-        ' budget. Reduce the quantity or change your budget in your profile.',
-    )
+    if (total > profile.budget)
+      conflict(
+        'BUDGET',
+        '₹' + total + ' exceeds your ₹' + profile.budget +
+          ' budget. Reduce the quantity or clear the cart to start a new request.',
+      )
     return {
       revision,
       items,
@@ -52,21 +83,28 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       address: profile.address,
       budget: profile.budget,
       requires_double_confirmation: total > 2000,
+      ...(hasRestrictions(rules) ? { request_restrictions: rules } : {}),
+      ...(conflicts.length ? { restriction_conflicts: conflicts } : {}),
     }
   }
   function capFor(owner) {
     return db.get('SELECT amount FROM cart_limits WHERE owner=?', owner)?.amount ?? Infinity
   }
-  function cart(owner) {
+  // Views must remain readable while an existing cart is being corrected.
+  // Checkout always requests a strict, validated quote instead.
+  function cart(owner, strict = false) {
     const { lines, revision } = cartRow(owner)
     const profile = db.profile(owner)
     profile.budget = Math.min(profile.budget, capFor(owner))
-    return quote(profile, lines, revision)
+    return quote(profile, lines, revision, requestRestrictions(owner), !strict)
   }
-  function write(owner, lines) {
+  function write(owner, lines, preserveEmptyRestrictions = false) {
     db.run('UPDATE carts SET lines=?,revision=revision+1 WHERE owner=?', JSON.stringify(lines), owner)
     db.run('DELETE FROM previews WHERE owner=?', owner)
-    if (!lines.length) db.run('DELETE FROM cart_limits WHERE owner=?', owner)
+    if (!lines.length && !preserveEmptyRestrictions) {
+      db.run('DELETE FROM cart_limits WHERE owner=?', owner)
+      db.run('DELETE FROM cart_restrictions WHERE owner=?', owner)
+    }
     db.run(
       'DELETE FROM invitations WHERE owner=? AND venue<>?',
       owner,
@@ -87,7 +125,8 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
           keep = false
         }
       db.run('DELETE FROM invitations WHERE owner=?', owner)
-      write(owner, keep ? lines : [])
+      // Automatic profile-driven clearing is not consent to relax request restrictions.
+      write(owner, keep ? lines : [], true)
       return { profile, cleared: !keep && lines.length > 0 }
     })
   }
@@ -100,8 +139,17 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       'Your cart changed. Review it again.',
       409,
     )
+    const restrictOnly = operation === 'restrict'
+    if (restrictOnly) {
+      check(!dish_id && args.quantity === undefined && !replace_dish_id, 'RESTRICTED', 'Do not specify a dish when changing restrictions.')
+      check(
+        args.diet || args.exclude_allergens?.length || args.max_total !== undefined,
+        'RESTRICTED',
+        'Provide a diet, allergen exclusion or spending limit.',
+      )
+    }
     let next = operation === 'clear' ? [] : lines
-    if (operation !== 'clear') {
+    if (operation !== 'clear' && !restrictOnly) {
       check(dish_id, 'DISH', 'Provide a dish_id.')
       if (operation === 'swap') {
         check(
@@ -117,22 +165,50 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       if (operation !== 'remove')
         next.push({ dish_id, quantity: quantity + (operation === 'set' ? 0 : (old?.quantity ?? 0)) })
     }
-    const result = quote(db.profile(owner), next, revision + 1)
-    const cap = Math.min(args.max_total ?? Infinity, capFor(owner))
-    if (Number.isFinite(cap) && next.length) {
+    // A standalone restriction records explicit constraints even on an empty
+    // cart. Only intentional emptying or checkout resets the current request.
+    const resets = operation === 'clear'
+    const rules = resets ? { exclude_allergens: [] } : combineRestrictions(requestRestrictions(owner), args)
+    const cap = resets ? Infinity : Math.min(args.max_total ?? Infinity, capFor(owner))
+    const profile = db.profile(owner)
+    profile.budget = Math.min(profile.budget, cap)
+    const result = quote(profile, next, revision + 1, rules, true)
+    const conflicts = result.restriction_conflicts || []
+    if (conflicts.length && !restrictOnly && operation !== 'remove') {
+      // Corrective edits may leave another existing conflict for the user to
+      // resolve, but cannot introduce a new restricted dish or worsen the bill.
+      const before = quote(profile, lines, revision, rules, true)
+      const oldConflicts = before.restriction_conflicts || []
+      const oldDishConflicts = new Set(oldConflicts.filter((c) => c.dish_id).map((c) => c.dish_id))
+      const newDishConflicts = conflicts.filter((c) => c.dish_id)
+      const noNewConflicts = newDishConflicts.every((c) => oldDishConflicts.has(c.dish_id))
+      const noWorseBudget = !conflicts.some((c) => c.code === 'BUDGET') ||
+        (before.total > profile.budget && result.total <= before.total)
+      const loweredQuantity = operation === 'set' &&
+        quantity < (lines.find((l) => l.dish_id === dish_id)?.quantity ?? 0)
+      const correctiveSwap = operation === 'swap' &&
+        !newDishConflicts.some((c) => c.dish_id === dish_id) &&
+        (newDishConflicts.length < oldDishConflicts.size || result.total < before.total)
       check(
-        result.total <= cap,
-        'BUDGET',
-        'The cart would exceed ₹' + cap + '. Clear it to start a new request.',
+        noNewConflicts && noWorseBudget && (loweredQuantity || correctiveSwap),
+        conflicts[0].code,
+        conflicts[0].message,
       )
-      db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
-      result.budget = Math.min(result.budget, cap)
     }
-    write(owner, next)
+    if (Number.isFinite(cap))
+      db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
+    if (hasRestrictions(rules))
+      db.run(
+        'INSERT OR REPLACE INTO cart_restrictions VALUES(?,?,?)',
+        owner,
+        rules.diet ?? null,
+        JSON.stringify(rules.exclude_allergens),
+      )
+    write(owner, next, !resets)
     return result
   }
   function preview(owner) {
-    const snapshot = cart(owner)
+    const snapshot = cart(owner, true)
     check(snapshot.items.length, 'EMPTY', 'Add something first.')
     const confirmation_id = secret(),
       expires = now() + reviewMs
@@ -158,7 +234,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       'Missing, changed or expired preview. Preview the cart again.',
       409,
     )
-    const snapshot = cart(owner)
+    const snapshot = cart(owner, true)
     check(
       snapshot.revision === review.revision && snapshot.total === review.total && snapshot.items.length,
       'STALE',
@@ -224,7 +300,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         return { revoked: true }
       }
       if (action === 'create') {
-        const current = cart(user)
+        const current = cart(user, true)
         check(current.items.length, 'EMPTY', 'Start a cart first.')
         const token = secret()
         db.run(
@@ -241,14 +317,14 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         db.get('SELECT owner,venue FROM invitations WHERE hash=? AND expires>?', digest(invite), now())
       check(invitation, 'INVITE', 'This invite has expired or has been revoked.', 404)
       const { owner, venue } = invitation
-      const host = db.profile(owner),
+      const host = searchProfile(owner),
         guest = db.profile(user)
       check(
         host.city === guest.city,
         'LOCATION',
         'Change your city to ' + host.city + ' to join this group.',
       )
-      const current = cart(owner)
+      const current = cart(owner, true)
       const menu = listings(host, {}, venue)
       const permitted = menu.dishes.filter(
         (d) =>
@@ -279,10 +355,10 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     })
   }
   const handlers = {
-    search_restaurants: (owner, args) => listings(db.profile(owner), args),
-    get_menu: (owner, args) => listings(db.profile(owner), {}, args.restaurant_id),
+    search_restaurants: (owner, args) => listings(searchProfile(owner), args),
+    get_menu: (owner, args) => listings(searchProfile(owner), {}, args.restaurant_id),
     add_to_cart: edit,
-    view_cart: cart,
+    view_cart: (owner) => cart(owner),
     preview_order: preview,
     place_order: place,
     track_order: (owner, args) => order(owner, args.order_id),

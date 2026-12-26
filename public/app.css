@@ -918,3 +918,6 @@ dialog details {
     max-height: 100dvh;
   }
 }
+
+#assisted-option:not([hidden]) { display: flex; align-items: flex-start; gap: 0.5rem; padding: 0.6rem 0.8rem; color: var(--muted, #526156); font-size: 0.75rem; line-height: 1.4; }
+#assisted-option input { flex: 0 0 auto; margin-top: 0.15rem; }

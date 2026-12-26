@@ -50,6 +50,12 @@ const cart = {
   address: z.string(),
   budget: int,
   requires_double_confirmation: bool,
+  request_restrictions: z.object({ diet: diet.optional(), exclude_allergens: allergens }).optional(),
+  restriction_conflicts: z.array(z.object({
+    code: z.enum(['RESTRICTED', 'BUDGET']),
+    message: z.string(),
+    dish_id: dish_id.optional(),
+  })).optional(),
 }
 const order = {
   ...cart,
@@ -102,14 +108,16 @@ export const tools = {
     true,
   ),
   add_to_cart: tool(
-    'Add a dish by dish_id, set quantity, remove it, swap replace_dish_id for dish_id, or clear the cart. All operations except clear require dish_id. Use max_total for a tighter cap that lasts until the cart is emptied. Invalidates previews.',
+    'Add a dish by dish_id, set quantity, remove it, swap replace_dish_id for dish_id, or clear the cart. Use restrict without dish_id to record tighter diet, exclusions, or spending limit even on an empty cart. Existing conflicts stay visible and prevent checkout until fixed. Clear resets temporary constraints. Other edits require dish_id. Invalidates previews.',
     {
       dish_id: dish_id.optional(),
       quantity: z.int().min(1).max(50).optional(),
-      operation: z.enum(['add', 'set', 'remove', 'swap', 'clear']).optional(),
+      operation: z.enum(['add', 'set', 'remove', 'swap', 'clear', 'restrict']).optional(),
       replace_dish_id: dish_id.optional(),
       expected_revision: int.optional(),
       max_total: int.optional(),
+      diet: diet.optional(),
+      exclude_allergens: allergens.optional(),
     },
     cart,
   ),
@@ -177,6 +185,7 @@ export async function withClient(endpoint, token, trace, run) {
       }
       trace({
         name,
+        ...(name === 'add_to_cart' ? { operation: args.operation ?? 'add' } : {}),
         ms: Math.round(performance.now() - start),
         ok: !response.isError,
         detail: response.isError ? 'Blocked' : (summary[name]?.() ?? '₹' + data.total),
