@@ -6,6 +6,7 @@ import { commerce } from './commerce.js'
 import { tools, handleMcp, withClient } from './protocol.js'
 import { respond, ideas } from './genie.js'
 import { language } from './language.js'
+import { telemetry, subscriptions, rateLimiter } from './runtime.js'
 import { matchCount } from './catalogue.js'
 
 const auth = z.strictObject({
@@ -15,6 +16,12 @@ const auth = z.strictObject({
 const staticFiles = new Map(
   Object.entries({
     '/': 'text/html',
+    '/discover.js': 'text/javascript',
+    '/discover.css': 'text/css',
+    '/money.js': 'text/javascript',
+    '/money.css': 'text/css',
+    '/shortcuts.js': 'text/javascript',
+    '/shortcuts.css': 'text/css',
     '/app.js': 'text/javascript',
     '/app.css': 'text/css',
     '/cards.js': 'text/javascript',
@@ -54,6 +61,7 @@ async function bodyOf(req) {
     throw new Problem('JSON', 'Invalid JSON.')
   }
 }
+const sessionTagFor = (token, profile) => digest('view:' + token + ':' + JSON.stringify(profile))
 function tokenOf(req) {
   const bearer = req.headers.authorization
   return bearer
@@ -65,12 +73,17 @@ export function app({
   stepMs = Number(process.env.STEP_MS || 15000),
   now,
   interpret = language(),
+  maxStreams = 8,
+  opsToken = process.env.GENIE_OPS_TOKEN,
 } = {}) {
   const db = database(path),
     service = commerce(db, { stepMs, now })
   const conversations = new Map(),
     busy = new Set(),
-    rates = new Map()
+    rates = rateLimiter(),
+    { limit } = rates,
+    metrics = telemetry(opsToken),
+    live = subscriptions(db, service, maxStreams)
   function clearThread(key) {
     const state = conversations.get(key)
     if (state?.preview?.id)
@@ -84,15 +97,11 @@ export function app({
     db.prune()
     for (const [id, state] of conversations)
       if (state.time < Date.now() - 1800000) conversations.delete(id)
-    for (const [key, rate] of rates) if (rate.end < Date.now()) rates.delete(key)
+    rates.prune()
   }, 60000).unref()
   let hashing = 0
-  function limit(key, max) {
-    const bucket = rates.get(key)
-    if (!bucket || bucket.end < Date.now()) rates.set(key, { end: Date.now() + 60000, count: 1 })
-    else check(++bucket.count <= max, 'RATE', 'Too many requests. Please wait a minute.', 429)
-  }
   const server = createServer(async (req, res) => {
+    const requestId = metrics.start(res)
     res.setHeader('Cache-Control', 'no-store')
     res.setHeader('X-Content-Type-Options', 'nosniff')
     res.setHeader('Referrer-Policy', 'no-referrer')
@@ -178,9 +187,24 @@ export function app({
       }
       const token = tokenOf(req)
       if (path === '/mcp') check(req.headers.authorization, 'AUTH', 'Bearer required.', 401)
+      if (get && path === '/api/ops')
+        return json({ ...metrics.read(req.headers.authorization ? token : null), ...live.stats() })
       const owner = db.owner(token)
+      const observed = metrics.observe(service, requestId)
+      // A linked assistant is authorized for the eight commerce operations only.
+      if (
+        path !== '/mcp' &&
+        !Object.hasOwn(tools, path.slice(5)) &&
+        db.get('SELECT 1 FROM client_keys WHERE hash=?', digest(token))
+      )
+        throw new Problem('SESSION', 'Use your signed-in browser for this operation.', 403)
+      if (post) limit('account' + owner, 900)
+      if (get && path === '/api/discover') {
+        limit('discover' + owner, 60)
+        return json({ ...service.browse(owner), session_tag: sessionTagFor(token, db.profile(owner)) })
+      }
       // An opaque browser marker binds edits to the profile that was displayed.
-      const sessionTag = () => digest('view:' + token + ':' + JSON.stringify(db.profile(owner)))
+      const sessionTag = () => sessionTagFor(token, db.profile(owner))
       const requireCurrent = () =>
         check(
           !req.headers['x-genie-session'] || req.headers['x-genie-session'] === sessionTag(),
@@ -194,7 +218,7 @@ export function app({
           res.writeHead(405, { Allow: 'POST' })
           return res.end()
         }
-        return await handleMcp(req, res, await bodyOf(req), service, owner)
+        return await handleMcp(req, res, await bodyOf(req), observed, owner)
       }
       if (get && path === '/api/me') {
         const profile = db.profile(owner),
@@ -202,6 +226,7 @@ export function app({
           status = db.clientKeyStatus(owner)
         return json({
           profile,
+          storage_scope: digest('local:' + owner).slice(0, 24),
           session_tag: sessionTag(),
           mcp_connected: status.active,
           mcp_expires_at: status.expires_at,
@@ -271,27 +296,7 @@ export function app({
         return json(service.group(owner, action, args))
       }
       if (get && path === '/api/orders') return json({ orders: service.history(owner) })
-      if (get && path === '/api/events') {
-        const send = stream()
-        let previous = ''
-        const update = () => {
-          try {
-            db.owner(token)
-            const cart = service.cart(owner),
-              orders = service.history(owner)
-            const key = cart.revision + '|' + orders.map((o) => o.order_id + o.status).join()
-            if (key !== previous) send('state', { cart, orders, session_tag: sessionTag() })
-            else res.write(': keepalive\n\n')
-            previous = key
-          } catch {
-            res.end()
-          }
-        }
-        const timer = setInterval(update, 1500)
-        res.on('close', () => clearInterval(timer))
-        update()
-        return
-      }
+      if (get && path === '/api/events') return live.open(owner, token, res, stream, sessionTag)
       if (post && path === '/api/chat') {
         limit('chat' + owner, 60)
         const { message } = z
@@ -325,7 +330,10 @@ export function app({
                 interpret
                   ? async (text) => {
                       send('progress', 'Matching your description to the menu…')
-                      return interpret(text, (info) => send('language', info))
+                      return interpret(text, (info) => {
+                        metrics.inference(info)
+                        send('language', info)
+                      })
                     }
                   : undefined,
               ),
@@ -335,7 +343,7 @@ export function app({
           send('delta', answer.text)
           send('done', { ...answer, cart: service.cart(owner), orders: service.history(owner) })
         } catch (error) {
-          if (!(error instanceof Problem)) console.error(error)
+          if (!(error instanceof Problem)) console.error('Chat failed', requestId, error.name)
           send('error', {
             message:
               error instanceof Problem
@@ -351,7 +359,8 @@ export function app({
       const name = path.startsWith('/api/') ? path.slice(5) : ''
       if (post && Object.hasOwn(tools, name)) {
         const args = tools[name].inputSchema.parse(await bodyOf(req))
-        return json(service.invoke(owner, name, args))
+        requireCurrent()
+        return json(observed.invoke(owner, name, args))
       }
       throw new Problem('NOT_FOUND', 'Unknown endpoint.', 404)
     } catch (e) {
@@ -365,23 +374,33 @@ export function app({
           400,
         )
       if (e instanceof Problem) {
+        if (e.status === 429) res.setHeader('Retry-After', '60')
         if (e.status === 401) res.setHeader('WWW-Authenticate', 'Bearer realm="Twiggy"')
         return json({ code: e.code, message: e.message }, e.status)
       }
-      console.error(e)
+      console.error('HTTP request failed', requestId, e.name)
       json({ code: 'SERVER', message: 'Unexpected server error.' }, 500)
     }
   })
   server.on('close', () => {
+    live.stop()
     interpret?.close?.()
     clearInterval(cleanup)
     db.close()
   })
+  server.requestTimeout = 30000
+  server.headersTimeout = 15000
+  server.stopStreaming = live.stop
   return server
 }
 if (import.meta.main) {
   const port = Number(process.env.PORT || 3000)
-  app().listen(port, process.env.HOST || '127.0.0.1', () =>
+  const instance = app().listen(port, process.env.HOST || '127.0.0.1', () =>
     console.log('Genie listening on port ' + port),
   )
+  process.once('SIGTERM', () => {
+    instance.stopStreaming()
+    instance.close()
+    setTimeout(() => instance.closeAllConnections(), 10000).unref()
+  })
 }

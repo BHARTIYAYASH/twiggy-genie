@@ -1,0 +1,11 @@
+{
+  "environment": "loopback, same Node process for client and server, 50 new connections per batch",
+  "node": "v24.13.1",
+  "subscriptions": 1000,
+  "initial_snapshots": 1000,
+  "verified_cart_events": 25,
+  "ramp_ms": 2827,
+  "first_event_p95_ms": 123,
+  "event_loop_delay_p99_ms": 214,
+  "combined_rss_mib": 182
+}

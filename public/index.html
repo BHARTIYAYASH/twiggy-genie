@@ -9,6 +9,9 @@
     <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/app.css" />
     <link rel="stylesheet" href="/settings.css" />
+    <link rel="stylesheet" href="/discover.css" />
+    <link rel="stylesheet" href="/money.css" />
+    <link rel="stylesheet" href="/shortcuts.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
@@ -87,6 +90,13 @@
             ><button>my usual</button>
           </div>
         </div>
+        <nav id="toolsNav" aria-label="Meal tools">
+          <button id="exploreMeals" aria-haspopup="dialog">
+            <i data-icon="search"></i>Explore<span> meals</span>
+          </button>
+          <button id="planner" aria-haspopup="dialog"><i data-icon="calendar"></i>Planner</button>
+          <button id="spending" aria-haspopup="dialog"><i data-icon="chart"></i>Spending</button>
+        </nav>
         <section id="ideas">
           <div class="section-head">
             <h2><i data-icon="spark"></i><span>Need inspiration?</span></h2>

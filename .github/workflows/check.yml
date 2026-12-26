@@ -15,7 +15,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npm run eval
+      - run: npm run adversarial
       - uses: actions/upload-artifact@v4
         with:
           name: intent-report
-          path: eval/results.json
+          path: |
+            eval/results.json
+            eval/adversarial-results.json

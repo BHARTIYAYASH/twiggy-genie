@@ -105,7 +105,7 @@ async function hosted(config, fetcher, text, signal) {
   const raw = JSON.parse(Buffer.concat(chunks).toString('utf8')).choices[0].message.content
   return JSON.parse(raw)
 }
-export function language(env = process.env, fetcher = fetch) {
+export function language(env = process.env, fetcher = fetch, now = Date.now) {
   const config = provider(env)
   const local = !config && env.GENIE_LOCAL_MODEL === 'qwen'
   if (!local && !config) return
@@ -121,10 +121,16 @@ export function language(env = process.env, fetcher = fetch) {
   const model = local ? 'Qwen2.5-0.5B-Instruct' : config.model
   const timeout = Math.min(15000, Math.max(150, Number(env.LLM_TIMEOUT_MS) || (local ? 11000 : 4000)))
   const worker = local ? localWorker() : null
+  let failures = 0,
+    until = 0
   let active = false,
     began = 0,
     requests = 0
   const interpret = async (message, trace = () => {}) => {
+    if (now() < until) {
+      trace({ model, status: 'cooldown', ms: 0 })
+      return null
+    }
     const start = Date.now()
     if (start - began > 60000) {
       began = start
@@ -151,8 +157,14 @@ export function language(env = process.env, fetcher = fetch) {
         agreement = output.agreement
         delete output.agreement
       }
+      if (!local && output === null) throw Error('Unavailable')
+      failures = 0
       result = validateHint(output)
     } catch {
+      if (++failures >= 3) {
+        until = now() + 30000
+        failures = 0
+      }
       /* No user text, provider errors or keys in logs. */
     } finally {
       active = false
@@ -166,6 +178,6 @@ export function language(env = process.env, fetcher = fetch) {
     return result
   }
   interpret.close = () => worker?.close()
-  interpret.status = () => worker?.status() || 'configured'
+  interpret.status = () => (now() < until ? 'cooldown' : worker?.status() || 'configured')
   return interpret
 }

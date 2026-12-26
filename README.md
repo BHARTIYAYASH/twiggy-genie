@@ -132,3 +132,11 @@ For Railway, use one replica, a persistent volume at /data, HTTPS, the Dockerfil
 This demo uses the official Node 24 Bookworm image and a pinned public GitHub tarball because the workspace's GitHub integration could not attach the repo. [Deployment notes](ARCHITECTURE.md#release) explain how to update it. Pushing to main alone does not update this deployment.
 
 The illustrations and food imagery are representative. [Instrument Serif](public/instrument-license.txt) supplies the italic display face. Inter is distributed with its [font license](public/inter-license.txt).
+
+## Round 2 release
+
+See [engineering decisions](docs/ROUND-2.md), [30 Explore workflows](docs/DISCOVER.md), [30 spending workflows](docs/MONEY.md) and [planner and operations](docs/ROUND-2.md#9--planner-and-operations). These are grouped capabilities, not separate scoring claims.
+
+Run npm run adversarial for [18 independent ordering journeys](docs/ADVERSARIAL.md). All 18 passed locally including all six injected venues. The earlier 40-case report above remains a separate baseline. Run npm run capacity for the [isolated localhost exercise](eval/capacity-results.json). One process opened 1,000 account streams in batches of 50 and verified 25 subsequent cart updates. This does not measure hosted order throughput.
+
+Explore meals reads GET /api/discover. To add multiple lines through MCP use add_to_cart with operation bundle, the current expected_revision and lines containing 1–25 distinct dish_id and quantity pairs. Every dish must fit the same venue, dietary policy and cumulative budget. A rejected line rolls back the whole edit. Review and confirm separately.

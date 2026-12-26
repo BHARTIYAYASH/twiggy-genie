@@ -110,11 +110,18 @@ export const tools = {
     true,
   ),
   add_to_cart: tool(
-    'Add, set, remove or swap a dish by dish_id. For swap include replace_dish_id. Use clear to empty the cart. To repeat all items in an empty cart use repeat with order_id and expected_revision. Optional diet and exclude_allergens tighten cart rules until emptied. max_total tightens the spending cap until the cart is empty. Only on explicit request, use reset_budget with expected_revision to restore the profile budget. All edits invalidate previews.',
+    'Add, set, remove or swap a dish by dish_id. For swap include replace_dish_id. Use clear to empty the cart. For an atomic bundle, supply 1–25 distinct lines of dish_id and quantity with expected_revision. To repeat all items in an empty cart use repeat with order_id and expected_revision. Optional diet and exclude_allergens tighten cart rules until emptied. max_total tightens the spending cap until the cart is empty. Only on explicit request, use reset_budget with expected_revision to restore the profile budget. All edits invalidate previews.',
     {
       dish_id: dish_id.optional(),
       quantity: z.int().min(1).max(50).optional(),
-      operation: z.enum(['add', 'set', 'remove', 'swap', 'clear', 'reset_budget', 'repeat']).optional(),
+      lines: z
+        .array(z.strictObject({ dish_id, quantity: z.int().min(1).max(50) }))
+        .min(1)
+        .max(25)
+        .optional(),
+      operation: z
+        .enum(['bundle', 'add', 'set', 'remove', 'swap', 'clear', 'reset_budget', 'repeat'])
+        .optional(),
       order_id: str.optional(),
       replace_dish_id: dish_id.optional(),
       expected_revision: int.optional(),
@@ -144,7 +151,7 @@ export const tools = {
   cancel_order: tool('Cancel your specified order before preparation starts.', { order_id: str }, order),
 }
 export async function handleMcp(req, res, body, service, owner) {
-  const server = new McpServer({ name: 'twiggy-commerce', version: '1.0.0' })
+  const server = new McpServer({ name: 'twiggy-commerce', version: '3.0.0' })
   for (const [name, definition] of Object.entries(tools)) {
     server.registerTool(name, definition, async (args) => {
       try {
@@ -191,7 +198,7 @@ const reasons = {
   TRANSPORT: 'Connection interrupted. Check your cart and orders before retrying.',
 }
 export async function withClient(endpoint, token, trace, run) {
-  const client = new Client({ name: 'Genie', version: '1.0.0' })
+  const client = new Client({ name: 'Genie', version: '3.0.0' })
   try {
     await client.connect(
       new StreamableHTTPClientTransport(new URL(endpoint), {

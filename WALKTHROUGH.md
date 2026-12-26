@@ -32,3 +32,7 @@ The evaluation still leaves six requests unfulfilled. For example the ₹400 off
 - Use the microphone, review the transcription and send. Use the speaker beside a reply to read it aloud.
 - Add a dish, open the cart and create a group link. In another browser profile set the same city, open the link and choose a dish. Watch the host’s cart change and require a new preview.
 - Ask for “my usual” after confirming a multi-item order. Home suggestions also change with the hour in India and available inventory.
+
+## Live bonus sequence
+
+Open Explore meals. Pin two dishes, compare their costs, plan a combination from one kitchen and add it. Show the bill split. Explain why the whole bundle uses one expected revision and why adding is separate from confirmation. Open Planner and save a lunch, then use it in chat. Show that the text is still editable and no order was created. After confirming a simulated order, open Spending to inspect its receipt. Demonstrate the 18-case adversarial harness separately from the official 40-case evaluation and the local connection exercise.

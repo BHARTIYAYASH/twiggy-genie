@@ -77,3 +77,23 @@ test('request concurrency is bounded and does not queue sensitive messages', asy
   ready(Response.json({ choices: [{ message: { content: '{"query":"idli"}' } }] }))
   assert.deepEqual(await task, { query: 'idli' })
 })
+
+test('repeated provider failures trip a circuit, then one probe restores language support', async () => {
+  let time = 100000,
+    attempts = 0
+  const adapter = language(
+    env,
+    async () => {
+      attempts++
+      if (attempts <= 3) return Response.json({}, { status: 503 })
+      return Response.json({ choices: [{ message: { content: '{"query":"dosa"}' } }] })
+    },
+    () => time,
+  )
+  for (let i = 0; i < 4; i++) await adapter('crepe')
+  assert.equal(attempts, 3)
+  assert.equal(adapter.status(), 'cooldown')
+  time += 35000
+  assert.deepEqual(await adapter('crepe'), { query: 'dosa' })
+  assert.equal(adapter.status(), 'configured')
+})

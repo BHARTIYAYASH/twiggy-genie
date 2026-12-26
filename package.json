@@ -7,6 +7,8 @@
     "node": ">=24.13.0"
   },
   "scripts": {
+    "adversarial": "node eval/adversarial.mjs",
+    "capacity": "node eval/capacity.mjs",
     "browser": "node tests/browser.mjs",
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",

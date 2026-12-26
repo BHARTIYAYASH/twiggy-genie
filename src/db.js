@@ -15,6 +15,28 @@ export const diet = z.enum(['veg', 'jain', 'eggetarian', 'nonveg'])
 export const allergens = z.array(z.string().trim().min(1).max(32)).max(20)
 const aliases = {
   peanuts: 'peanut',
+  moongphali: 'peanut',
+  mungfali: 'peanut',
+  peanuts_oil: 'peanut',
+  peanut_oil: 'peanut',
+  badam: 'tree_nut',
+  kaju: 'tree_nut',
+  almonds: 'tree_nut',
+  cashews: 'tree_nut',
+  walnut: 'tree_nut',
+  walnuts: 'tree_nut',
+  pistachio: 'tree_nut',
+  pistachios: 'tree_nut',
+  hazelnut: 'tree_nut',
+  hazelnuts: 'tree_nut',
+  prawn: 'shellfish',
+  crab: 'shellfish',
+  lobster: 'shellfish',
+  shrimps: 'shellfish',
+  soybeans: 'soy',
+  milk_products: 'dairy',
+  cheese: 'dairy',
+  paneer: 'dairy',
   groundnut: 'peanut',
   groundnuts: 'peanut',
   milk: 'dairy',
@@ -114,9 +136,18 @@ export function database(path) {
     ) STRICT;
     CREATE INDEX IF NOT EXISTS history ON orders(owner,created DESC);
   `)
-  const get = (sql, ...params) => db.prepare(sql).get(...params)
-  const run = (sql, ...params) => db.prepare(sql).run(...params)
-  const all = (sql, ...params) => db.prepare(sql).all(...params)
+  // SQL text is fixed by the application. User values are always parameters.
+  const statements = new Map()
+  function prepared(sql) {
+    if (!statements.has(sql)) {
+      if (statements.size === 128) statements.delete(statements.keys().next().value)
+      statements.set(sql, db.prepare(sql))
+    }
+    return statements.get(sql)
+  }
+  const get = (sql, ...params) => prepared(sql).get(...params)
+  const run = (sql, ...params) => prepared(sql).run(...params)
+  const all = (sql, ...params) => prepared(sql).all(...params)
   function atomic(fn) {
     db.exec('BEGIN IMMEDIATE')
     try {
@@ -182,6 +213,7 @@ export function database(path) {
   }
   function prune() {
     run('DELETE FROM sessions WHERE expires<=?', Date.now())
+    run('DELETE FROM invitations WHERE expires<=?', Date.now())
     run('DELETE FROM users WHERE email IS NULL AND created<?', Date.now() - 86400000)
     run('DELETE FROM previews WHERE expires<=?', Date.now())
   }

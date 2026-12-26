@@ -1,0 +1,278 @@
+#discover {
+  width: min(1040px, 96vw);
+  height: min(920px, 94dvh);
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  background: var(--paper);
+  font-size: 14px;
+  overflow: hidden;
+}
+.meal-shell {
+  --pad: clamp(14px, 3vw, 32px);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+.meal-shell > p {
+  padding: var(--pad);
+}
+.meal-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px var(--pad) 32px;
+}
+.meal-head,
+.meal-row,
+.meal-tabs,
+.meal-rules,
+.meal-step,
+#mealFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.meal-head,
+.meal-tabs,
+#mealFoot {
+  padding: 10px var(--pad);
+  background: white;
+}
+.meal-head h2 {
+  font-size: 26px;
+  letter-spacing: -1px;
+  line-height: 1.1;
+}
+.meal-head em {
+  font: italic 36px/1 var(--display);
+  color: var(--forest);
+}
+.meal-tabs {
+  padding-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.meal-tabs button {
+  flex: 1;
+}
+.meal-tabs [aria-pressed='true'],
+.meal-pin[aria-pressed='true'],
+.meal-wide [aria-pressed='true'] {
+  background: var(--ink);
+  color: white;
+}
+#discover [aria-pressed='true']:hover {
+  background: var(--forest);
+}
+.meal-tools,
+.meal-draft,
+.meal-item {
+  display: grid;
+  gap: 12px;
+}
+.meal-rules {
+  justify-content: flex-start;
+  color: var(--forest);
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+#mealChoices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 12px;
+  padding: 16px;
+  background: var(--soft);
+  border-radius: 18px;
+}
+.meal-wide {
+  grid-column: 1/-1;
+}
+.meal-wide button {
+  border: 1px solid var(--border);
+  margin: 3px;
+}
+.meal-shell label {
+  display: grid;
+  gap: 4px;
+}
+.meal-shell input,
+.meal-shell select {
+  min-height: 46px;
+  min-width: 44px;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+  background: white;
+  font-size: 16px;
+}
+.meal-row select {
+  max-width: 230px;
+}
+.meal-shell input:invalid {
+  border-color: var(--warm);
+}
+#mealStatus {
+  margin: 14px 0;
+  color: var(--muted);
+  font-weight: 600;
+}
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: 16px;
+}
+.meal-card,
+.meal-draft {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.meal-card,
+.meal-body {
+  display: flex;
+  flex-direction: column;
+}
+.meal-body {
+  padding: 16px;
+  gap: 6px;
+  flex: 1;
+}
+.meal-body h3,
+.meal-draft h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+  letter-spacing: -0.5px;
+}
+.meal-body p,
+.meal-body summary,
+#mealFoot p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.meal-body summary {
+  line-height: 44px;
+}
+.meal-body .meal-row {
+  margin-top: auto;
+}
+.meal-body strong,
+#mealFoot strong {
+  font-size: 18px;
+}
+.meal-body small {
+  color: var(--forest);
+  font-weight: 700;
+  font-size: 13px;
+}
+.meal-photo {
+  position: relative;
+  height: 135px;
+  overflow: hidden;
+  border-radius: 19px 19px 0 0;
+  background: var(--soft);
+}
+.meal-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.meal-photo strong {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  background: var(--honey);
+  color: var(--warm);
+  border-radius: 100px;
+  padding: 5px 10px;
+}
+.meal-step {
+  width: fit-content;
+  background: var(--soft);
+  border-radius: 100px;
+}
+.meal-step button,
+#mealRandom {
+  padding: 0;
+}
+.meal-pin {
+  border: 1px solid var(--line);
+}
+#mealMore {
+  display: flex;
+  margin: 18px auto;
+}
+#mealFoot {
+  border-top: 1px solid var(--line);
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+#mealFoot button {
+  flex-shrink: 0;
+}
+.meal-draft {
+  max-width: 640px;
+  margin: auto;
+  padding: var(--pad);
+}
+.meal-item {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+@media (max-width: 600px) {
+  #discover {
+    height: 100dvh;
+    width: 100vw;
+    border-radius: 0;
+  }
+  .meal-head {
+    padding-top: max(6px, env(safe-area-inset-top));
+    padding-bottom: 6px;
+  }
+  .meal-tabs {
+    gap: 3px;
+  }
+  .meal-tabs button {
+    padding: 0 4px;
+    font-size: 13px;
+    flex: auto;
+  }
+  .meal-row {
+    gap: 4px;
+  }
+  #mealReset,
+  #mealFilters {
+    padding-inline: 9px;
+  }
+  .meal-photo {
+    height: 120px;
+  }
+  #mealFoot strong {
+    font-size: 16px;
+  }
+  #mealFoot p {
+    font-size: 12px;
+  }
+}
+@media (max-height: 480px) {
+  .meal-head h2 {
+    font-size: 18px;
+  }
+  .meal-head em {
+    font-size: 24px;
+  }
+  .meal-head,
+  .meal-tabs,
+  #mealFoot {
+    padding-block: 2px;
+  }
+}
+#mealFilters {
+  flex: none;
+  white-space: nowrap;
+}

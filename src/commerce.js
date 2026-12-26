@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { restaurants, dishes, restriction, eta, listings } from './catalogue.js'
+import { restaurants, dishes, restriction, eta, listings, discover } from './catalogue.js'
 import { secret, digest, check, cities, Problem, normalize } from './db.js'
 
 const stages = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED']
@@ -147,10 +147,30 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       return { profile, cleared: !keep && lines.length > 0 }
     })
   }
+  // Stage an entire meal in memory. The same bill gate validates every line
+  // before the transaction changes a revision, cap or existing preview.
+  function bundle(lines, incoming) {
+    check(incoming?.length && incoming.length <= 25, 'INPUT', 'Choose 1 to 25 dishes.')
+    const counts = new Map(lines.map((x) => [x.dish_id, x.quantity]))
+    const seen = new Set()
+    for (const { dish_id, quantity } of incoming) {
+      check(!seen.has(dish_id), 'INPUT', 'Combine quantities for duplicate dishes.')
+      check(
+        Number.isInteger(quantity) && quantity >= 1 && quantity <= 50,
+        'QUANTITY',
+        'Choose 1 to 50 portions.',
+      )
+      seen.add(dish_id)
+      counts.set(dish_id, (counts.get(dish_id) || 0) + quantity)
+    }
+    return Array.from(counts, ([dish_id, quantity]) => ({ dish_id, quantity }))
+  }
   function edit(owner, args) {
     const { dish_id, quantity = 1, operation = 'add', replace_dish_id, expected_revision } = args
     const { lines, revision } = cartRow(owner)
-    const needsRevision = operation === 'reset_budget' || operation === 'repeat'
+    check(!args.lines || operation === 'bundle', 'INPUT', 'Use bundle to supply multiple lines.')
+    const needsRevision =
+      operation === 'bundle' || operation === 'reset_budget' || operation === 'repeat'
     check(
       revision === expected_revision || (expected_revision === undefined && !needsRevision),
       'STALE',
@@ -165,7 +185,8 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       )
     if (operation !== 'repeat') check(!args.order_id, 'INPUT', 'Use order_id only to repeat an order.')
     let next = operation === 'clear' ? [] : lines
-    if (operation === 'reset_budget') {
+    if (operation === 'bundle') next = bundle(lines, args.lines)
+    else if (operation === 'reset_budget') {
       check(args.max_total === undefined, 'INPUT', 'Reset the budget or set a limit, one at a time.')
       db.run('DELETE FROM cart_limits WHERE owner=?', owner)
     } else if (operation === 'repeat') {
@@ -402,5 +423,26 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     if (result instanceof Problem) throw result
     return result
   }
-  return { invoke, cart, history, canRepeat, changeProfile, group }
+  function version(owner) {
+    const { revision } = db.get('SELECT revision FROM carts WHERE owner=?', owner)
+    // Order insertion always bumps the cart. Cancellations and time transitions
+    // are independent. Never parse stored order payloads on an unchanged tick.
+    const active = db.all(
+      'SELECT id,created,cancelled FROM orders WHERE owner=? ORDER BY created DESC,rowid DESC LIMIT 30',
+      owner,
+    )
+    const at = now()
+    return (
+      revision +
+      '|' +
+      active
+        .map((o) => (o.cancelled != null ? 'X' : Math.min(4, Math.floor((at - o.created) / stepMs))))
+        .join('')
+    )
+  }
+  function browse(owner) {
+    const { revision } = cartRow(owner)
+    return { ...discover(scoped(owner)), revision }
+  }
+  return { invoke, cart, history, canRepeat, changeProfile, group, version, browse }
 }

@@ -87,3 +87,9 @@ exec node src/server.js
 - [MCP Streamable HTTP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) and [tool result schemas](https://modelcontextprotocol.io/specification/2025-11-25/server/tools)
 - [OWASP password storage](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html) and [prompt injection defenses](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
 - [Railway volume mounts](https://docs.railway.com/volumes)
+
+## Runtime and observability
+
+src/runtime.js owns windowed rate limits, live subscriptions and process-local telemetry. GET /api/ops requires a separate bearer matching GENIE_OPS_TOKEN of at least 32 characters. Access is disabled without it. Keep it out of client configs. Aggregates and a 100-entry outcome buffer omit user inputs and credentials. They reset on restart. Service timing excludes network time. Request IDs correlate transport errors and operations. Three consecutive provider failures pause optional inference for 30 seconds. Ambiguous prompts fall back to clarification. No automatic checkout retry is made.
+
+Subscribers share a poll clock. Each account checks its revision and recent simulated stages once per tick. Only a changed version rebuilds a snapshot. A slow reader catches up with a fresh state. Use the capacity script to size this process before increasing the 2,000-stream admission ceiling. For horizontal rollout see the [risk register](docs/ROUND-2.md). The trial deployment has no paid capacity guarantee.

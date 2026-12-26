@@ -74,10 +74,50 @@ try {
       await settingsChecks(page)
     }
     await page.close()
+    const { discoverChecks } = await import('./discover-browser.mjs')
+    const { moneyChecks } = await import('./money-browser.mjs')
+    for (const task of [planChecks, discoverChecks, moneyChecks]) {
+      const fresh = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+      fresh.on('pageerror', (e) => errors.push(e.message))
+      fresh.on('response', (r) => {
+        if (r.status() >= 500) errors.push(r.url() + ' ' + r.status())
+      })
+      fresh.setDefaultTimeout(14000)
+      try {
+        await fresh.goto(base)
+        await fresh.waitForSelector('#diet b')
+        await task(fresh)
+        assert.deepEqual(errors, [])
+      } finally {
+        await fresh.close()
+      }
+    }
     console.log('PASS', width)
   }
 } finally {
   await browser?.close()
   server.closeAllConnections()
   server.close()
+}
+
+async function planChecks(page) {
+  await page.click('#planner')
+  await page.waitForSelector('#routine[open]')
+  await page.fill('#planForm [name=idea]', 'mild dosa')
+  await page.click('#saveMeal')
+  await page.waitForSelector('[data-act=draft]')
+  assert.equal(await page.locator('#routine').evaluate((d) => d.scrollWidth <= d.clientWidth), true)
+  const download = page.waitForEvent('download')
+  await page.click('#exportWeek')
+  assert.equal((await download).suggestedFilename(), 'genie-week.ics')
+  await page.keyboard.press('Escape')
+  await page.reload()
+  await page.waitForSelector('#diet b')
+  await page.click('#planner')
+  await page.click('#access summary')
+  await page.check('#access [name=large]')
+  await page.click('[data-act=draft]')
+  assert.equal(await page.inputValue('#prompt'), 'Find mild dosa within ₹500')
+  assert.equal(await page.locator('#count').textContent(), '0')
+  assert.equal(await page.locator('html.genie-large').count(), 1)
 }

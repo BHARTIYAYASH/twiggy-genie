@@ -47,7 +47,7 @@ export function restriction(d, p) {
       : 'The menu cannot verify ' + blocked + '.'
 }
 const contains = (a, b) => a.toLowerCase().includes(b.toLowerCase())
-export function listings(p, f = {}, menuId) {
+function eligible(p, f = {}, menuId) {
   if (menuId) check(restaurants.has(menuId), 'RESTAURANT', 'Unknown restaurant.', 404)
   const hits = []
   const rules = { ...p, allergens: normalize([...p.allergens, ...(f.exclude_allergens || [])]) }
@@ -98,6 +98,14 @@ export function listings(p, f = {}, menuId) {
     check(hits.length, 'LOCATION', 'This restaurant does not deliver to your profile city.', 404)
     return hits[0]
   }
+  return hits
+}
+export function discover(p) {
+  return { restaurants: eligible(p) }
+}
+export function listings(p, f = {}, menuId) {
+  const hits = eligible(p, f, menuId)
+  if (menuId) return hits
   return {
     restaurants: hits.map(({ dishes, ...r }) => ({
       ...r,

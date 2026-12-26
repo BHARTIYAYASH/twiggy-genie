@@ -1,3 +1,4 @@
+import { applyPrefs, assistPrefs } from './shortcuts.js'
 import { icon } from './icons.js'
 import { settings } from './settings.js'
 import {
@@ -14,6 +15,7 @@ import {
   readable,
   venueLine,
 } from './cards.js'
+applyPrefs()
 const $ = (s) => document.querySelector(s)
 document.querySelectorAll('[data-icon]').forEach((i) => (i.innerHTML = icon(i.dataset.icon)))
 const prompt = $('#prompt'),
@@ -34,6 +36,38 @@ let me,
   thread = crypto.randomUUID(),
   offset = 0
 const ui = settings({ getMe: () => me, api, toast, sync, icon, escape, fmt })
+let moneyPanel, planner, explore
+const helpers = { getMe: () => me, api, toast, icon, escape, fmt }
+async function openTool(name, tab) {
+  if (!me || working) return
+  try {
+    if (name === 'discover') {
+      explore ??= (await import('./discover.js')).discover({
+        ...helpers,
+        add: async (args) => {
+          const ok = await mutate('add_to_cart', args)
+          if (ok) {
+            suggestions()
+            showPanel('cart')
+          }
+          return ok
+        },
+      })
+      return await explore()
+    }
+    if (name === 'money') {
+      moneyPanel ??= (await import('./money.js')).money(helpers)
+      return await moneyPanel(tab)
+    }
+    planner ??= (await import('./shortcuts.js')).shortcuts({ ...helpers, prompt, resize, speak })
+    return planner.open()
+  } catch (e) {
+    toast(e.message || 'Could not open meal tools. Please reload.')
+  }
+}
+$('#exploreMeals').onclick = () => openTool('discover')
+$('#spending').onclick = () => openTool('money', 'history')
+$('#planner').onclick = () => openTool('planner')
 function toast(s) {
   clearTimeout(timer)
   const current = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body
@@ -360,7 +394,7 @@ function cartBody(c) {
       : '') +
     '<button class="secondary wide" id="share">' +
     icon('group') +
-    'Start a group order</button></div><div class="pay"><button id="review" class="primary wide">' +
+    'Start a group order</button><button class="link wide" id="split">Split this bill</button></div><div class="pay"><button id="review" class="primary wide">' +
     icon('lock') +
     'Review order · 5-min lock</button></div>'
   )
@@ -381,7 +415,7 @@ function drawPanel() {
     '</button></div>' +
     (cart
       ? cartBody(c)
-      : '<div class="panel-scroll"><p class="sim">Simulated delivery · ' +
+      : '<div class="panel-scroll"><button id="insights" class="secondary wide">Spending & receipts</button><p class="sim">Simulated delivery · ' +
         (me.orders.length ? 'One stage every ' + me.orders[0].step_ms / 1000 + ' seconds. ' : '') +
         'ETAs describe the trip in real time.</p>' +
         (me.orders.map(orderCard).join('') || '<div class="empty">Your orders will appear here.</div>') +
@@ -405,11 +439,12 @@ panel.addEventListener('click', async (e) => {
   if (!btn || btn.disabled || working) return
   const { line, diff, cancel, repeat } = btn.dataset
   const c = me.cart
+  if (btn.id === 'split' || btn.id === 'insights')
+    return openTool('money', btn.id === 'split' ? 'split' : 'history')
   if (btn.id === 'share') return ui.shareCart()
   if (btn.id === 'explore') {
     showPanel(null)
-    prompt.focus()
-    return
+    return openTool('discover')
   }
   if (btn.id === 'review') return chat('Review cart')
   if (cancel) {
@@ -453,7 +488,10 @@ async function mutate(route, args) {
   try {
     await api(route, args)
     await reset()
-    update(await api('me'))
+    const current = await api('me')
+    me.ideas = current.ideas
+    update(current)
+    if (!document.body.classList.contains('chat')) suggestions()
     return true
   } catch (e) {
     toast(e.message)
@@ -483,6 +521,7 @@ function update({ cart, orders, session_tag }) {
   $('#count').textContent = cart.items.reduce((s, d) => s + d.quantity, 0)
   $('#orders').classList.toggle('live', orders.some(active))
   ui.refreshGroup?.()
+  moneyPanel?.refresh?.()
   drawPanel()
 }
 function busy(value) {
@@ -518,6 +557,7 @@ function speak(text) {
   speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = 'en-IN'
+  utterance.rate = assistPrefs().speed
   speechSynthesis.speak(utterance)
 }
 const progress = {
@@ -601,7 +641,7 @@ async function chat(text, label = text) {
             if (!narrow.matches && ['preview', 'second', 'ordered'].includes(data.kind))
               showPanel(data.kind === 'ordered' ? 'orders' : 'cart')
           } else reply.textContent = 'Your cart changed. Review it again before confirming.'
-          if (voice) speak(data.text)
+          if (voice || assistPrefs().read) speak(data.text)
         }
         if (type === 'event: error') throw Error(data.message)
         scroll()
@@ -647,7 +687,7 @@ $('#composer').onsubmit = (e) => {
   chat(prompt.value)
 }
 prompt.onkeydown = (e) => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+  if (e.key === 'Enter' && assistPrefs().enter && !e.shiftKey && !e.isComposing) {
     e.preventDefault()
     chat(prompt.value)
   }
@@ -700,7 +740,7 @@ $('#mic').onclick = () => {
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
   if (!Speech) return toast('Voice input is unavailable here. Try Chrome or type your request.')
   const speech = new Speech()
-  speech.lang = 'en-IN'
+  speech.lang = assistPrefs().speech
   speech.onstart = () => {
     $('#mic').classList.add('on')
     toast('Listening…')
@@ -718,6 +758,9 @@ $('#mic').onclick = () => {
 }
 async function sync() {
   source?.close()
+  window.speechSynthesis?.cancel()
+  moneyPanel = planner = explore = undefined
+  for (const dialog of document.querySelectorAll('#routine,#money,#discover')) dialog.remove()
   thread = crypto.randomUUID()
   try {
     me = await api('me')

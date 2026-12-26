@@ -1,4 +1,7 @@
 const paths = {
+  search: 'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0Zm-2 6 6 6',
+  calendar: 'M4 5h16v16H4z M8 3v4M16 3v4M4 10h16M8 14h2m4 0h2m-8 3h2',
+  chart: 'M4 4v16h16M8 15v-3m5 3V5m5 10V8',
   check: 'M4 12l5 5L20 6',
   clock: 'M12 7v5l4 2M21.5 12A9.5 9.5 0 1 1 2.5 12a9.5 9.5 0 0 1 19 0Z',
   lock: 'M5 11h14v10H5z M8 11V7a4 4 0 1 1 8 0v4m-4 4v2',
