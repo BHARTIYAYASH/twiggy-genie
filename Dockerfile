@@ -6,6 +6,7 @@ COPY src ./src
 COPY public ./public
 COPY data ./data
 ENV HOST=0.0.0.0 PORT=8080 DB_PATH=/data/twiggy.sqlite
-RUN mkdir -p /data && chown node:node /data
+RUN mkdir -p /data /app/.tmp && chown node:node /data /app/.tmp
+USER node
 EXPOSE 8080
 CMD ["node","src/server.js"]

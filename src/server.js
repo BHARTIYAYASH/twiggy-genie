@@ -4,7 +4,9 @@ import { z } from 'zod'
 import { database, signup, login, profileSchema, check, Problem, digest } from './db.js'
 import { commerce } from './commerce.js'
 import { tools, handleMcp, withClient } from './protocol.js'
-import { respond, suggestions } from './genie.js'
+import { respond, ideas } from './genie.js'
+import { language } from './language.js'
+import { matchCount } from './catalogue.js'
 
 const auth = z.strictObject({
   email: z.string().trim().toLowerCase().email().max(254),
@@ -15,7 +17,14 @@ const staticFiles = new Map(
     '/': 'text/html',
     '/app.js': 'text/javascript',
     '/app.css': 'text/css',
-    '/food.jpg': 'image/jpeg',
+    '/cards.js': 'text/javascript',
+    '/settings.js': 'text/javascript',
+    '/settings.css': 'text/css',
+    '/icons.js': 'text/javascript',
+    '/instrument.ttf': 'font/ttf',
+    '/instrument-license.txt': 'text/plain',
+    '/dish-6.svg': 'image/svg+xml',
+    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 7, 8].map((i) => ['/dish-' + i + '.webp', 'image/webp'])),
     '/inter.woff2': 'font/woff2',
     '/genie.svg': 'image/svg+xml',
     '/inter-license.txt': 'text/plain',
@@ -55,12 +64,22 @@ export function app({
   path = process.env.DB_PATH || 'twiggy.sqlite',
   stepMs = Number(process.env.STEP_MS || 15000),
   now,
+  interpret = language(),
 } = {}) {
   const db = database(path),
     service = commerce(db, { stepMs, now })
   const conversations = new Map(),
     busy = new Set(),
     rates = new Map()
+  function clearThread(key) {
+    const state = conversations.get(key)
+    if (state?.preview?.id)
+      db.run('DELETE FROM previews WHERE owner=? AND hash=?', state.owner, digest(state.preview.id))
+    conversations.delete(key)
+  }
+  function forget(owner) {
+    for (const [key, state] of conversations) if (state.owner === owner) clearThread(key)
+  }
   const cleanup = setInterval(() => {
     db.prune()
     for (const [id, state] of conversations)
@@ -115,7 +134,11 @@ export function app({
         return res.end(data)
       }
       if (get && path === '/health')
-        return json({ status: 'ok', revision: process.env.GENIE_COMMIT?.slice(0, 12) })
+        return json({
+          status: 'ok',
+          language: interpret?.status?.() || 'off',
+          revision: process.env.GENIE_COMMIT?.slice(0, 12),
+        })
       const cookie = (token) =>
         res.setHeader(
           'Set-Cookie',
@@ -163,14 +186,37 @@ export function app({
         }
         return await handleMcp(req, res, await bodyOf(req), service, owner)
       }
-      if (get && path === '/api/me')
+      if (get && path === '/api/me') {
+        const profile = db.profile(owner),
+          orders = service.history(owner),
+          status = db.clientKeyStatus(owner)
         return json({
-          profile: db.profile(owner),
-          ideas: suggestions(db.profile(owner)),
+          profile,
+          mcp_connected: status.active,
+          mcp_expires_at: status.expires_at,
+          ideas: ideas(profile, orders[0]),
           email: db.get('SELECT email FROM users WHERE id=?', owner).email,
           cart: service.cart(owner),
-          orders: service.history(owner),
+          orders,
         })
+      }
+      if (post && path === '/api/profile/count') {
+        limit('draft' + owner, 120)
+        return json({ count: matchCount(profileSchema.parse(await bodyOf(req))) })
+      }
+      const conversationKey = () => {
+        const tab = z
+          .string()
+          .regex(/^[\w-]{16,64}$/)
+          .optional()
+          .parse(req.headers['x-genie-chat'])
+        return digest(token) + '/' + (tab || 'default')
+      }
+      if (post && path === '/api/chat/reset') {
+        await bodyOf(req)
+        clearThread(conversationKey())
+        return json({ ok: true })
+      }
       if (post && ['/api/mcp/token', '/api/mcp/revoke'].includes(path)) {
         await bodyOf(req)
         check(
@@ -185,13 +231,13 @@ export function app({
       }
       if (post && path === '/api/logout') {
         db.run('DELETE FROM sessions WHERE hash=?', digest(token))
-        conversations.delete(owner)
+        forget(owner)
         cookie('')
         return json({ ok: true })
       }
       if (post && path === '/api/profile') {
         const updated = service.changeProfile(owner, profileSchema.parse(await bodyOf(req)))
-        conversations.delete(owner)
+        forget(owner)
         return json(updated)
       }
       if (post && path.startsWith('/api/group/')) {
@@ -200,6 +246,7 @@ export function app({
           .parse(path.slice('/api/group/'.length))
         const args = z
           .strictObject({
+            quantity: z.int().min(1).max(50).optional(),
             invite: z.string().length(43).optional(),
             dish_id: z
               .string()
@@ -238,23 +285,41 @@ export function app({
           .strictObject({ message: z.string().trim().min(1).max(1000) })
           .parse(await bodyOf(req))
         check(!busy.has(owner), 'BUSY', 'Wait for the current reply.', 409)
+        const key = conversationKey()
         busy.add(owner)
         const send = stream()
-        const state = conversations.get(owner) || {}
+        const state = conversations.get(key) || { owner }
         state.time = Date.now()
-        conversations.set(owner, state)
+        conversations.set(key, state)
+        const prefix = digest(token) + '/'
+        const previous = [...conversations.keys()].filter((k) => k.startsWith(prefix) && k !== key)
+        if (previous.length >= 8) clearThread(previous[0])
         try {
           const endpoint = 'http://127.0.0.1:' + server.address().port + '/mcp'
           const answer = await withClient(
             endpoint,
             token,
             (t) => send('tool', t),
-            (call) => respond(message, state, db.profile(owner), call),
+            (call) =>
+              respond(
+                message,
+                state,
+                db.profile(owner),
+                async (name, args) => {
+                  check(conversations.get(key) === state, 'STALE', 'This conversation has closed.')
+                  return call(name, args)
+                },
+                interpret
+                  ? async (text) => {
+                      send('progress', 'Matching your description to the menu…')
+                      return interpret(text, (info) => send('language', info))
+                    }
+                  : undefined,
+              ),
           )
-          for (const part of answer.text.match(/.{1,20}(?:\s|$)|\S+\s*/g) || []) {
-            send('delta', part)
-            if (pathRuntime !== 'test') await new Promise((resolve) => setTimeout(resolve, 22))
-          }
+          // Tool events and model progress arrive while work is in flight.
+          // Only authoritative, checked copy goes into the final text stream.
+          send('delta', answer.text)
           send('done', { ...answer, cart: service.cart(owner), orders: service.history(owner) })
         } catch (error) {
           if (!(error instanceof Problem)) console.error(error)
@@ -295,12 +360,12 @@ export function app({
     }
   })
   server.on('close', () => {
+    interpret?.close?.()
     clearInterval(cleanup)
     db.close()
   })
   return server
 }
-const pathRuntime = process.env.NODE_ENV
 if (import.meta.main) {
   const port = Number(process.env.PORT || 3000)
   app().listen(port, process.env.HOST || '127.0.0.1', () =>

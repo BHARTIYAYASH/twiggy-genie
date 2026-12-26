@@ -1,0 +1,510 @@
+/* The same native dialog hosts anchored quick edits and full-page tasks. */
+dialog.settings {
+  --control: #708375;
+  --quiet: #4c6055;
+  --soft: #eff7ec;
+  --dark: var(--ink, #163c2b);
+  --accent: var(--forest, #1d6245);
+  width: min(470px, 100vw - 24px);
+  max-width: none;
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 0;
+  margin: auto;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--dark);
+  color-scheme: light;
+  box-shadow:
+    0 18px 70px #122e2226,
+    0 0 0 1px #163c2b1a;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font:
+    14px/1.45 Inter,
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.settings::backdrop {
+  background: rgb(16 40 27 / 30%);
+}
+.settings #notice {
+  pointer-events: none;
+}
+dialog.settings-quick {
+  position: fixed;
+  inset: auto;
+  width: min(390px, 100vw - 24px);
+  margin: 0;
+  border-radius: 18px;
+}
+.settings-quick::backdrop {
+  background: rgb(16 40 27 / 10%);
+}
+.settings-view,
+.settings form,
+.settings-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.settings-view {
+  padding: 14px 22px 22px;
+}
+.settings-quick .settings-view {
+  padding: 10px 18px 18px;
+  gap: 10px;
+}
+.settings-heading,
+.settings-row,
+.settings-copy,
+.settings-tags {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.settings-heading {
+  margin-right: -10px;
+}
+.settings h2 {
+  margin: 0;
+  font:
+    750 20px/1.2 Inter,
+    Arial,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.settings h2:focus {
+  outline: none;
+}
+.settings :is(p, fieldset, legend, pre) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.settings p {
+  color: var(--quiet);
+  line-height: 1.5;
+  font-size: 14px;
+}
+.settings p:empty {
+  display: none;
+}
+.settings .settings-help,
+.settings .settings-note,
+.settings-summary p {
+  font-size: 13px;
+  color: var(--quiet);
+}
+.settings .settings-help {
+  margin-top: 7px;
+}
+.settings-summary {
+  gap: 8px;
+}
+.settings [data-count] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.settings .settings-warning {
+  background: #fff3cf;
+  color: #783e05;
+  border: 1px solid #d5a445;
+  border-radius: 13px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.settings [data-address] {
+  margin-top: 8px;
+}
+.settings [data-address] p {
+  color: inherit;
+  margin-bottom: 6px;
+}
+.settings .settings-error {
+  color: #962d27;
+}
+.settings :is(button, input, select) {
+  min-height: 44px;
+  font: inherit;
+}
+.settings button {
+  min-width: 44px;
+  padding: 0 14px;
+  font-weight: 650;
+  justify-content: center;
+  border-radius: 999px;
+}
+.settings button.icon-btn {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  padding: 0;
+}
+.settings .icon-btn:hover {
+  background: var(--soft);
+}
+.settings .primary {
+  background: var(--dark);
+  color: white;
+}
+.settings .primary:hover {
+  background: var(--accent);
+}
+.settings .secondary {
+  border: 1px solid var(--control);
+  background: white;
+  color: var(--dark);
+}
+.settings .secondary:hover {
+  background: var(--soft);
+}
+.settings .settings-danger {
+  border: 1px solid #b76760;
+  color: #92221d;
+  background: #fff4f4;
+}
+.settings .settings-danger:hover {
+  background: #ffe7e6;
+}
+.settings button:disabled {
+  opacity: 0.68;
+  cursor: not-allowed;
+}
+.settings [aria-busy='true']:disabled {
+  cursor: wait;
+}
+.settings :is(button, input, select):focus-visible,
+.settings label input:focus-visible + span {
+  outline: 3px solid #146342;
+  outline-offset: 3px;
+}
+.settings label,
+.settings legend {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  color: #33483c;
+}
+.settings label > :is(input, select),
+.settings legend + div,
+.settings label + div {
+  margin-top: 6px;
+}
+.settings fieldset,
+.settings input,
+.settings select {
+  min-width: 0;
+  width: 100%;
+}
+.settings-quick legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.settings :is(input, select) {
+  border: 1px solid var(--control);
+  border-radius: 12px;
+  padding: 0 11px;
+  font-size: 15px;
+  font-weight: 450;
+  background: white;
+}
+.settings input::placeholder {
+  color: #606f66;
+}
+.settings [data-gps] {
+  flex: none;
+  border-radius: 12px;
+  padding: 0 10px;
+  gap: 5px;
+}
+.settings .settings-diets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+.settings .settings-chips,
+.settings .settings-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.settings :is(.settings-chips, .settings-diets) label {
+  position: relative;
+  cursor: pointer;
+}
+.settings :is(.settings-diets, .settings-chips) input:is([type='radio'], [type='checkbox']) {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.settings :is(.settings-diets, .settings-chips) label > span,
+.settings .settings-chips button,
+.settings .settings-money {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 6px;
+  border: 1px solid var(--control);
+  border-radius: 999px;
+  color: var(--dark);
+  font-weight: 625;
+  font-size: 13px;
+  padding: 0 12px;
+}
+.settings :is(.settings-diets, .settings-chips) label > span {
+  pointer-events: none;
+}
+.settings .settings-diets label > span {
+  border-radius: 12px;
+  padding: 0 3px;
+}
+.settings .settings-chips button:hover,
+.settings label:hover span {
+  background: var(--soft);
+}
+.settings .settings-diets input:checked + span {
+  background: var(--soft);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.settings .settings-chips input:checked + span,
+.settings button[aria-pressed='true'][data-amount] {
+  background: var(--dark);
+  border-color: var(--dark);
+  color: #fff;
+}
+.settings .settings-money {
+  flex: 1 0 100px;
+  border-radius: 12px;
+  gap: 3px;
+  padding: 0 8px;
+}
+.settings .settings-money input {
+  margin: 0;
+  padding: 0;
+  min-height: 42px;
+  border: 0;
+  border-radius: 5px;
+}
+.settings .settings-money:focus-within {
+  outline: 3px solid #146342;
+  outline-offset: 3px;
+}
+.settings .settings-money input:focus-visible {
+  outline: none;
+}
+.settings .settings-mark {
+  display: inline-grid;
+  place-items: center;
+  background: none;
+  border-radius: 2px;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid;
+  color: #12743d;
+}
+.settings .settings-mark::after {
+  content: '';
+  border-radius: 50%;
+  width: 8px;
+  height: 8px;
+  background: currentColor;
+}
+.settings .settings-mark.nonveg {
+  color: #ac241d;
+}
+.settings .settings-mark:is(.egg, .eggetarian) {
+  color: #9c5403;
+}
+
+.settings .settings-copy {
+  border: 1px solid var(--control);
+  padding: 4px;
+  border-radius: 13px;
+  background: #f5f8f2;
+}
+.settings .settings-copy input {
+  background: none;
+  border: none;
+  padding: 0 6px;
+  font: 13px/1.45 monospace;
+}
+.settings .settings-copy button {
+  flex: none;
+  white-space: nowrap;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.settings-code {
+  color: white;
+  background: var(--dark);
+  padding: 10px 14px 14px;
+  border-radius: 15px;
+}
+.settings-code pre {
+  white-space: pre-wrap;
+  color: #f3ffec;
+  font: 12px/1.5 monospace;
+  margin-top: 8px;
+}
+.settings .settings-code button {
+  border-radius: 10px;
+  color: white;
+  border: 1px solid #bed6c7;
+}
+.settings .settings-code button:hover {
+  background: #29523f;
+}
+.settings .settings-code button:focus-visible {
+  outline-color: var(--lime);
+}
+
+.settings .settings-tag,
+.settings-tags span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.settings .settings-tag,
+.settings-tags :is(.settings-jain, .settings-allergen) {
+  border-radius: 999px;
+  padding: 4px 9px;
+  background: #e1f5e6;
+  color: #165239;
+}
+.settings .settings-inactive {
+  background: #f0f3ed;
+  color: var(--quiet);
+}
+.settings .settings-tags {
+  justify-content: flex-start;
+  font-size: 13px;
+  color: var(--quiet);
+}
+.settings-tags .settings-jain {
+  background: #daf8f2;
+  color: #075953;
+}
+.settings-tags .settings-allergen {
+  background: #fff2ce;
+  color: #80420c;
+}
+.settings-meter {
+  font-size: 13px;
+}
+.settings [data-meter] {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: -10px 0;
+  padding: 10px 0;
+  background: white;
+}
+.settings [data-dish] button {
+  scroll-margin-top: 80px;
+}
+.settings-meter strong,
+.settings-dish b {
+  color: var(--accent);
+  flex: none;
+}
+.settings-meter progress {
+  width: 100%;
+  height: 8px;
+  margin-top: 8px;
+  border: 0;
+  appearance: none;
+  border-radius: 999px;
+  overflow: hidden;
+  display: block;
+}
+.settings-meter progress::-webkit-progress-bar {
+  background: #e4e8df;
+}
+.settings-meter progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.settings-meter progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.settings-dish {
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  padding-top: 14px;
+}
+.settings-dish .primary {
+  flex: 1;
+}
+.settings-stepper {
+  border: 1px solid var(--control);
+  display: flex;
+  align-items: center;
+  border-radius: 14px;
+}
+.settings-stepper output {
+  width: 28px;
+  text-align: center;
+  font-weight: 700;
+}
+.settings .settings-stepper button {
+  padding: 0;
+}
+.settings-stepper button:enabled:hover {
+  background: var(--soft);
+}
+.settings-heat,
+.settings-heat i {
+  display: inline;
+  color: #a34320;
+  font-style: normal;
+}
+@media (max-width: 560px) {
+  .settings-view {
+    padding: 10px 16px max(18px, env(safe-area-inset-bottom));
+  }
+  .settings :is(input, select) {
+    font-size: 16px;
+  }
+  .settings .settings-chips button,
+  .settings .settings-chips label > span {
+    padding: 0 10px;
+  }
+  .settings .settings-diets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .settings .settings-copy button,
+  .settings .settings-row button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 370px) {
+  .settings .settings-row,
+  .settings .settings-copy {
+    gap: 5px;
+  }
+  .settings .settings-row button {
+    font-size: 13px;
+  }
+}
+@media (forced-colors: active) {
+  .settings label input:checked + span,
+  .settings [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}

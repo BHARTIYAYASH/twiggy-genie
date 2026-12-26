@@ -6,75 +6,114 @@
     <meta name="theme-color" content="#fafbf6" />
     <title>Twiggy Genie · Order food by chat</title>
     <link rel="icon" href="/genie.svg" />
+    <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/settings.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header>
-      <button id="home" class="wordmark" aria-label="Twiggy Genie home">
+    <header class="top">
+      <button id="home" aria-label="Twiggy Genie home">
         <span class="mark" data-icon="brand"></span>Twiggy<span>Genie</span>
       </button>
-      <button id="location">
-        <i data-icon="pin"></i><span id="city">Pune</span><i data-icon="down"></i>
+      <button id="location" aria-haspopup="dialog">
+        <i data-icon="pin"></i><span id="city">City</span><i data-icon="down"></i>
       </button>
       <div class="spacer"></div>
-      <button id="orders" aria-label="Order history">
+      <button id="orders" aria-label="Order history" aria-controls="panel" aria-expanded="false">
         <i data-icon="history"></i><span>Orders</span>
       </button>
-      <button id="bag" aria-label="Your cart">
+      <button id="bag" aria-label="Your cart" aria-controls="panel" aria-expanded="false">
         <i data-icon="bag"></i><span>Cart</span><b id="count">0</b>
       </button>
-      <button id="account" aria-label="Your account"><i data-icon="user"></i></button>
+      <button id="account" aria-label="Your account" aria-haspopup="dialog">
+        <i data-icon="user"></i>
+      </button>
     </header>
     <main>
       <section id="stage">
         <section id="welcome">
-          <img src="/genie.svg" width="148" height="103" alt="Genie, a waving bowl with a chef’s hat" />
-          <h1>What are you <em>craving?</em></h1>
-          <p>Tell me your mood, budget or dietary needs. I’ll find your next meal.</p>
-        </section>
-        <div id="messages" aria-live="polite"></div>
-        <form id="composer">
-          <textarea
-            id="prompt"
-            rows="2"
-            maxlength="1000"
-            aria-label="Message Genie"
-            placeholder="Something spicy under ₹300, ready in 30 minutes…"
-            required
-          ></textarea>
-          <div class="actions">
-            <button type="button" class="pill" id="diet">
-              <span class="veg"></span><span>Veg</span>
-            </button>
-            <button type="button" class="pill" id="budget">
-              <i data-icon="wallet"></i><span>₹500</span>
-            </button>
-            <button type="button" class="pill" id="prefs" aria-label="Food preferences">
-              <i data-icon="sliders"></i><span>Preferences</span>
-            </button>
-            <div class="spacer"></div>
-            <button type="button" id="mic" title="Voice input" aria-label="Voice input">
-              <i data-icon="mic"></i>
-            </button>
-            <button id="send" aria-label="Send message"><i data-icon="up"></i></button>
+          <div class="hero">
+            <img src="/genie.svg" width="135" height="94" alt="Genie, a waving bowl with a chef's hat" />
           </div>
-        </form>
+          <div class="guard"><i data-icon="shield"></i><span>Diet &amp; budget checks active</span></div>
+          <h1>What are you <em>craving?</em></h1>
+          <p>
+            Tell me your mood, spice level or budget.
+            <span>I'll check every match against your diet and listed allergens.</span>
+          </p>
+        </section>
+        <h1 class="sr" id="chat-heading">Chat with Genie</h1>
+        <div
+          id="messages"
+          role="log"
+          aria-labelledby="chat-heading"
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-busy="false"
+        ></div>
+        <div id="pref-strip"></div>
+        <div id="dock">
+          <form id="composer">
+            <textarea
+              id="prompt"
+              rows="1"
+              maxlength="1000"
+              aria-label="Message Genie"
+              placeholder="Something spicy under ₹300, ready in 30 minutes, no peanuts…"
+              required
+            ></textarea>
+            <div class="actions">
+              <div id="compact">
+                <button type="button" id="diet" aria-haspopup="dialog"></button>
+                <button type="button" id="budget" aria-haspopup="dialog"></button>
+                <button type="button" id="allergens" aria-haspopup="dialog"></button>
+              </div>
+              <button
+                type="button"
+                id="prefs"
+                aria-haspopup="dialog"
+                aria-label="Food preferences"
+              ></button>
+              <div class="spacer"></div>
+              <button type="button" id="mic" title="Voice input" aria-label="Voice input">
+                <i data-icon="mic"></i>
+              </button>
+              <button id="send" aria-label="Send message" disabled><i data-icon="up"></i></button>
+            </div>
+          </form>
+          <div id="shortcuts">
+            <span>Try asking</span><button>do dosa bina peanut</button><button>kam teekha paneer</button
+            ><button>my usual</button>
+          </div>
+        </div>
         <section id="ideas">
           <div class="section-head">
-            <h2><i data-icon="spark"></i>Need inspiration?</h2>
+            <h2><i data-icon="spark"></i><span>Need inspiration?</span></h2>
             <button id="shuffle"><i data-icon="shuffle"></i>Shuffle</button>
           </div>
-          <div id="suggestions"></div>
+          <div id="suggestions" aria-live="polite"></div>
         </section>
+        <div id="onboard" hidden>
+          <i data-icon="pin"></i><span></span><button class="accept">Looks good</button
+          ><button class="change">Edit</button>
+        </div>
         <footer>
-          <i data-icon="shield"></i>Simulated orders only. You’ll always review before confirming.
+          <i data-icon="shield"></i>Simulated orders only. You'll always review before confirming.
         </footer>
       </section>
-      <aside id="panel" aria-label="Cart or order history" hidden></aside>
+      <aside id="panel" aria-labelledby="panel-title" hidden></aside>
     </main>
-    <div id="shade" hidden></div>
-    <dialog id="dialog"></dialog>
-    <div id="notice" role="status" hidden></div>
+    <dialog id="drawer" aria-labelledby="panel-title"></dialog>
+    <dialog id="confirm" aria-labelledby="question">
+      <h2 id="question"></h2>
+      <p></p>
+      <form method="dialog">
+        <button class="secondary" value="no">Go back</button
+        ><button class="primary" value="yes">Continue</button>
+      </form>
+    </dialog>
+    <div id="connection" role="status" hidden>Reconnecting to live updates…</div>
+    <div id="notice" role="status" aria-live="polite"></div>
   </body>
 </html>

@@ -139,6 +139,14 @@ export function database(path) {
       return { token }
     })
   }
+  function clientKeyStatus(id) {
+    const key = get(
+      'SELECT expires FROM client_keys JOIN sessions USING(hash, owner) WHERE owner=? AND expires>?',
+      id,
+      Date.now(),
+    )
+    return { active: !!key, expires_at: key ? new Date(key.expires).toISOString() : null }
+  }
   function create(profile, email = null, password = null) {
     return atomic(() => {
       const id = randomUUID()
@@ -184,6 +192,7 @@ export function database(path) {
     owner,
     profile,
     clientKey,
+    clientKeyStatus,
     prune,
     close: () => db.close(),
   }

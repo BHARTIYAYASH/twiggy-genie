@@ -1,0 +1,58 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { app } from '../src/server.js'
+import { fresh } from './client.js'
+async function fixture(t, interpret) {
+  const s = app({ path: ':memory:', interpret }).listen(0, '127.0.0.1')
+  await once(s, 'listening')
+  t.after(() => {
+    s.closeAllConnections()
+    s.close()
+  })
+  const base = 'http://127.0.0.1:' + s.address().port
+  const token = await fresh(base)
+  const post = async (path, body, tab = 'a') => {
+    const r = await fetch(base + '/api/' + path, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+        'X-Genie-Chat': tab.repeat(32),
+      },
+      body: JSON.stringify(body),
+    })
+    assert.equal(r.status, 200, path)
+    return path === 'chat'
+      ? (await r.text())
+          .trim()
+          .split('\n\n')
+          .map((block) => JSON.parse(block.split('data: ')[1]))
+      : r.json()
+  }
+  return { post, say: async (message, tab) => (await post('chat', { message }, tab)).at(-1) }
+}
+test('confirmation belongs to the visible conversation and Home drops only that quote', async (t) => {
+  const { say, post } = await fixture(t)
+  assert.equal((await say('order spicy paneer')).kind, 'preview')
+  assert.equal((await say('yes', 'b')).kind, 'clarify')
+  await post('chat/reset', {})
+  assert.equal((await say('yes')).kind, 'clarify')
+  assert.equal((await say('review cart', 'b')).kind, 'preview')
+  await post('chat/reset', {})
+  assert.equal((await say('yes', 'b')).kind, 'ordered')
+})
+test('draft count cannot change the saved city or eligibility', async (t) => {
+  const { post } = await fixture(t)
+  assert.deepEqual(await post('profile/count', { city: 'Pune', diet: 'veg', budget: 1 }), { count: 0 })
+  assert.equal((await post('view_cart', {})).city, 'Bengaluru')
+})
+test('model-assisted search streams suggestions with no auto-add or permission to confirm', async (t) => {
+  const { post, say } = await fixture(t, async (text) => ({ query: 'dosa' }))
+  const events = await post('chat', { message: 'I fancy a paper thin fermented rice crepe' })
+  const answer = events.at(-1)
+  assert.equal(answer.kind, 'options')
+  assert.ok(answer.options.every((o) => /dosa/i.test(o.dish.name)))
+  assert.equal(answer.cart.total, 0)
+  assert.equal((await say('yes')).orders.length, 0)
+})

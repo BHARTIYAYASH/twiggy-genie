@@ -61,7 +61,7 @@ export function listings(p, f = {}, menuId) {
       r.rating < (f.min_rating ?? 0)
     )
       continue
-    if (f.meal_only && r.cuisine === 'Desserts') continue
+    if (f.meal_only && ['Desserts', 'Street Food'].includes(r.cuisine)) continue
     const query = f.query?.trim()
     const whole =
       !query ||
@@ -105,4 +105,7 @@ export function listings(p, f = {}, menuId) {
       matches: dishes.slice(0, 3),
     })),
   }
+}
+export function matchCount(profile) {
+  return listings(profile).restaurants.reduce((sum, r) => sum + r.match_count, 0)
 }

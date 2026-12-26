@@ -108,7 +108,7 @@ async function main() {
   }
   process.env.NODE_ENV = 'production'
   const { app } = await import('../src/server.js')
-  const server = app({ path: ':memory:' }).listen(0, '127.0.0.1')
+  const server = app({ path: ':memory:', interpret: null }).listen(0, '127.0.0.1')
   await once(server, 'listening')
   const base = 'http://127.0.0.1:' + server.address().port
   const rows = []
@@ -122,7 +122,7 @@ async function main() {
     generated_at: new Date().toISOString(),
     node: process.version,
     method:
-      'Local HTTP/SSE, fresh bearer per case, normal streaming delays. Sum of chat turns, nearest-rank percentiles. Verification requests excluded.',
+      'Local HTTP/SSE, fresh bearer per case, streamed tool results, external inference disabled. Sum of chat turns, nearest-rank percentiles. Verification requests excluded.',
     summary,
     cases: rows.map(({ turns, ...row }) => ({
       ...row,

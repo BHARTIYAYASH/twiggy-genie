@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { restaurants, dishes, restriction, eta, listings } from './catalogue.js'
-import { secret, digest, check, Problem } from './db.js'
+import { secret, digest, check, cities, Problem } from './db.js'
 
 const stages = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED']
 export const reviewMs = 5 * 60 * 1000
@@ -9,7 +9,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     const { lines, revision } = db.get('SELECT lines,revision FROM carts WHERE owner=?', owner)
     return { lines: JSON.parse(lines), revision }
   }
-  function quote(profile, lines, revision) {
+  function bill(profile, lines, cap = Infinity) {
     let total = 0,
       restaurant,
       eta_minutes = 0
@@ -26,31 +26,50 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       )
       const reason = restriction(dish, profile)
       check(!reason, 'RESTRICTED', reason)
-      check(quantity > 0 && quantity <= 50, 'QUANTITY', 'Choose 1 to 50 of a dish.')
+      check(
+        Number.isInteger(quantity) && quantity > 0 && quantity <= 50,
+        'QUANTITY',
+        'Choose 1 to 50 of a dish.',
+      )
       restaurant = r
       total += quantity * dish.price
       const minutes = eta(r, profile, dish.prep_minutes)
       eta_minutes = Math.max(eta_minutes, minutes)
       return { ...dish, quantity, subtotal: dish.price * quantity, eta_minutes: minutes }
     })
-    check(
-      total <= profile.budget,
-      'BUDGET',
-      '₹' +
-        total +
-        ' exceeds your ₹' +
-        profile.budget +
-        ' budget. Reduce the quantity or change your budget in your profile.',
-    )
+    if (cap < profile.budget)
+      check(
+        total <= cap,
+        'BUDGET',
+        'The cart would exceed your ₹' + cap + ' request limit. Reduce the quantity or reset the limit.',
+      )
+    else
+      check(
+        total <= profile.budget,
+        'BUDGET',
+        '₹' + total + ' exceeds your ₹' + profile.budget + ' profile budget. Try fewer portions.',
+      )
+    return { items, restaurant, total, eta_minutes }
+  }
+  function quote(profile, lines, revision, cap = Infinity) {
+    const { items, restaurant, total, eta_minutes } = bill(profile, lines, cap)
+    let venue = null
+    if (restaurant) {
+      const { dishes: menu, ...details } = listings(profile, {}, restaurant.id)
+      venue = details
+    }
     return {
       revision,
       items,
       total,
       eta_minutes,
       restaurant: restaurant?.name ?? null,
+      venue,
       city: profile.city,
       address: profile.address,
-      budget: profile.budget,
+      profile_budget: profile.budget,
+      max_total: Number.isFinite(cap) ? cap : null,
+      budget: Math.min(profile.budget, cap),
       requires_double_confirmation: total > 2000,
     }
   }
@@ -59,9 +78,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
   }
   function cart(owner) {
     const { lines, revision } = cartRow(owner)
-    const profile = db.profile(owner)
-    profile.budget = Math.min(profile.budget, capFor(owner))
-    return quote(profile, lines, revision)
+    return quote(db.profile(owner), lines, revision, capFor(owner))
   }
   function write(owner, lines) {
     db.run('UPDATE carts SET lines=?,revision=revision+1 WHERE owner=?', JSON.stringify(lines), owner)
@@ -76,12 +93,22 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
   function changeProfile(owner, profile) {
     return db.atomic(() => {
       const before = db.profile(owner)
+      if (before.city !== profile.city && profile.address === before.city + ' city centre')
+        profile = { ...profile, address: profile.city + ' city centre' }
+      if (
+        (before.city !== profile.city || before.address !== profile.address) &&
+        before.lat === profile.lat &&
+        before.lng === profile.lng
+      ) {
+        const [lat, lng] = cities[profile.city]
+        profile = { ...profile, lat, lng }
+      }
       db.run('UPDATE users SET profile=? WHERE id=?', JSON.stringify(profile), owner)
       const { lines } = cartRow(owner)
       let keep = before.city === profile.city
       if (keep)
         try {
-          quote(profile, lines, 0)
+          bill(profile, lines)
         } catch (e) {
           if (!(e instanceof Problem)) throw e
           keep = false
@@ -94,14 +121,29 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
   function edit(owner, args) {
     const { dish_id, quantity = 1, operation = 'add', replace_dish_id, expected_revision } = args
     const { lines, revision } = cartRow(owner)
+    const needsRevision = operation === 'reset_budget' || operation === 'repeat'
     check(
-      expected_revision === undefined || revision === expected_revision,
+      revision === expected_revision || (expected_revision === undefined && !needsRevision),
       'STALE',
       'Your cart changed. Review it again.',
       409,
     )
+    if (needsRevision)
+      check(
+        !dish_id && !replace_dish_id && args.quantity === undefined,
+        'INPUT',
+        'Edit individual dishes separately.',
+      )
+    if (operation !== 'repeat') check(!args.order_id, 'INPUT', 'Use order_id only to repeat an order.')
     let next = operation === 'clear' ? [] : lines
-    if (operation !== 'clear') {
+    if (operation === 'reset_budget') {
+      check(args.max_total === undefined, 'INPUT', 'Reset the budget or set a limit, one at a time.')
+      db.run('DELETE FROM cart_limits WHERE owner=?', owner)
+    } else if (operation === 'repeat') {
+      check(!lines.length, 'NOT_EMPTY', 'Clear your cart before repeating an order.', 409)
+      check(args.order_id, 'ORDER', 'Choose an order to repeat.')
+      next = repeatLines(order(owner, args.order_id))
+    } else if (operation !== 'clear') {
       check(dish_id, 'DISH', 'Provide a dish_id.')
       if (operation === 'swap') {
         check(
@@ -117,17 +159,9 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       if (operation !== 'remove')
         next.push({ dish_id, quantity: quantity + (operation === 'set' ? 0 : (old?.quantity ?? 0)) })
     }
-    const result = quote(db.profile(owner), next, revision + 1)
-    const cap = Math.min(args.max_total ?? Infinity, capFor(owner))
-    if (Number.isFinite(cap) && next.length) {
-      check(
-        result.total <= cap,
-        'BUDGET',
-        'The cart would exceed ₹' + cap + '. Clear it to start a new request.',
-      )
-      db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
-      result.budget = Math.min(result.budget, cap)
-    }
+    const cap = next.length ? Math.min(args.max_total ?? Infinity, capFor(owner)) : Infinity
+    const result = quote(db.profile(owner), next, revision + 1, cap)
+    if (Number.isFinite(cap)) db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
     write(owner, next)
     return result
   }
@@ -180,30 +214,67 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     write(owner, [])
     return order(owner, id)
   }
-  function describe(row) {
+  function repeatLines(previous) {
+    check(previous.status !== 'CANCELLED', 'CANCELLED', 'That order was cancelled.')
+    check(previous.items.length, 'EMPTY', 'There are no items to repeat.')
+    return previous.items.map(({ id, restaurant_id, name, quantity }) => {
+      const current = dishes.get(id)
+      check(
+        current && current.restaurant_id === restaurant_id && current.name === name,
+        'DISH',
+        'An item from that order is no longer available.',
+      )
+      return { dish_id: id, quantity }
+    })
+  }
+  function repeatable(profile, previous) {
+    try {
+      bill(profile, repeatLines(previous))
+      return true
+    } catch (e) {
+      if (!(e instanceof Problem)) throw e
+      return false
+    }
+  }
+  function canRepeat(owner, previous) {
+    if (!previous?.order_id) return false
+    const row = db.get('SELECT * FROM orders WHERE owner=? AND id=?', owner, previous.order_id)
+    return !!row && describe(row, db.profile(owner)).can_repeat
+  }
+  function describe(row, profile) {
     check(row, 'ORDER', 'Order not found.', 404)
     const status =
       row.cancelled !== null
         ? 'CANCELLED'
         : stages[Math.max(0, Math.min(stages.length - 1, Math.floor((now() - row.created) / stepMs)))]
-    return {
-      ...JSON.parse(row.snapshot),
+    const snapshot = JSON.parse(row.snapshot)
+    // Older bills recorded only the effective budget, with no venue or separate cap.
+    const previous = {
+      profile_budget: snapshot.budget,
+      max_total: null,
+      venue: null,
+      ...snapshot,
       order_id: row.id,
       status,
       created_at: new Date(row.created).toISOString(),
+      cancel_until: new Date(row.created + 2 * stepMs).toISOString(),
+      step_ms: stepMs,
     }
+    return { ...previous, can_repeat: repeatable(profile, previous) }
   }
   function order(owner, id) {
     return describe(
       id
         ? db.get('SELECT * FROM orders WHERE owner=? AND id=?', owner, id)
         : db.get('SELECT * FROM orders WHERE owner=? ORDER BY created DESC,rowid DESC LIMIT 1', owner),
+      db.profile(owner),
     )
   }
   function history(owner) {
+    const profile = db.profile(owner)
     return db
       .all('SELECT * FROM orders WHERE owner=? ORDER BY created DESC,rowid DESC LIMIT 30', owner)
-      .map(describe)
+      .map((row) => describe(row, profile))
   }
   function cancel(owner, id) {
     const o = order(owner, id)
@@ -217,7 +288,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     db.run('UPDATE orders SET cancelled=? WHERE id=? AND owner=?', now(), id, owner)
     return order(owner, id)
   }
-  function group(user, action, { invite, dish_id }) {
+  function group(user, action, { invite, dish_id, quantity }) {
     return db.atomic(() => {
       if (action === 'revoke') {
         db.run('DELETE FROM invitations WHERE owner=?', user)
@@ -250,32 +321,36 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       )
       const current = cart(owner)
       const menu = listings(host, {}, venue)
-      const permitted = menu.dishes.filter(
-        (d) =>
-          !restriction(d, guest) && d.price <= guest.budget && d.price + current.total <= current.budget,
-      )
+      const remaining_budget = current.budget - current.total
+      // Never expose the host's address, distance, ETA or cart contents through a join link.
+      const permitted = []
+      for (const { eta_minutes, ...dish } of menu.dishes) {
+        if (restriction(dish, guest)) continue
+        const inCart = current.items.find((item) => item.id === dish.id)?.quantity ?? 0
+        const max_quantity = Math.min(
+          50 - inCart,
+          Math.floor(Math.min(remaining_budget, guest.budget) / dish.price),
+        )
+        if (max_quantity > 0) permitted.push({ ...dish, max_quantity })
+      }
       if (action === 'menu')
         return {
           restaurant: menu.name,
-          dishes: permitted.map(
-            ({ id, name, price, allergens, spice_level, veg_type, jain_friendly }) => ({
-              id,
-              name,
-              price,
-              allergens,
-              spice_level,
-              veg_type,
-              jain_friendly,
-            }),
-          ),
+          venue: restaurants.get(venue),
+          budget: current.budget,
+          remaining_budget,
+          dishes: permitted,
         }
+      const count = quantity === undefined ? 1 : quantity
+      check(Number.isInteger(count) && count >= 1 && count <= 50, 'QUANTITY', 'Choose 1 to 50 portions.')
       check(
-        action === 'add' && permitted.some((d) => d.id === dish_id),
+        action === 'add' && permitted.some((d) => d.id === dish_id && d.max_quantity >= count),
         'RESTRICTED',
         'Unavailable under your group’s diet and spending limits.',
       )
-      edit(owner, { dish_id })
-      return { added: true }
+      const updated = edit(owner, { dish_id, quantity: count })
+      if (quantity === undefined) return { added: true }
+      return { added: true, quantity, remaining_budget: updated.budget - updated.total }
     })
   }
   const handlers = {
@@ -293,5 +368,5 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     if (result instanceof Problem) throw result
     return result
   }
-  return { invoke, cart, history, changeProfile, group }
+  return { invoke, cart, history, canRepeat, changeProfile, group }
 }

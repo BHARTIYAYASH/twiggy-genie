@@ -46,8 +46,11 @@ const cart = {
   total: int,
   eta_minutes: int,
   restaurant: str.nullable(),
+  venue: z.object(restaurant).nullable(),
   city: str,
   address: z.string(),
+  profile_budget: int,
+  max_total: int.nullable(),
   budget: int,
   requires_double_confirmation: bool,
 }
@@ -56,6 +59,9 @@ const order = {
   order_id: str,
   status: z.enum(['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED', 'CANCELLED']),
   created_at: str,
+  cancel_until: str,
+  step_ms: int,
+  can_repeat: bool,
 }
 const filters = {
   query: str,
@@ -102,11 +108,12 @@ export const tools = {
     true,
   ),
   add_to_cart: tool(
-    'Add a dish by dish_id, set quantity, remove it, swap replace_dish_id for dish_id, or clear the cart. All operations except clear require dish_id. Use max_total for a tighter cap that lasts until the cart is emptied. Invalidates previews.',
+    'Add, set, remove or swap a dish by dish_id. For swap include replace_dish_id. Use clear to empty the cart. To repeat all items in an empty cart use repeat with order_id and expected_revision. max_total tightens the spending cap until the cart is empty. Only on explicit request, use reset_budget with expected_revision to restore the profile budget. All edits invalidate previews.',
     {
       dish_id: dish_id.optional(),
       quantity: z.int().min(1).max(50).optional(),
-      operation: z.enum(['add', 'set', 'remove', 'swap', 'clear']).optional(),
+      operation: z.enum(['add', 'set', 'remove', 'swap', 'clear', 'reset_budget', 'repeat']).optional(),
+      order_id: str.optional(),
       replace_dish_id: dish_id.optional(),
       expected_revision: int.optional(),
       max_total: int.optional(),
@@ -156,6 +163,29 @@ export async function handleMcp(req, res, body, service, owner) {
   await server.connect(transport)
   await transport.handleRequest(req, res, body)
 }
+// Tool errors may contain preference text or raw SDK diagnostics. Trace only public reasons.
+const reasons = {
+  AUTH: 'Session expired. Please sign in again.',
+  BUDGET: 'Over the spending limit.',
+  CANCELLED: 'The order was cancelled.',
+  CLOSED: 'The restaurant is closed.',
+  CONFIRMATION: 'The preview changed or expired.',
+  DISH: 'Dish unavailable.',
+  EMPTY: 'The cart is empty.',
+  INPUT: 'Please check your request.',
+  LOCATION: 'Outside the delivery city.',
+  MIXED_CART: 'One restaurant per order.',
+  NOT_EMPTY: 'Clear the cart before repeating an order.',
+  ORDER: 'Order unavailable.',
+  QUANTITY: 'Choose 1 to 50 portions per dish.',
+  RESTAURANT: 'Restaurant unavailable.',
+  RESTRICTED: 'Diet or allergen restriction.',
+  SECOND_CONFIRMATION: 'A second confirmation is required.',
+  STALE: 'The cart has changed.',
+  SWAP: 'Choose an existing item to swap.',
+  TOO_LATE: 'Preparation has started.',
+  TRANSPORT: 'Connection interrupted. Check your cart and orders before retrying.',
+}
 export async function withClient(endpoint, token, trace, run) {
   const client = new Client({ name: 'Genie', version: '1.0.0' })
   try {
@@ -166,7 +196,27 @@ export async function withClient(endpoint, token, trace, run) {
     )
     async function call(name, args = {}) {
       const start = performance.now()
-      const response = await client.callTool({ name, arguments: args })
+      const ms = () => Math.round(performance.now() - start)
+      const fail = (code, message) => {
+        trace({ name, ms: ms(), ok: false, code, detail: reasons[code] })
+        throw new Problem(code, message || reasons[code])
+      }
+      let response
+      try {
+        response = await client.callTool({ name, arguments: args })
+      } catch (e) {
+        fail(e.code === 401 ? 'AUTH' : 'TRANSPORT')
+      }
+      if (response.isError) {
+        let error
+        try {
+          error = JSON.parse(response.content[0].text)
+        } catch {
+          fail('INPUT')
+        }
+        if (!Object.hasOwn(reasons, error?.code)) fail('INPUT')
+        fail(error.code, error.message)
+      }
       const data = response.structuredContent
       const summary = {
         search_restaurants: () => data.restaurants.length + ' restaurants',
@@ -175,21 +225,7 @@ export async function withClient(endpoint, token, trace, run) {
         track_order: () => data.status,
         cancel_order: () => data.status,
       }
-      trace({
-        name,
-        ms: Math.round(performance.now() - start),
-        ok: !response.isError,
-        detail: response.isError ? 'Blocked' : (summary[name]?.() ?? '₹' + data.total),
-      })
-      if (response.isError) {
-        let error
-        try {
-          error = JSON.parse(response.content[0].text)
-        } catch {
-          throw new Problem('INPUT', 'Please check your request.')
-        }
-        throw new Problem(error.code, error.message)
-      }
+      trace({ name, ms: ms(), ok: true, detail: summary[name]?.() ?? '₹' + data.total })
       return data
     }
     return await run(call)

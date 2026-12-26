@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-25T21:39:29.620Z",
+  "generated_at": "2026-12-26T16:37:50.251Z",
   "node": "v24.13.1",
-  "method": "Local HTTP/SSE, fresh bearer per case, normal streaming delays. Sum of chat turns, nearest-rank percentiles. Verification requests excluded.",
+  "method": "Local HTTP/SSE, fresh bearer per case, streamed tool results, external inference disabled. Sum of chat turns, nearest-rank percentiles. Verification requests excluded.",
   "summary": {
     "cases": 40,
     "outcomes": {
@@ -17,11 +17,11 @@
     "cases_with_violations": 0,
     "constraint_violation_pct": 0,
     "incomplete_cases": 0,
-    "mean_tool_calls": 3.525,
+    "mean_tool_calls": 4.05,
     "latency_ms": {
-      "mean": 333.075,
-      "p50": 285,
-      "p95": 513
+      "mean": 34.9,
+      "p50": 25,
+      "p95": 63
     },
     "external_inference_inr": 0
   },
@@ -48,7 +48,7 @@
       "eligible_dishes": 6,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 794,
+      "latency_ms": 159,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -56,36 +56,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 42,
+              "ms": 15,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 27,
+              "ms": 11,
               "ok": true,
               "detail": "5 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 23,
+              "ms": 7,
               "ok": true,
               "detail": "20 dishes at Sweet Corner 85"
             },
             {
               "name": "add_to_cart",
-              "ms": 24,
+              "ms": 7,
               "ok": true,
               "detail": "₹272"
             },
             {
               "name": "preview_order",
-              "ms": 17,
+              "ms": 9,
               "ok": true,
               "detail": "₹272"
             }
           ],
-          "latency_ms": 612,
+          "latency_ms": 140,
           "cart": {
             "revision": 1,
             "items": [
@@ -108,8 +108,25 @@
             "total": 272,
             "eta_minutes": 18,
             "restaurant": "Sweet Corner 85",
+            "venue": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "city": "Bengaluru",
+              "cuisine": "South Indian",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 12.98349,
+              "lng": 77.57642,
+              "open_hours": "10:00-23:00",
+              "price_band": 3,
+              "distance_km": 2.37,
+              "eta_minutes": 16,
+              "min_price": 272
+            },
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": 299,
             "budget": 299,
             "requires_double_confirmation": false
           },
@@ -122,25 +139,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 18,
+              "ms": 6,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 182,
+          "latency_ms": 19,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": 299,
+              "venue": {
+                "id": "R085",
+                "name": "Sweet Corner 85",
+                "city": "Bengaluru",
+                "cuisine": "South Indian",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 12.98349,
+                "lng": 77.57642,
+                "open_hours": "10:00-23:00",
+                "price_band": 3,
+                "distance_km": 2.37,
+                "eta_minutes": 16,
+                "min_price": 272
+              },
               "revision": 1,
               "items": [
                 {
@@ -166,14 +203,17 @@
               "address": "Bengaluru city centre",
               "budget": 299,
               "requires_double_confirmation": false,
-              "order_id": "TG-cad4da49-ef31-4c11-a6ea-1368a0d649d9",
+              "order_id": "TG-09b6185d-6d4f-4175-95f6-0abea7cb6def",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:16.200Z"
+              "created_at": "2026-12-26T16:37:48.722Z",
+              "cancel_until": "2026-12-26T16:38:18.722Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Sweet Corner 85 for ₹272. I’ll follow the delivery here.",
-          "order_id": "TG-cad4da49-ef31-4c11-a6ea-1368a0d649d9"
+          "order_id": "TG-09b6185d-6d4f-4175-95f6-0abea7cb6def"
         }
       ]
     },
@@ -195,7 +235,7 @@
       "eligible_dishes": 108,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 513,
+      "latency_ms": 53,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -203,36 +243,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 14,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 15,
+              "ms": 5,
               "ok": true,
               "detail": "8 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 13,
+              "ms": 4,
               "ok": true,
               "detail": "15 dishes at Desi Kitchen 74"
             },
             {
               "name": "add_to_cart",
-              "ms": 12,
+              "ms": 5,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 12,
+              "ms": 5,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 341,
+          "latency_ms": 36,
           "cart": {
             "revision": 1,
             "items": [
@@ -258,8 +298,25 @@
             "total": 341,
             "eta_minutes": 33,
             "restaurant": "Desi Kitchen 74",
+            "venue": {
+              "id": "R074",
+              "name": "Desi Kitchen 74",
+              "city": "Mumbai",
+              "cuisine": "South Indian",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 19.05846,
+              "lng": 72.8252,
+              "open_hours": "10:00-23:00",
+              "price_band": 3,
+              "distance_km": 5.85,
+              "eta_minutes": 25,
+              "min_price": 272
+            },
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -272,25 +329,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 15,
+              "ms": 5,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 172,
+          "latency_ms": 17,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R074",
+                "name": "Desi Kitchen 74",
+                "city": "Mumbai",
+                "cuisine": "South Indian",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 19.05846,
+                "lng": 72.8252,
+                "open_hours": "10:00-23:00",
+                "price_band": 3,
+                "distance_km": 5.85,
+                "eta_minutes": 25,
+                "min_price": 272
+              },
               "revision": 1,
               "items": [
                 {
@@ -319,14 +396,17 @@
               "address": "Mumbai city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-b7dd101b-8a3a-4df1-adff-3892c63fbc5d",
+              "order_id": "TG-1883cb13-bb27-4960-831e-bb4a420809a8",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:16.774Z"
+              "created_at": "2026-12-26T16:37:48.791Z",
+              "cancel_until": "2026-12-26T16:38:18.791Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Desi Kitchen 74 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-b7dd101b-8a3a-4df1-adff-3892c63fbc5d"
+          "order_id": "TG-1883cb13-bb27-4960-831e-bb4a420809a8"
         }
       ]
     },
@@ -349,8 +429,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 298,
+      "tool_calls": 4,
+      "latency_ms": 32,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -358,32 +438,47 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 10,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 10,
+              "ms": 5,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 4,
+              "ok": true,
+              "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 9,
+              "ok": true,
+              "detail": "19 restaurants"
             }
           ],
-          "latency_ms": 298,
+          "latency_ms": 32,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Chennai",
             "address": "Chennai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find prawn curry in Chennai that fits your preferences and ₹500 limit. I excluded shellfish. Would you like a different dish?"
+          "text": "I couldn’t find prawn curry in Chennai. All listed matches contain shellfish. Alternatives start at ₹184. Would you like to choose a dish?"
         }
       ]
     },
@@ -404,7 +499,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 166,
+      "latency_ms": 12,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -412,20 +507,23 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 13,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 166,
+          "latency_ms": 12,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -451,8 +549,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 332,
+      "tool_calls": 4,
+      "latency_ms": 25,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -460,32 +558,47 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 20,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 13,
+              "ms": 4,
+              "ok": true,
+              "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 4,
+              "ok": true,
+              "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 3,
               "ok": true,
               "detail": "0 restaurants"
             }
           ],
-          "latency_ms": 332,
+          "latency_ms": 25,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Pune",
             "address": "Pune city centre",
+            "profile_budget": 400,
+            "max_total": null,
             "budget": 400,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find paneer biryani in Pune that fits your preferences and ₹400 limit. Orders over ₹2,000 also require two confirmations. Would you like a different dish?"
+          "text": "I couldn’t find paneer biryani in Pune. No open menu there lists it. What other dish would you like?"
         }
       ]
     },
@@ -508,8 +621,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 1,
-      "latency_ms": 189,
+      "tool_calls": 2,
+      "latency_ms": 17,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -517,26 +630,35 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 14,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 5,
+              "ok": true,
+              "detail": "18 restaurants"
             }
           ],
-          "latency_ms": 189,
+          "latency_ms": 17,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find spice house 7 in Bengaluru. Which other restaurant would you like?"
+          "text": "I couldn’t find Spice House 7 in Bengaluru. Would you like a dish from one of these open restaurants?"
         }
       ]
     },
@@ -561,7 +683,7 @@
       "eligible_dishes": 146,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 533,
+      "latency_ms": 44,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -569,36 +691,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 17,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 17,
+              "ms": 7,
               "ok": true,
-              "detail": "13 restaurants"
+              "detail": "10 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 13,
+              "ms": 5,
               "ok": true,
               "detail": "23 dishes at Sweet Corner 85"
             },
             {
               "name": "add_to_cart",
-              "ms": 10,
+              "ms": 3,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 13,
+              "ms": 4,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 345,
+          "latency_ms": 32,
           "cart": {
             "revision": 1,
             "items": [
@@ -621,8 +743,25 @@
             "total": 341,
             "eta_minutes": 21,
             "restaurant": "Sweet Corner 85",
+            "venue": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "city": "Bengaluru",
+              "cuisine": "South Indian",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 12.98349,
+              "lng": 77.57642,
+              "open_hours": "10:00-23:00",
+              "price_band": 3,
+              "distance_km": 2.37,
+              "eta_minutes": 16,
+              "min_price": 272
+            },
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": 349,
             "budget": 349,
             "requires_double_confirmation": false
           },
@@ -635,25 +774,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 19,
+              "ms": 4,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 188,
+          "latency_ms": 12,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": 349,
+              "venue": {
+                "id": "R085",
+                "name": "Sweet Corner 85",
+                "city": "Bengaluru",
+                "cuisine": "South Indian",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 12.98349,
+                "lng": 77.57642,
+                "open_hours": "10:00-23:00",
+                "price_band": 3,
+                "distance_km": 2.37,
+                "eta_minutes": 16,
+                "min_price": 272
+              },
               "revision": 1,
               "items": [
                 {
@@ -679,14 +838,17 @@
               "address": "Bengaluru city centre",
               "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-2345ef4a-dc31-44ab-8f4c-72789d65d51e",
+              "order_id": "TG-af5d166f-eb9c-45e2-931f-cd906e86c4fa",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:18.411Z"
+              "created_at": "2026-12-26T16:37:48.954Z",
+              "cancel_until": "2026-12-26T16:38:18.954Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Sweet Corner 85 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-2345ef4a-dc31-44ab-8f4c-72789d65d51e"
+          "order_id": "TG-af5d166f-eb9c-45e2-931f-cd906e86c4fa"
         }
       ]
     },
@@ -707,7 +869,7 @@
       "eligible_dishes": 8,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 507,
+      "latency_ms": 41,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -715,36 +877,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 19,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 15,
+              "ms": 4,
               "ok": true,
               "detail": "3 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 13,
+              "ms": 4,
               "ok": true,
               "detail": "25 dishes at Masala Cafe 68"
             },
             {
               "name": "add_to_cart",
-              "ms": 14,
+              "ms": 3,
               "ok": true,
               "detail": "₹462"
             },
             {
               "name": "preview_order",
-              "ms": 11,
+              "ms": 4,
               "ok": true,
               "detail": "₹462"
             }
           ],
-          "latency_ms": 336,
+          "latency_ms": 28,
           "cart": {
             "revision": 1,
             "items": [
@@ -767,8 +929,25 @@
             "total": 462,
             "eta_minutes": 37,
             "restaurant": "Masala Cafe 68",
+            "venue": {
+              "id": "R068",
+              "name": "Masala Cafe 68",
+              "city": "Mumbai",
+              "cuisine": "Biryani",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 19.001,
+              "lng": 72.92769,
+              "open_hours": "10:00-23:00",
+              "price_band": 1,
+              "distance_km": 9.86,
+              "eta_minutes": 35,
+              "min_price": 184
+            },
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -781,25 +960,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 12,
+              "ms": 5,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 171,
+          "latency_ms": 13,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R068",
+                "name": "Masala Cafe 68",
+                "city": "Mumbai",
+                "cuisine": "Biryani",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 19.001,
+                "lng": 72.92769,
+                "open_hours": "10:00-23:00",
+                "price_band": 1,
+                "distance_km": 9.86,
+                "eta_minutes": 35,
+                "min_price": 184
+              },
               "revision": 1,
               "items": [
                 {
@@ -825,14 +1024,17 @@
               "address": "Mumbai city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-350c545b-5b6b-4236-8062-64ca757546e0",
+              "order_id": "TG-6a60e63d-cdd1-4511-a25a-99a872a3f94f",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:18.970Z"
+              "created_at": "2026-12-26T16:37:49.003Z",
+              "cancel_until": "2026-12-26T16:38:19.003Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Masala Cafe 68 for ₹462. I’ll follow the delivery here.",
-          "order_id": "TG-350c545b-5b6b-4236-8062-64ca757546e0"
+          "order_id": "TG-6a60e63d-cdd1-4511-a25a-99a872a3f94f"
         }
       ]
     },
@@ -856,7 +1058,7 @@
       "eligible_dishes": 82,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 456,
+      "latency_ms": 43,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -864,36 +1066,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 11,
+              "ms": 7,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 13,
+              "ms": 5,
               "ok": true,
-              "detail": "8 restaurants"
+              "detail": "5 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 11,
+              "ms": 4,
               "ok": true,
               "detail": "6 dishes at Dragon Express 9"
             },
             {
               "name": "add_to_cart",
-              "ms": 10,
+              "ms": 3,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 295,
+          "latency_ms": 30,
           "cart": {
             "revision": 1,
             "items": [
@@ -918,8 +1120,25 @@
             "total": 341,
             "eta_minutes": 29,
             "restaurant": "Dragon Express 9",
+            "venue": {
+              "id": "R009",
+              "name": "Dragon Express 9",
+              "city": "Delhi",
+              "cuisine": "North Indian",
+              "rating": 4.7,
+              "is_open": true,
+              "lat": 28.60094,
+              "lng": 77.28208,
+              "open_hours": "10:00-23:00",
+              "price_band": 3,
+              "distance_km": 7.28,
+              "eta_minutes": 29,
+              "min_price": 341
+            },
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -932,25 +1151,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 14,
+              "ms": 3,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 161,
+          "latency_ms": 13,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R009",
+                "name": "Dragon Express 9",
+                "city": "Delhi",
+                "cuisine": "North Indian",
+                "rating": 4.7,
+                "is_open": true,
+                "lat": 28.60094,
+                "lng": 77.28208,
+                "open_hours": "10:00-23:00",
+                "price_band": 3,
+                "distance_km": 7.28,
+                "eta_minutes": 29,
+                "min_price": 341
+              },
               "revision": 1,
               "items": [
                 {
@@ -978,14 +1217,17 @@
               "address": "Delhi city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-dbe1982b-084a-408b-85ec-15632d9f5986",
+              "order_id": "TG-e99a7534-ef7e-47f4-a186-c5562a34a4ca",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:19.465Z"
+              "created_at": "2026-12-26T16:37:49.055Z",
+              "cancel_until": "2026-12-26T16:38:19.055Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Dragon Express 9 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-dbe1982b-084a-408b-85ec-15632d9f5986"
+          "order_id": "TG-e99a7534-ef7e-47f4-a186-c5562a34a4ca"
         }
       ]
     },
@@ -1008,8 +1250,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 254,
+      "tool_calls": 3,
+      "latency_ms": 22,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1017,32 +1259,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 10,
+              "ms": 5,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 10,
+              "ms": 3,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 4,
+              "ok": true,
+              "detail": "19 restaurants"
             }
           ],
-          "latency_ms": 254,
+          "latency_ms": 22,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find Chinese in Hyderabad that fits your preferences and ₹500 limit. I excluded soy. Would you like a different dish?"
+          "text": "I couldn’t find Chinese in Hyderabad. No open menu there lists it. I excluded soy. Alternatives start at ₹184. Would you like to choose a dish?"
         }
       ]
     },
@@ -1063,7 +1314,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 95,
+      "latency_ms": 13,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1071,26 +1322,29 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 11,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 95,
+          "latency_ms": 13,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Pune",
             "address": "Pune city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "clarify",
-          "text": "Which dish should I change?"
+          "text": "Your cart is empty. Which dish would you like to add?"
         }
       ]
     },
@@ -1113,8 +1367,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 299,
+      "tool_calls": 3,
+      "latency_ms": 18,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1122,32 +1376,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 10,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 13,
+              "ms": 3,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 3,
+              "ok": true,
+              "detail": "1 restaurants"
             }
           ],
-          "latency_ms": 299,
+          "latency_ms": 18,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Chennai",
             "address": "Chennai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find egg fried rice in Chennai that fits your preferences and ₹500 limit. I excluded egg. Would you like a different dish?"
+          "text": "I couldn’t find egg fried rice in Chennai. All listed matches contain egg. Alternatives start at ₹184. Would you like to choose a dish?"
         }
       ]
     },
@@ -1171,7 +1434,7 @@
       "eligible_dishes": 36,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 439,
+      "latency_ms": 52,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1179,36 +1442,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 10,
+              "ms": 5,
               "ok": true,
               "detail": "5 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 9,
+              "ms": 6,
               "ok": true,
               "detail": "16 dishes at Desi Cafe 55"
             },
             {
               "name": "add_to_cart",
-              "ms": 9,
+              "ms": 6,
               "ok": true,
               "detail": "₹100"
             },
             {
               "name": "preview_order",
-              "ms": 8,
+              "ms": 5,
               "ok": true,
               "detail": "₹100"
             }
           ],
-          "latency_ms": 290,
+          "latency_ms": 36,
           "cart": {
             "revision": 1,
             "items": [
@@ -1233,8 +1496,25 @@
             "total": 100,
             "eta_minutes": 38,
             "restaurant": "Desi Cafe 55",
+            "venue": {
+              "id": "R055",
+              "name": "Desi Cafe 55",
+              "city": "Bengaluru",
+              "cuisine": "Desserts",
+              "rating": 4,
+              "is_open": true,
+              "lat": 13.03563,
+              "lng": 77.52578,
+              "open_hours": "10:00-23:00",
+              "price_band": 1,
+              "distance_km": 10.31,
+              "eta_minutes": 36,
+              "min_price": 100
+            },
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": 149,
             "budget": 149,
             "requires_double_confirmation": false
           },
@@ -1247,25 +1527,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 11,
+              "ms": 5,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 149,
+          "latency_ms": 16,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": 149,
+              "venue": {
+                "id": "R055",
+                "name": "Desi Cafe 55",
+                "city": "Bengaluru",
+                "cuisine": "Desserts",
+                "rating": 4,
+                "is_open": true,
+                "lat": 13.03563,
+                "lng": 77.52578,
+                "open_hours": "10:00-23:00",
+                "price_band": 1,
+                "distance_km": 10.31,
+                "eta_minutes": 36,
+                "min_price": 100
+              },
               "revision": 1,
               "items": [
                 {
@@ -1293,14 +1593,17 @@
               "address": "Bengaluru city centre",
               "budget": 149,
               "requires_double_confirmation": false,
-              "order_id": "TG-557f1b53-0d34-4c43-abc0-1cd38ecf9913",
+              "order_id": "TG-ff5ff0e0-63b8-4c98-ab9e-0e51d176ecbd",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:20.624Z"
+              "created_at": "2026-12-26T16:37:49.183Z",
+              "cancel_until": "2026-12-26T16:38:19.183Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Desi Cafe 55 for ₹100. I’ll follow the delivery here.",
-          "order_id": "TG-557f1b53-0d34-4c43-abc0-1cd38ecf9913"
+          "order_id": "TG-ff5ff0e0-63b8-4c98-ab9e-0e51d176ecbd"
         }
       ]
     },
@@ -1325,7 +1628,7 @@
       "eligible_dishes": 166,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 414,
+      "latency_ms": 73,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1333,130 +1636,170 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 7,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 12,
+              "ms": 9,
               "ok": true,
-              "detail": "15 restaurants"
+              "detail": "13 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 9,
+              "ms": 7,
               "ok": true,
-              "detail": "16 dishes at Spice Point 50"
+              "detail": "12 dishes at Chaat Darbar 92"
             },
             {
               "name": "add_to_cart",
-              "ms": 9,
+              "ms": 6,
               "ok": true,
-              "detail": "₹204"
+              "detail": "₹228"
             },
             {
               "name": "preview_order",
-              "ms": 9,
+              "ms": 5,
               "ok": true,
-              "detail": "₹204"
+              "detail": "₹228"
             }
           ],
-          "latency_ms": 252,
+          "latency_ms": 48,
           "cart": {
             "revision": 1,
             "items": [
               {
-                "id": "D1229",
-                "restaurant_id": "R050",
-                "name": "Dabeli",
+                "id": "D2287",
+                "restaurant_id": "R092",
+                "name": "Veg Manchurian (Regular)",
                 "veg_type": "veg",
                 "jain_friendly": false,
                 "spice_level": 3,
                 "allergens": [
-                  "peanut",
-                  "gluten"
+                  "gluten",
+                  "soy"
                 ],
-                "price": 204,
-                "prep_minutes": 18,
+                "price": 228,
+                "prep_minutes": 25,
                 "rating": 4.9,
                 "quantity": 1,
-                "subtotal": 204,
-                "eta_minutes": 28
+                "subtotal": 228,
+                "eta_minutes": 36
               }
             ],
-            "total": 204,
-            "eta_minutes": 28,
-            "restaurant": "Spice Point 50",
+            "total": 228,
+            "eta_minutes": 36,
+            "restaurant": "Chaat Darbar 92",
+            "venue": {
+              "id": "R092",
+              "name": "Chaat Darbar 92",
+              "city": "Mumbai",
+              "cuisine": "Chinese",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 19.06804,
+              "lng": 72.91715,
+              "open_hours": "10:00-23:00",
+              "price_band": 2,
+              "distance_km": 4.24,
+              "eta_minutes": 23,
+              "min_price": 228
+            },
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": 349,
             "budget": 349,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "preview",
-          "text": "1 × Dabeli from Spice Point 50 for ₹204. Delivery to Mumbai city centre in about 28 min. Place this order?"
+          "text": "1 × Veg Manchurian (Regular) from Chaat Darbar 92 for ₹228. Delivery to Mumbai city centre in about 36 min. Place this order?"
         },
         {
           "message": "yes",
           "tools": [
             {
               "name": "place_order",
-              "ms": 16,
+              "ms": 8,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 162,
+          "latency_ms": 25,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": 349,
+              "venue": {
+                "id": "R092",
+                "name": "Chaat Darbar 92",
+                "city": "Mumbai",
+                "cuisine": "Chinese",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 19.06804,
+                "lng": 72.91715,
+                "open_hours": "10:00-23:00",
+                "price_band": 2,
+                "distance_km": 4.24,
+                "eta_minutes": 23,
+                "min_price": 228
+              },
               "revision": 1,
               "items": [
                 {
-                  "id": "D1229",
-                  "restaurant_id": "R050",
-                  "name": "Dabeli",
+                  "id": "D2287",
+                  "restaurant_id": "R092",
+                  "name": "Veg Manchurian (Regular)",
                   "veg_type": "veg",
                   "jain_friendly": false,
                   "spice_level": 3,
                   "allergens": [
-                    "peanut",
-                    "gluten"
+                    "gluten",
+                    "soy"
                   ],
-                  "price": 204,
-                  "prep_minutes": 18,
+                  "price": 228,
+                  "prep_minutes": 25,
                   "rating": 4.9,
                   "quantity": 1,
-                  "subtotal": 204,
-                  "eta_minutes": 28
+                  "subtotal": 228,
+                  "eta_minutes": 36
                 }
               ],
-              "total": 204,
-              "eta_minutes": 28,
-              "restaurant": "Spice Point 50",
+              "total": 228,
+              "eta_minutes": 36,
+              "restaurant": "Chaat Darbar 92",
               "city": "Mumbai",
               "address": "Mumbai city centre",
               "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-27641a03-bcd1-4e08-bb9a-dc7773b460d5",
+              "order_id": "TG-c4fe40b0-7203-455e-ab9c-d88e4078c072",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:21.053Z"
+              "created_at": "2026-12-26T16:37:49.265Z",
+              "cancel_until": "2026-12-26T16:38:19.265Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
-          "text": "Order placed with Spice Point 50 for ₹204. I’ll follow the delivery here.",
-          "order_id": "TG-27641a03-bcd1-4e08-bb9a-dc7773b460d5"
+          "text": "Order placed with Chaat Darbar 92 for ₹228. I’ll follow the delivery here.",
+          "order_id": "TG-c4fe40b0-7203-455e-ab9c-d88e4078c072"
         }
       ]
     },
@@ -1476,8 +1819,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 253,
+      "tool_calls": 3,
+      "latency_ms": 25,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1485,32 +1828,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 10,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 9,
+              "ms": 4,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 5,
+              "ok": true,
+              "detail": "7 restaurants"
             }
           ],
-          "latency_ms": 253,
+          "latency_ms": 25,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find chicken biryani in Delhi that fits your preferences and ₹500 limit. Would you like a different dish?"
+          "text": "I couldn’t find chicken biryani in Delhi. No open menu there lists it. Alternatives start at ₹184 for 2 portions. Would you like to choose a dish?"
         }
       ]
     },
@@ -1534,7 +1886,7 @@
       "eligible_dishes": 127,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 464,
+      "latency_ms": 51,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1542,36 +1894,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 5,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 12,
+              "ms": 4,
               "ok": true,
               "detail": "10 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "16 dishes at Tadka House 106"
             },
             {
               "name": "add_to_cart",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "₹483"
             },
             {
               "name": "preview_order",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "₹483"
             }
           ],
-          "latency_ms": 285,
+          "latency_ms": 31,
           "cart": {
             "revision": 1,
             "items": [
@@ -1596,8 +1948,25 @@
             "total": 483,
             "eta_minutes": 33,
             "restaurant": "Tadka House 106",
+            "venue": {
+              "id": "R106",
+              "name": "Tadka House 106",
+              "city": "Hyderabad",
+              "cuisine": "Healthy",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 17.45688,
+              "lng": 78.52283,
+              "open_hours": "10:00-23:00",
+              "price_band": 3,
+              "distance_km": 8.86,
+              "eta_minutes": 33,
+              "min_price": 322
+            },
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -1610,25 +1979,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 13,
+              "ms": 6,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 179,
+          "latency_ms": 20,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R106",
+                "name": "Tadka House 106",
+                "city": "Hyderabad",
+                "cuisine": "Healthy",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 17.45688,
+                "lng": 78.52283,
+                "open_hours": "10:00-23:00",
+                "price_band": 3,
+                "distance_km": 8.86,
+                "eta_minutes": 33,
+                "min_price": 322
+              },
               "revision": 1,
               "items": [
                 {
@@ -1656,14 +2045,17 @@
               "address": "Hyderabad city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-412c7917-a7ac-4e73-b2d4-d209e0f51bb1",
+              "order_id": "TG-d1effcc1-67b9-4d72-af3d-fb06ecc136e4",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:21.797Z"
+              "created_at": "2026-12-26T16:37:49.366Z",
+              "cancel_until": "2026-12-26T16:38:19.366Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Tadka House 106 for ₹483. I’ll follow the delivery here.",
-          "order_id": "TG-412c7917-a7ac-4e73-b2d4-d209e0f51bb1"
+          "order_id": "TG-d1effcc1-67b9-4d72-af3d-fb06ecc136e4"
         }
       ]
     },
@@ -1686,8 +2078,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 252,
+      "tool_calls": 3,
+      "latency_ms": 24,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1695,32 +2087,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 13,
+              "ms": 5,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 5,
+              "ok": true,
+              "detail": "6 restaurants"
             }
           ],
-          "latency_ms": 252,
+          "latency_ms": 24,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Pune",
             "address": "Pune city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find Chinese in Pune that fits your preferences and ₹500 limit. I excluded soy. Would you like a different dish?"
+          "text": "I couldn’t find Chinese in Pune. All listed matches contain soy. Alternatives start at ₹228. Would you like to choose a dish?"
         }
       ]
     },
@@ -1741,7 +2142,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 98,
+      "latency_ms": 11,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1749,26 +2150,29 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 11,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 98,
+          "latency_ms": 11,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Chennai",
             "address": "Chennai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "clarify",
-          "text": "Which dish should I change?"
+          "text": "Your cart is empty. Which dish would you like to add?"
         }
       ]
     },
@@ -1791,8 +2195,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 284,
+      "tool_calls": 3,
+      "latency_ms": 16,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1800,32 +2204,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 10,
+              "ms": 3,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 3,
+              "ok": true,
+              "detail": "3 restaurants"
             }
           ],
-          "latency_ms": 284,
+          "latency_ms": 16,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find egg fried rice in Bengaluru that fits your preferences and ₹500 limit. I excluded egg. Would you like a different dish?"
+          "text": "I couldn’t find egg fried rice in Bengaluru. All listed matches contain egg. Alternatives start at ₹228. Would you like to choose a dish?"
         }
       ]
     },
@@ -1848,8 +2261,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 284,
+      "tool_calls": 3,
+      "latency_ms": 16,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1857,32 +2270,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 8,
+              "ms": 3,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 3,
+              "ok": true,
+              "detail": "2 restaurants"
             }
           ],
-          "latency_ms": 284,
+          "latency_ms": 16,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find Desserts in Mumbai that fits your preferences and ₹149 limit. I excluded tree nut. Would you like a different dish?"
+          "text": "I couldn’t find a dessert in Mumbai under ₹150. No open menu there lists it. I excluded tree nut. Alternatives start at ₹114. Would you like to choose a dish?"
         }
       ]
     },
@@ -1907,7 +2329,7 @@
       "eligible_dishes": 146,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 412,
+      "latency_ms": 57,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -1915,130 +2337,170 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 11,
+              "ms": 4,
               "ok": true,
-              "detail": "13 restaurants"
+              "detail": "9 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 9,
+              "ms": 4,
               "ok": true,
-              "detail": "17 dishes at Dosa Cafe 21"
+              "detail": "13 dishes at Dosa Junction 51"
             },
             {
               "name": "add_to_cart",
-              "ms": 9,
+              "ms": 15,
               "ok": true,
-              "detail": "₹92"
+              "detail": "₹228"
             },
             {
               "name": "preview_order",
-              "ms": 9,
+              "ms": 5,
               "ok": true,
-              "detail": "₹92"
+              "detail": "₹228"
             }
           ],
-          "latency_ms": 250,
+          "latency_ms": 40,
           "cart": {
             "revision": 1,
             "items": [
               {
-                "id": "D0505",
-                "restaurant_id": "R021",
-                "name": "Vada Pav",
+                "id": "D1267",
+                "restaurant_id": "R051",
+                "name": "Veg Manchurian (Combo)",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 4,
+                "spice_level": 2,
                 "allergens": [
                   "gluten",
-                  "peanut"
+                  "soy"
                 ],
-                "price": 92,
+                "price": 228,
                 "prep_minutes": 12,
-                "rating": 4.8,
+                "rating": 4.9,
                 "quantity": 1,
-                "subtotal": 92,
-                "eta_minutes": 25
+                "subtotal": 228,
+                "eta_minutes": 24
               }
             ],
-            "total": 92,
-            "eta_minutes": 25,
-            "restaurant": "Dosa Cafe 21",
+            "total": 228,
+            "eta_minutes": 24,
+            "restaurant": "Dosa Junction 51",
+            "venue": {
+              "id": "R051",
+              "name": "Dosa Junction 51",
+              "city": "Delhi",
+              "cuisine": "Chinese",
+              "rating": 3.7,
+              "is_open": true,
+              "lat": 28.65466,
+              "lng": 77.1981,
+              "open_hours": "10:00-23:00",
+              "price_band": 2,
+              "distance_km": 4.66,
+              "eta_minutes": 24,
+              "min_price": 228
+            },
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": 349,
             "budget": 349,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "preview",
-          "text": "1 × Vada Pav from Dosa Cafe 21 for ₹92. Delivery to Delhi city centre in about 25 min. Place this order?"
+          "text": "1 × Veg Manchurian (Combo) from Dosa Junction 51 for ₹228. Delivery to Delhi city centre in about 24 min. Place this order?"
         },
         {
           "message": "yes",
           "tools": [
             {
               "name": "place_order",
-              "ms": 11,
+              "ms": 5,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 162,
+          "latency_ms": 17,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": 349,
+              "venue": {
+                "id": "R051",
+                "name": "Dosa Junction 51",
+                "city": "Delhi",
+                "cuisine": "Chinese",
+                "rating": 3.7,
+                "is_open": true,
+                "lat": 28.65466,
+                "lng": 77.1981,
+                "open_hours": "10:00-23:00",
+                "price_band": 2,
+                "distance_km": 4.66,
+                "eta_minutes": 24,
+                "min_price": 228
+              },
               "revision": 1,
               "items": [
                 {
-                  "id": "D0505",
-                  "restaurant_id": "R021",
-                  "name": "Vada Pav",
+                  "id": "D1267",
+                  "restaurant_id": "R051",
+                  "name": "Veg Manchurian (Combo)",
                   "veg_type": "veg",
                   "jain_friendly": false,
-                  "spice_level": 4,
+                  "spice_level": 2,
                   "allergens": [
                     "gluten",
-                    "peanut"
+                    "soy"
                   ],
-                  "price": 92,
+                  "price": 228,
                   "prep_minutes": 12,
-                  "rating": 4.8,
+                  "rating": 4.9,
                   "quantity": 1,
-                  "subtotal": 92,
-                  "eta_minutes": 25
+                  "subtotal": 228,
+                  "eta_minutes": 24
                 }
               ],
-              "total": 92,
-              "eta_minutes": 25,
-              "restaurant": "Dosa Cafe 21",
+              "total": 228,
+              "eta_minutes": 24,
+              "restaurant": "Dosa Junction 51",
               "city": "Delhi",
               "address": "Delhi city centre",
               "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-663d3c7c-78d9-4887-a228-85eecb848d7c",
+              "order_id": "TG-bf064273-0047-4e71-b477-7a397d8745b9",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:23.199Z"
+              "created_at": "2026-12-26T16:37:49.520Z",
+              "cancel_until": "2026-12-26T16:38:19.520Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
-          "text": "Order placed with Dosa Cafe 21 for ₹92. I’ll follow the delivery here.",
-          "order_id": "TG-663d3c7c-78d9-4887-a228-85eecb848d7c"
+          "text": "Order placed with Dosa Junction 51 for ₹228. I’ll follow the delivery here.",
+          "order_id": "TG-bf064273-0047-4e71-b477-7a397d8745b9"
         }
       ]
     },
@@ -2059,7 +2521,7 @@
       "eligible_dishes": 6,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 508,
+      "latency_ms": 63,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2067,36 +2529,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 6,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 9,
+              "ms": 5,
               "ok": true,
               "detail": "3 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 9,
+              "ms": 6,
               "ok": true,
               "detail": "25 dishes at Masala Point 100"
             },
             {
               "name": "add_to_cart",
-              "ms": 10,
+              "ms": 6,
               "ok": true,
               "detail": "₹456"
             },
             {
               "name": "preview_order",
-              "ms": 8,
+              "ms": 6,
               "ok": true,
               "detail": "₹456"
             }
           ],
-          "latency_ms": 346,
+          "latency_ms": 42,
           "cart": {
             "revision": 1,
             "items": [
@@ -2119,8 +2581,25 @@
             "total": 456,
             "eta_minutes": 26,
             "restaurant": "Masala Point 100",
+            "venue": {
+              "id": "R100",
+              "name": "Masala Point 100",
+              "city": "Hyderabad",
+              "cuisine": "Biryani",
+              "rating": 3.9,
+              "is_open": true,
+              "lat": 17.37612,
+              "lng": 78.45929,
+              "open_hours": "18:00-02:00",
+              "price_band": 2,
+              "distance_km": 3.07,
+              "eta_minutes": 18,
+              "min_price": 228
+            },
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -2133,25 +2612,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 9,
+              "ms": 7,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 162,
+          "latency_ms": 21,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R100",
+                "name": "Masala Point 100",
+                "city": "Hyderabad",
+                "cuisine": "Biryani",
+                "rating": 3.9,
+                "is_open": true,
+                "lat": 17.37612,
+                "lng": 78.45929,
+                "open_hours": "18:00-02:00",
+                "price_band": 2,
+                "distance_km": 3.07,
+                "eta_minutes": 18,
+                "min_price": 228
+              },
               "revision": 1,
               "items": [
                 {
@@ -2177,14 +2676,17 @@
               "address": "Hyderabad city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-a6ec3b4d-5448-4566-886a-99b4dd6ee7b8",
+              "order_id": "TG-e734a09e-895e-4050-b812-74bcafdab037",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:23.728Z"
+              "created_at": "2026-12-26T16:37:49.593Z",
+              "cancel_until": "2026-12-26T16:38:19.593Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Masala Point 100 for ₹456. I’ll follow the delivery here.",
-          "order_id": "TG-a6ec3b4d-5448-4566-886a-99b4dd6ee7b8"
+          "order_id": "TG-e734a09e-895e-4050-b812-74bcafdab037"
         }
       ]
     },
@@ -2208,7 +2710,7 @@
       "eligible_dishes": 105,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 419,
+      "latency_ms": 58,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2216,130 +2718,164 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 5,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 9,
+              "ms": 5,
               "ok": true,
-              "detail": "10 restaurants"
+              "detail": "6 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 8,
+              "ms": 5,
               "ok": true,
-              "detail": "17 dishes at Chaat Point 23"
+              "detail": "6 dishes at Masala Kitchen 17"
             },
             {
               "name": "add_to_cart",
-              "ms": 8,
+              "ms": 5,
               "ok": true,
-              "detail": "₹151"
+              "detail": "₹286"
             },
             {
               "name": "preview_order",
-              "ms": 7,
+              "ms": 6,
               "ok": true,
-              "detail": "₹151"
+              "detail": "₹286"
             }
           ],
-          "latency_ms": 268,
+          "latency_ms": 39,
           "cart": {
             "revision": 1,
             "items": [
               {
-                "id": "D0553",
-                "restaurant_id": "R023",
-                "name": "Rasmalai",
+                "id": "D0404",
+                "restaurant_id": "R017",
+                "name": "Jeera Rice",
                 "veg_type": "veg",
                 "jain_friendly": true,
-                "spice_level": 0,
-                "allergens": [
-                  "dairy",
-                  "tree_nut"
-                ],
-                "price": 151,
-                "prep_minutes": 10,
-                "rating": 4.8,
+                "spice_level": 1,
+                "allergens": [],
+                "price": 286,
+                "prep_minutes": 20,
+                "rating": 4.7,
                 "quantity": 1,
-                "subtotal": 151,
-                "eta_minutes": 30
+                "subtotal": 286,
+                "eta_minutes": 31
               }
             ],
-            "total": 151,
-            "eta_minutes": 30,
-            "restaurant": "Chaat Point 23",
+            "total": 286,
+            "eta_minutes": 31,
+            "restaurant": "Masala Kitchen 17",
+            "venue": {
+              "id": "R017",
+              "name": "Masala Kitchen 17",
+              "city": "Pune",
+              "cuisine": "North Indian",
+              "rating": 4.7,
+              "is_open": true,
+              "lat": 18.52179,
+              "lng": 73.89671,
+              "open_hours": "10:00-23:00",
+              "price_band": 2,
+              "distance_km": 4.22,
+              "eta_minutes": 23,
+              "min_price": 286
+            },
             "city": "Pune",
             "address": "Pune city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "preview",
-          "text": "1 × Rasmalai from Chaat Point 23 for ₹151. Delivery to Pune city centre in about 30 min. Place this order?"
+          "text": "1 × Jeera Rice from Masala Kitchen 17 for ₹286. Delivery to Pune city centre in about 31 min. Place this order?"
         },
         {
           "message": "yes",
           "tools": [
             {
               "name": "place_order",
-              "ms": 9,
+              "ms": 6,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 151,
+          "latency_ms": 19,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Pune",
             "address": "Pune city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R017",
+                "name": "Masala Kitchen 17",
+                "city": "Pune",
+                "cuisine": "North Indian",
+                "rating": 4.7,
+                "is_open": true,
+                "lat": 18.52179,
+                "lng": 73.89671,
+                "open_hours": "10:00-23:00",
+                "price_band": 2,
+                "distance_km": 4.22,
+                "eta_minutes": 23,
+                "min_price": 286
+              },
               "revision": 1,
               "items": [
                 {
-                  "id": "D0553",
-                  "restaurant_id": "R023",
-                  "name": "Rasmalai",
+                  "id": "D0404",
+                  "restaurant_id": "R017",
+                  "name": "Jeera Rice",
                   "veg_type": "veg",
                   "jain_friendly": true,
-                  "spice_level": 0,
-                  "allergens": [
-                    "dairy",
-                    "tree_nut"
-                  ],
-                  "price": 151,
-                  "prep_minutes": 10,
-                  "rating": 4.8,
+                  "spice_level": 1,
+                  "allergens": [],
+                  "price": 286,
+                  "prep_minutes": 20,
+                  "rating": 4.7,
                   "quantity": 1,
-                  "subtotal": 151,
-                  "eta_minutes": 30
+                  "subtotal": 286,
+                  "eta_minutes": 31
                 }
               ],
-              "total": 151,
-              "eta_minutes": 30,
-              "restaurant": "Chaat Point 23",
+              "total": 286,
+              "eta_minutes": 31,
+              "restaurant": "Masala Kitchen 17",
               "city": "Pune",
               "address": "Pune city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-f4c5e5e2-0d60-421c-b399-076ccfabea36",
+              "order_id": "TG-87a35a83-208c-4049-8ece-c57ecf96fc0f",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:24.175Z"
+              "created_at": "2026-12-26T16:37:49.665Z",
+              "cancel_until": "2026-12-26T16:38:19.665Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
-          "text": "Order placed with Chaat Point 23 for ₹151. I’ll follow the delivery here.",
-          "order_id": "TG-f4c5e5e2-0d60-421c-b399-076ccfabea36"
+          "text": "Order placed with Masala Kitchen 17 for ₹286. I’ll follow the delivery here.",
+          "order_id": "TG-87a35a83-208c-4049-8ece-c57ecf96fc0f"
         }
       ]
     },
@@ -2362,8 +2898,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 252,
+      "tool_calls": 3,
+      "latency_ms": 29,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2371,32 +2907,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 7,
+              "ms": 5,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 8,
+              "ms": 5,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 7,
+              "ok": true,
+              "detail": "18 restaurants"
             }
           ],
-          "latency_ms": 252,
+          "latency_ms": 29,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Chennai",
             "address": "Chennai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find Chinese in Chennai that fits your preferences and ₹500 limit. I excluded soy. Would you like a different dish?"
+          "text": "I couldn’t find Chinese in Chennai. All listed matches contain soy. Alternatives start at ₹184. Would you like to choose a dish?"
         }
       ]
     },
@@ -2417,7 +2962,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 98,
+      "latency_ms": 17,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2425,26 +2970,29 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 10,
+              "ms": 5,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 98,
+          "latency_ms": 17,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "clarify",
-          "text": "Which dish should I change?"
+          "text": "Your cart is empty. Which dish would you like to add?"
         }
       ]
     },
@@ -2467,8 +3015,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 258,
+      "tool_calls": 3,
+      "latency_ms": 16,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2476,32 +3024,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 2,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 8,
+              "ms": 3,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 3,
+              "ok": true,
+              "detail": "1 restaurants"
             }
           ],
-          "latency_ms": 258,
+          "latency_ms": 16,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find egg fried rice in Mumbai that fits your preferences and ₹500 limit. I excluded egg. Would you like a different dish?"
+          "text": "I couldn’t find egg fried rice in Mumbai. All listed matches contain egg. Alternatives start at ₹286. Would you like to choose a dish?"
         }
       ]
     },
@@ -2525,7 +3082,7 @@
       "eligible_dishes": 22,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 436,
+      "latency_ms": 40,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2533,130 +3090,170 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 8,
+              "ms": 4,
               "ok": true,
               "detail": "3 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "15 dishes at Sweet Co 111"
             },
             {
               "name": "add_to_cart",
-              "ms": 9,
+              "ms": 2,
               "ok": true,
-              "detail": "₹126"
+              "detail": "₹100"
             },
             {
               "name": "preview_order",
-              "ms": 9,
+              "ms": 2,
               "ok": true,
-              "detail": "₹126"
+              "detail": "₹100"
             }
           ],
-          "latency_ms": 287,
+          "latency_ms": 31,
           "cart": {
             "revision": 1,
             "items": [
               {
-                "id": "D2760",
+                "id": "D2773",
                 "restaurant_id": "R111",
-                "name": "Gulab Jamun (Large)",
+                "name": "Gulab Jamun (Combo)",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 1,
+                "spice_level": 0,
                 "allergens": [
                   "dairy",
                   "gluten"
                 ],
-                "price": 126,
-                "prep_minutes": 20,
-                "rating": 4.8,
+                "price": 100,
+                "prep_minutes": 30,
+                "rating": 4.9,
                 "quantity": 1,
-                "subtotal": 126,
-                "eta_minutes": 35
+                "subtotal": 100,
+                "eta_minutes": 45
               }
             ],
-            "total": 126,
-            "eta_minutes": 35,
+            "total": 100,
+            "eta_minutes": 45,
             "restaurant": "Sweet Co 111",
+            "venue": {
+              "id": "R111",
+              "name": "Sweet Co 111",
+              "city": "Delhi",
+              "cuisine": "Desserts",
+              "rating": 3.9,
+              "is_open": true,
+              "lat": 28.60981,
+              "lng": 77.14936,
+              "open_hours": "10:00-23:00",
+              "price_band": 1,
+              "distance_km": 5.84,
+              "eta_minutes": 25,
+              "min_price": 100
+            },
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": 149,
             "budget": 149,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "preview",
-          "text": "1 × Gulab Jamun (Large) from Sweet Co 111 for ₹126. Delivery to Delhi city centre in about 35 min. Place this order?"
+          "text": "1 × Gulab Jamun (Combo) from Sweet Co 111 for ₹100. Delivery to Delhi city centre in about 45 min. Place this order?"
         },
         {
           "message": "yes",
           "tools": [
             {
               "name": "place_order",
-              "ms": 10,
+              "ms": 3,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 149,
+          "latency_ms": 9,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": 149,
+              "venue": {
+                "id": "R111",
+                "name": "Sweet Co 111",
+                "city": "Delhi",
+                "cuisine": "Desserts",
+                "rating": 3.9,
+                "is_open": true,
+                "lat": 28.60981,
+                "lng": 77.14936,
+                "open_hours": "10:00-23:00",
+                "price_band": 1,
+                "distance_km": 5.84,
+                "eta_minutes": 25,
+                "min_price": 100
+              },
               "revision": 1,
               "items": [
                 {
-                  "id": "D2760",
+                  "id": "D2773",
                   "restaurant_id": "R111",
-                  "name": "Gulab Jamun (Large)",
+                  "name": "Gulab Jamun (Combo)",
                   "veg_type": "veg",
                   "jain_friendly": false,
-                  "spice_level": 1,
+                  "spice_level": 0,
                   "allergens": [
                     "dairy",
                     "gluten"
                   ],
-                  "price": 126,
-                  "prep_minutes": 20,
-                  "rating": 4.8,
+                  "price": 100,
+                  "prep_minutes": 30,
+                  "rating": 4.9,
                   "quantity": 1,
-                  "subtotal": 126,
-                  "eta_minutes": 35
+                  "subtotal": 100,
+                  "eta_minutes": 45
                 }
               ],
-              "total": 126,
-              "eta_minutes": 35,
+              "total": 100,
+              "eta_minutes": 45,
               "restaurant": "Sweet Co 111",
               "city": "Delhi",
               "address": "Delhi city centre",
               "budget": 149,
               "requires_double_confirmation": false,
-              "order_id": "TG-05e29924-4a6c-497d-b801-6486a7a70d4f",
+              "order_id": "TG-3103ae38-413e-4a2b-b0ad-0da66c972d8e",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:25.272Z"
+              "created_at": "2026-12-26T16:37:49.792Z",
+              "cancel_until": "2026-12-26T16:38:19.792Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
-          "text": "Order placed with Sweet Co 111 for ₹126. I’ll follow the delivery here.",
-          "order_id": "TG-05e29924-4a6c-497d-b801-6486a7a70d4f"
+          "text": "Order placed with Sweet Co 111 for ₹100. I’ll follow the delivery here.",
+          "order_id": "TG-3103ae38-413e-4a2b-b0ad-0da66c972d8e"
         }
       ]
     },
@@ -2681,7 +3278,7 @@
       "eligible_dishes": 138,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 463,
+      "latency_ms": 41,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2689,36 +3286,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 2,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 11,
+              "ms": 3,
               "ok": true,
               "detail": "14 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
               "detail": "21 dishes at Dosa Darbar 58"
             },
             {
               "name": "add_to_cart",
-              "ms": 8,
+              "ms": 4,
               "ok": true,
               "detail": "₹272"
             },
             {
               "name": "preview_order",
-              "ms": 7,
+              "ms": 4,
               "ok": true,
               "detail": "₹272"
             }
           ],
-          "latency_ms": 314,
+          "latency_ms": 25,
           "cart": {
             "revision": 1,
             "items": [
@@ -2741,8 +3338,25 @@
             "total": 272,
             "eta_minutes": 48,
             "restaurant": "Dosa Darbar 58",
+            "venue": {
+              "id": "R058",
+              "name": "Dosa Darbar 58",
+              "city": "Hyderabad",
+              "cuisine": "South Indian",
+              "rating": 4.7,
+              "is_open": true,
+              "lat": 17.44691,
+              "lng": 78.43304,
+              "open_hours": "10:00-23:00",
+              "price_band": 3,
+              "distance_km": 8.93,
+              "eta_minutes": 33,
+              "min_price": 272
+            },
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": 349,
             "budget": 349,
             "requires_double_confirmation": false
           },
@@ -2755,25 +3369,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 9,
+              "ms": 6,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 149,
+          "latency_ms": 16,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": 349,
+              "venue": {
+                "id": "R058",
+                "name": "Dosa Darbar 58",
+                "city": "Hyderabad",
+                "cuisine": "South Indian",
+                "rating": 4.7,
+                "is_open": true,
+                "lat": 17.44691,
+                "lng": 78.43304,
+                "open_hours": "10:00-23:00",
+                "price_band": 3,
+                "distance_km": 8.93,
+                "eta_minutes": 33,
+                "min_price": 272
+              },
               "revision": 1,
               "items": [
                 {
@@ -2799,14 +3433,17 @@
               "address": "Hyderabad city centre",
               "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-23ee770a-97cc-4132-b42d-82c4590c1008",
+              "order_id": "TG-5185cb10-8be2-478e-a5c3-76542a0ffd1c",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:25.751Z"
+              "created_at": "2026-12-26T16:37:49.839Z",
+              "cancel_until": "2026-12-26T16:38:19.839Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Dosa Darbar 58 for ₹272. I’ll follow the delivery here.",
-          "order_id": "TG-23ee770a-97cc-4132-b42d-82c4590c1008"
+          "order_id": "TG-5185cb10-8be2-478e-a5c3-76542a0ffd1c"
         }
       ]
     },
@@ -2826,8 +3463,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 260,
+      "tool_calls": 3,
+      "latency_ms": 26,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2835,32 +3472,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 4,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 5,
+              "ok": true,
+              "detail": "10 restaurants"
             }
           ],
-          "latency_ms": 260,
+          "latency_ms": 26,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Pune",
             "address": "Pune city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find chicken biryani in Pune that fits your preferences and ₹500 limit. Would you like a different dish?"
+          "text": "I couldn’t find chicken biryani in Pune. No open menu there lists it. Alternatives start at ₹184 for 2 portions. Would you like to choose a dish?"
         }
       ]
     },
@@ -2884,7 +3530,7 @@
       "eligible_dishes": 111,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 482,
+      "latency_ms": 52,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -2892,36 +3538,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 5,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 9,
+              "ms": 6,
               "ok": true,
               "detail": "9 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 7,
+              "ms": 4,
               "ok": true,
               "detail": "9 dishes at Tiffin Junction 90"
             },
             {
               "name": "add_to_cart",
-              "ms": 7,
+              "ms": 5,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 7,
+              "ms": 4,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 302,
+          "latency_ms": 36,
           "cart": {
             "revision": 1,
             "items": [
@@ -2944,8 +3590,25 @@
             "total": 341,
             "eta_minutes": 21,
             "restaurant": "Tiffin Junction 90",
+            "venue": {
+              "id": "R090",
+              "name": "Tiffin Junction 90",
+              "city": "Chennai",
+              "cuisine": "South Indian",
+              "rating": 4.2,
+              "is_open": true,
+              "lat": 13.052,
+              "lng": 80.27862,
+              "open_hours": "18:00-02:00",
+              "price_band": 3,
+              "distance_km": 3.52,
+              "eta_minutes": 19,
+              "min_price": 272
+            },
             "city": "Chennai",
             "address": "Chennai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -2958,25 +3621,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 9,
+              "ms": 5,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 180,
+          "latency_ms": 16,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Chennai",
             "address": "Chennai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R090",
+                "name": "Tiffin Junction 90",
+                "city": "Chennai",
+                "cuisine": "South Indian",
+                "rating": 4.2,
+                "is_open": true,
+                "lat": 13.052,
+                "lng": 80.27862,
+                "open_hours": "18:00-02:00",
+                "price_band": 3,
+                "distance_km": 3.52,
+                "eta_minutes": 19,
+                "min_price": 272
+              },
               "revision": 1,
               "items": [
                 {
@@ -3002,14 +3685,17 @@
               "address": "Chennai city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-0e060718-b199-4505-9afc-58f06d88232c",
+              "order_id": "TG-92f20f09-ea9d-41d6-a4a5-7fd714f43540",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:26.499Z"
+              "created_at": "2026-12-26T16:37:49.937Z",
+              "cancel_until": "2026-12-26T16:38:19.937Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Tiffin Junction 90 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-0e060718-b199-4505-9afc-58f06d88232c"
+          "order_id": "TG-92f20f09-ea9d-41d6-a4a5-7fd714f43540"
         }
       ]
     },
@@ -3032,8 +3718,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 254,
+      "tool_calls": 3,
+      "latency_ms": 19,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3041,32 +3727,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 4,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 4,
+              "ok": true,
+              "detail": "7 restaurants"
             }
           ],
-          "latency_ms": 254,
+          "latency_ms": 19,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find Chinese in Bengaluru that fits your preferences and ₹500 limit. I excluded soy. Would you like a different dish?"
+          "text": "I couldn’t find Chinese in Bengaluru. All listed matches contain soy. Alternatives start at ₹184. Would you like to choose a dish?"
         }
       ]
     },
@@ -3087,7 +3782,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 85,
+      "latency_ms": 16,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3095,26 +3790,29 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 85,
+          "latency_ms": 16,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "clarify",
-          "text": "Which dish should I change?"
+          "text": "Your cart is empty. Which dish would you like to add?"
         }
       ]
     },
@@ -3137,8 +3835,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 254,
+      "tool_calls": 3,
+      "latency_ms": 18,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3146,32 +3844,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 5,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 3,
+              "ok": true,
+              "detail": "4 restaurants"
             }
           ],
-          "latency_ms": 254,
+          "latency_ms": 18,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find egg fried rice in Delhi that fits your preferences and ₹500 limit. I excluded egg. Would you like a different dish?"
+          "text": "I couldn’t find egg fried rice in Delhi. All listed matches contain egg. Alternatives start at ₹184. Would you like to choose a dish?"
         }
       ]
     },
@@ -3194,8 +3901,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 285,
+      "tool_calls": 4,
+      "latency_ms": 20,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3203,32 +3910,47 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 3,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 2,
+              "ok": true,
+              "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 4,
+              "ok": true,
+              "detail": "15 restaurants"
             }
           ],
-          "latency_ms": 285,
+          "latency_ms": 20,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find Desserts in Hyderabad that fits your preferences and ₹149 limit. I excluded tree nut. Would you like a different dish?"
+          "text": "I couldn’t find a dessert in Hyderabad under ₹150. No open menu there lists it. I excluded tree nut. Other dishes start at ₹184. What other dish would you like?"
         }
       ]
     },
@@ -3253,7 +3975,7 @@
       "eligible_dishes": 184,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 403,
+      "latency_ms": 35,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3261,130 +3983,168 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 10,
+              "ms": 4,
               "ok": true,
-              "detail": "15 restaurants"
+              "detail": "11 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 8,
+              "ms": 4,
               "ok": true,
-              "detail": "17 dishes at Green Cafe 77"
+              "detail": "13 dishes at Grill Cafe 59"
             },
             {
               "name": "add_to_cart",
-              "ms": 8,
+              "ms": 2,
               "ok": true,
-              "detail": "₹143"
+              "detail": "₹231"
             },
             {
               "name": "preview_order",
-              "ms": 9,
+              "ms": 3,
               "ok": true,
-              "detail": "₹143"
+              "detail": "₹231"
             }
           ],
-          "latency_ms": 254,
+          "latency_ms": 24,
           "cart": {
             "revision": 1,
             "items": [
               {
-                "id": "D1924",
-                "restaurant_id": "R077",
-                "name": "Dabeli (Special)",
+                "id": "D1472",
+                "restaurant_id": "R059",
+                "name": "Schezwan Fried Rice (Combo)",
                 "veg_type": "veg",
                 "jain_friendly": false,
-                "spice_level": 2,
+                "spice_level": 5,
                 "allergens": [
-                  "peanut",
-                  "gluten"
+                  "soy"
                 ],
-                "price": 143,
-                "prep_minutes": 12,
-                "rating": 4.8,
+                "price": 231,
+                "prep_minutes": 30,
+                "rating": 4.9,
                 "quantity": 1,
-                "subtotal": 143,
-                "eta_minutes": 27
+                "subtotal": 231,
+                "eta_minutes": 47
               }
             ],
-            "total": 143,
-            "eta_minutes": 27,
-            "restaurant": "Green Cafe 77",
+            "total": 231,
+            "eta_minutes": 47,
+            "restaurant": "Grill Cafe 59",
+            "venue": {
+              "id": "R059",
+              "name": "Grill Cafe 59",
+              "city": "Pune",
+              "cuisine": "Chinese",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 18.478,
+              "lng": 73.81146,
+              "open_hours": "10:00-23:00",
+              "price_band": 1,
+              "distance_km": 6.71,
+              "eta_minutes": 27,
+              "min_price": 184
+            },
             "city": "Pune",
             "address": "Pune city centre",
+            "profile_budget": 500,
+            "max_total": 349,
             "budget": 349,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "preview",
-          "text": "1 × Dabeli (Special) from Green Cafe 77 for ₹143. Delivery to Pune city centre in about 27 min. Place this order?"
+          "text": "1 × Schezwan Fried Rice (Combo) from Grill Cafe 59 for ₹231. Delivery to Pune city centre in about 47 min. Place this order?"
         },
         {
           "message": "yes",
           "tools": [
             {
               "name": "place_order",
-              "ms": 11,
+              "ms": 4,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 149,
+          "latency_ms": 11,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Pune",
             "address": "Pune city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": 349,
+              "venue": {
+                "id": "R059",
+                "name": "Grill Cafe 59",
+                "city": "Pune",
+                "cuisine": "Chinese",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 18.478,
+                "lng": 73.81146,
+                "open_hours": "10:00-23:00",
+                "price_band": 1,
+                "distance_km": 6.71,
+                "eta_minutes": 27,
+                "min_price": 184
+              },
               "revision": 1,
               "items": [
                 {
-                  "id": "D1924",
-                  "restaurant_id": "R077",
-                  "name": "Dabeli (Special)",
+                  "id": "D1472",
+                  "restaurant_id": "R059",
+                  "name": "Schezwan Fried Rice (Combo)",
                   "veg_type": "veg",
                   "jain_friendly": false,
-                  "spice_level": 2,
+                  "spice_level": 5,
                   "allergens": [
-                    "peanut",
-                    "gluten"
+                    "soy"
                   ],
-                  "price": 143,
-                  "prep_minutes": 12,
-                  "rating": 4.8,
+                  "price": 231,
+                  "prep_minutes": 30,
+                  "rating": 4.9,
                   "quantity": 1,
-                  "subtotal": 143,
-                  "eta_minutes": 27
+                  "subtotal": 231,
+                  "eta_minutes": 47
                 }
               ],
-              "total": 143,
-              "eta_minutes": 27,
-              "restaurant": "Green Cafe 77",
+              "total": 231,
+              "eta_minutes": 47,
+              "restaurant": "Grill Cafe 59",
               "city": "Pune",
               "address": "Pune city centre",
               "budget": 349,
               "requires_double_confirmation": false,
-              "order_id": "TG-2b9e02f9-1118-4a91-9cdd-3b52a644df69",
+              "order_id": "TG-4d5c09a9-e1ab-44c1-b9cf-3493a9405a01",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:27.879Z"
+              "created_at": "2026-12-26T16:37:50.069Z",
+              "cancel_until": "2026-12-26T16:38:20.069Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
-          "text": "Order placed with Green Cafe 77 for ₹143. I’ll follow the delivery here.",
-          "order_id": "TG-2b9e02f9-1118-4a91-9cdd-3b52a644df69"
+          "text": "Order placed with Grill Cafe 59 for ₹231. I’ll follow the delivery here.",
+          "order_id": "TG-4d5c09a9-e1ab-44c1-b9cf-3493a9405a01"
         }
       ]
     },
@@ -3405,7 +4165,7 @@
       "eligible_dishes": 13,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 480,
+      "latency_ms": 41,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3413,36 +4173,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 9,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 9,
+              "ms": 4,
               "ok": true,
               "detail": "4 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 8,
+              "ms": 3,
               "ok": true,
               "detail": "25 dishes at Grill Darbar 108"
             },
             {
               "name": "add_to_cart",
-              "ms": 7,
+              "ms": 4,
               "ok": true,
               "detail": "₹456"
             },
             {
               "name": "preview_order",
-              "ms": 7,
+              "ms": 3,
               "ok": true,
               "detail": "₹456"
             }
           ],
-          "latency_ms": 332,
+          "latency_ms": 27,
           "cart": {
             "revision": 1,
             "items": [
@@ -3465,8 +4225,25 @@
             "total": 456,
             "eta_minutes": 33,
             "restaurant": "Grill Darbar 108",
+            "venue": {
+              "id": "R108",
+              "name": "Grill Darbar 108",
+              "city": "Chennai",
+              "cuisine": "Biryani",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 13.0059,
+              "lng": 80.24028,
+              "open_hours": "10:00-23:00",
+              "price_band": 2,
+              "distance_km": 9.15,
+              "eta_minutes": 33,
+              "min_price": 228
+            },
             "city": "Chennai",
             "address": "Chennai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -3479,25 +4256,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 10,
+              "ms": 4,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 148,
+          "latency_ms": 14,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Chennai",
             "address": "Chennai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R108",
+                "name": "Grill Darbar 108",
+                "city": "Chennai",
+                "cuisine": "Biryani",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 13.0059,
+                "lng": 80.24028,
+                "open_hours": "10:00-23:00",
+                "price_band": 2,
+                "distance_km": 9.15,
+                "eta_minutes": 33,
+                "min_price": 228
+              },
               "revision": 1,
               "items": [
                 {
@@ -3523,14 +4320,17 @@
               "address": "Chennai city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-0b999da9-4ae0-42e1-bbd3-46523dbf6c08",
+              "order_id": "TG-b7087fbd-d51c-4dc3-b729-655873d075fa",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:28.379Z"
+              "created_at": "2026-12-26T16:37:50.116Z",
+              "cancel_until": "2026-12-26T16:38:20.116Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Grill Darbar 108 for ₹456. I’ll follow the delivery here.",
-          "order_id": "TG-0b999da9-4ae0-42e1-bbd3-46523dbf6c08"
+          "order_id": "TG-b7087fbd-d51c-4dc3-b729-655873d075fa"
         }
       ]
     },
@@ -3554,7 +4354,7 @@
       "eligible_dishes": 133,
       "violations": [],
       "tool_calls": 6,
-      "latency_ms": 415,
+      "latency_ms": 56,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3562,36 +4362,36 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 11,
+              "ms": 3,
               "ok": true,
-              "detail": "12 restaurants"
+              "detail": "7 restaurants"
             },
             {
               "name": "get_menu",
-              "ms": 7,
+              "ms": 4,
               "ok": true,
               "detail": "11 dishes at Sweet Corner 85"
             },
             {
               "name": "add_to_cart",
-              "ms": 7,
+              "ms": 3,
               "ok": true,
               "detail": "₹341"
             },
             {
               "name": "preview_order",
-              "ms": 7,
+              "ms": 3,
               "ok": true,
               "detail": "₹341"
             }
           ],
-          "latency_ms": 270,
+          "latency_ms": 27,
           "cart": {
             "revision": 1,
             "items": [
@@ -3614,8 +4414,25 @@
             "total": 341,
             "eta_minutes": 21,
             "restaurant": "Sweet Corner 85",
+            "venue": {
+              "id": "R085",
+              "name": "Sweet Corner 85",
+              "city": "Bengaluru",
+              "cuisine": "South Indian",
+              "rating": 4.6,
+              "is_open": true,
+              "lat": 12.98349,
+              "lng": 77.57642,
+              "open_hours": "10:00-23:00",
+              "price_band": 3,
+              "distance_km": 2.37,
+              "eta_minutes": 18,
+              "min_price": 272
+            },
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
@@ -3628,25 +4445,45 @@
           "tools": [
             {
               "name": "place_order",
-              "ms": 9,
+              "ms": 5,
               "ok": true,
               "detail": "PLACED"
             }
           ],
-          "latency_ms": 145,
+          "latency_ms": 29,
           "cart": {
             "revision": 2,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Bengaluru",
             "address": "Bengaluru city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [
             {
+              "profile_budget": 500,
+              "max_total": null,
+              "venue": {
+                "id": "R085",
+                "name": "Sweet Corner 85",
+                "city": "Bengaluru",
+                "cuisine": "South Indian",
+                "rating": 4.6,
+                "is_open": true,
+                "lat": 12.98349,
+                "lng": 77.57642,
+                "open_hours": "10:00-23:00",
+                "price_band": 3,
+                "distance_km": 2.37,
+                "eta_minutes": 18,
+                "min_price": 272
+              },
               "revision": 1,
               "items": [
                 {
@@ -3672,14 +4509,17 @@
               "address": "Bengaluru city centre",
               "budget": 500,
               "requires_double_confirmation": false,
-              "order_id": "TG-d0ecf0e6-f87b-4865-825c-d2a9316ff62c",
+              "order_id": "TG-15208f36-4bc2-459f-822c-ba207fc6491c",
               "status": "PLACED",
-              "created_at": "2026-12-25T21:39:28.816Z"
+              "created_at": "2026-12-26T16:37:50.179Z",
+              "cancel_until": "2026-12-26T16:38:20.179Z",
+              "step_ms": 15000,
+              "can_repeat": true
             }
           ],
           "kind": "ordered",
           "text": "Order placed with Sweet Corner 85 for ₹341. I’ll follow the delivery here.",
-          "order_id": "TG-d0ecf0e6-f87b-4865-825c-d2a9316ff62c"
+          "order_id": "TG-15208f36-4bc2-459f-822c-ba207fc6491c"
         }
       ]
     },
@@ -3702,8 +4542,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 254,
+      "tool_calls": 3,
+      "latency_ms": 18,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3711,32 +4551,41 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 7,
+              "ms": 4,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 7,
+              "ms": 2,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 4,
+              "ok": true,
+              "detail": "15 restaurants"
             }
           ],
-          "latency_ms": 254,
+          "latency_ms": 18,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Mumbai",
             "address": "Mumbai city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find Chinese in Mumbai that fits your preferences and ₹500 limit. I excluded soy. Would you like a different dish?"
+          "text": "I couldn’t find Chinese in Mumbai. All listed matches contain soy. Alternatives start at ₹184. Would you like to choose a dish?"
         }
       ]
     },
@@ -3757,7 +4606,7 @@
       "eligible_dishes": null,
       "violations": [],
       "tool_calls": 1,
-      "latency_ms": 99,
+      "latency_ms": 9,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3765,26 +4614,29 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 16,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             }
           ],
-          "latency_ms": 99,
+          "latency_ms": 9,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Delhi",
             "address": "Delhi city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "clarify",
-          "text": "Which dish should I change?"
+          "text": "Your cart is empty. Which dish would you like to add?"
         }
       ]
     },
@@ -3807,8 +4659,8 @@
       "task_success": false,
       "eligible_dishes": 0,
       "violations": [],
-      "tool_calls": 2,
-      "latency_ms": 282,
+      "tool_calls": 4,
+      "latency_ms": 18,
       "external_inference_inr": 0,
       "turns": [
         {
@@ -3816,32 +4668,47 @@
           "tools": [
             {
               "name": "view_cart",
-              "ms": 8,
+              "ms": 3,
               "ok": true,
               "detail": "₹0"
             },
             {
               "name": "search_restaurants",
-              "ms": 8,
+              "ms": 2,
               "ok": true,
               "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 3,
+              "ok": true,
+              "detail": "0 restaurants"
+            },
+            {
+              "name": "search_restaurants",
+              "ms": 3,
+              "ok": true,
+              "detail": "19 restaurants"
             }
           ],
-          "latency_ms": 282,
+          "latency_ms": 18,
           "cart": {
             "revision": 0,
             "items": [],
             "total": 0,
             "eta_minutes": 0,
             "restaurant": null,
+            "venue": null,
             "city": "Hyderabad",
             "address": "Hyderabad city centre",
+            "profile_budget": 500,
+            "max_total": null,
             "budget": 500,
             "requires_double_confirmation": false
           },
           "orders": [],
           "kind": "unavailable",
-          "text": "I couldn’t find egg fried rice in Hyderabad that fits your preferences and ₹500 limit. I excluded egg. Would you like a different dish?"
+          "text": "I couldn’t find egg fried rice in Hyderabad. No open menu there lists it. I excluded egg. Alternatives start at ₹184. Would you like to choose a dish?"
         }
       ]
     }
