@@ -153,6 +153,10 @@ narrow.onchange = relocate
 function preferences() {
   const p = me.profile,
     a = p.allergens
+  $('#demoMenu').setAttribute('aria-pressed', String(!!p.demo))
+  $('#demoMenu').textContent = p.demo
+    ? '✓ Demo menu on · Return to original menu'
+    : 'Try demo menu · Pizza, burgers & more'
   $('#city').textContent = p.city
   $('#location').title = p.address + ' · Change city'
   $('#diet').innerHTML = mark(p.diet) + '<b>' + labels[p.diet] + '</b>'
@@ -788,6 +792,20 @@ for (const name of ['location', 'diet', 'allergens', 'budget'])
 $('#onboard .accept').onclick = () => {
   localStorage.setItem('genie-setup', 'done')
   $('#onboard').hidden = true
+}
+$('#demoMenu').onclick = async function () {
+  if (working) return
+  this.disabled = true
+  try {
+    const demo = !me.profile.demo
+    await api('profile', { ...me.profile, demo })
+    await sync()
+    toast(demo ? 'Demo menu enabled. Try “Order a burger and pizza”.' : 'Original menu restored')
+  } catch (error) {
+    toast(error.message)
+  } finally {
+    this.disabled = false
+  }
 }
 $('#onboard .change').onclick = () => ui.profile()
 const conversation = setupVoice({

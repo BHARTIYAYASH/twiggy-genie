@@ -1,5 +1,16 @@
 # Five-minute walkthrough
 
+## Show the decision before checkout
+
+1. Start with a vegetarian Pune profile, a ₹500 cap and a peanut exclusion. Ask for burger and pizza. Show the menu searches and the unavailable result. The standard inventory still has 120 restaurants and 3,000 dishes. No substitute goes in the cart automatically.
+2. Start a fresh session with the same preferences and enable **Try demo menu**. Six synthetic kitchens supply 96 extra dishes. An invitation alone cannot grant a guest access. Ask for “Burger and pizza”. The assistant proposes ₹338 and waits because the request could be browsing. Choose **Add meal** to see the preview. Say “wait”, then “yes”. Show that the old approval no longer works.
+3. Clear the cart and type “Order two burgers and one pizza”. Show the ₹457 breakdown. An explicit order can stage a complete meal from one kitchen in a single cart edit. A separate confirmation authorizes simulated checkout. Above ₹2,000 the service requires a second confirmation.
+4. Trace a request from chat through the planner to authenticated MCP tools and SQLite. Language interpretation can be wrong. Server code owns eligibility, price and the current cart revision. A changed cart or expired preview invalidates consent even if the model suggests proceeding.
+5. Explain a real miss. Single portions, quantity corrections and casual cravings stalled before menu lookup in 36 scripts. Fixing their grammar lifted 204/240 to 240/240 over 324 turns. We reused these scripts during development. The original benchmark stayed at 34/40 with six inventory gaps and zero observed constraint violations.
+6. Switch from speech to typing and explain the regression test for keeping the latest budget, quantity and peanut exclusion. The typed suite covers English, Hindi, Marathi and Hinglish. For actual speech, open **Mic → Test my microphone** and compare a consenting speaker's transcript with the prompt. A virtual microphone with mocked transcription checks the interface only. Real recognition accuracy remains unmeasured.
+
+This is simulated commerce with a single persistent SQLite volume. Hosted speech depends on provider availability and credit. To roll back, clear demo carts before restoring the previous Railway GENIE_COMMIT and verify health and standard ordering on the same volume.
+
 ## Talk naturally
 
 Open the microphone and select **Start Sarvam conversation**. For a Marathi demo,

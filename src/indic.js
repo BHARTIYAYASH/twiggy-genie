@@ -1,4 +1,4 @@
-import { spokenFood } from './spoken-food.js'
+import { spokenFood, listedFoods } from './spoken-food.js'
 import { parse } from './food-request.js'
 
 // Only whole commands can select, edit, track or approve. Never translate a
@@ -54,6 +54,12 @@ for (const [term, forms] of Object.entries({
   8: 'आठ',
   9: 'नऊ|नौ',
   10: 'दस|दहा',
+  pizza: 'पिज़्ज़ा|पिज्जा|पिझ्झा',
+  burger: 'बर्गर',
+  sandwich: 'सैंडविच|सॅंडविच',
+  coffee: 'कॉफी',
+  fries: 'फ्राइज|फ्राइज़',
+  pasta: 'पास्ता',
   dosa: 'डोसा|डोसे|दोसा|दोसे|dose',
   masala: 'मसाला',
   paneer: 'पनीर',
@@ -204,17 +210,155 @@ function food(text) {
   return ready
 }
 
-export function understand(message, preference = 'auto', previous) {
+// Short, explicit fragments can only refine a pending search. They never
+// generate authorization or copy arbitrary text out of a previous turn.
+function safeSearch(text) {
+  const result = parse(text)
+  if (
+    result.unverified ||
+    result.uncertain ||
+    result.swap ||
+    result.multiple ||
+    result.missing ||
+    !result.filters.query ||
+    listedFoods(text).length !== 1
+  )
+    return
+  return result
+}
+
+const clarify = (text) => ({ answer: { kind: 'clarify', text } })
+const dishName = (text) => listedFoods(text)[0] === text
+const mapDish = (text) =>
+  text
+    .split(' ')
+    .map((word) => words.get(word) ?? word)
+    .join(' ')
+
+export function continuation(message, locale, state) {
+  const text = digits(strip(message))
+  const draft = state.searchDraft
+  delete state.searchDraft
+  if (
+    /^(?:wait|hold on|hang on|pause|stop|never mind|not yet|one moment|wait a second|just a minute|जरा रुको|रुको|थांबा|थांबा जरा|अभी नहीं|आत्ता नको|ruk jao|abhi nahi)[, ]*(?:please)?$/.test(
+      text,
+    )
+  ) {
+    delete state.lastSearch
+    delete state.voiceQuery
+    return { command: 'no' }
+  }
+  const search = (query) => {
+    const command = 'show ' + query.replace(/^show /, '')
+    state.lastSearch = command
+    return { command }
+  }
+  const localized = (en, hi, mr) => (locale === 'hi-IN' ? hi : locale === 'mr-IN' ? mr : en)
+  if (draft) {
+    if (draft.count && dishName(mapDish(text))) return search(draft.count + ' ' + mapDish(text))
+    const cap = text.match(/^₹? *(\d{1,6})(?: rupees| रुपये)?$/)
+    if (draft.budget && cap) return search(draft.budget + ' ' + cap[1])
+    if (/^(?:yes|हां|हाँ|हो|confirm|place order)$/.test(text))
+      return clarify('I need a complete selection before checkout. What would you like?')
+  }
+  const partial = text.match(
+    /^(?:show(?: me)?|i(?: would|['’]d) like|i want|get me|order|मुझे|मला) (one|two|three|four|five|six|seven|eight|nine|ten|एक|दो|दोन|तीन|चार|[1-9]\d?)(?: portions?| plates?)?$/,
+  )
+  if (partial) {
+    state.searchDraft = { count: words.get(partial[1]) || partial[1] }
+    return clarify(
+      localized('Which dish would you like?', 'आपको कौन सा व्यंजन चाहिए?', 'कोणता पदार्थ हवा आहे?'),
+    )
+  }
+  if (state.meal && !/[?？]/.test(message) && /^(?:add both|add meal|yes|haan|हाँ|हो)$/.test(text))
+    return { command: text === 'add both' ? text : 'add meal' }
+  const serving = text.match(
+    /^(?:please )?(add|order|bring|get|show)(?: me)? (?:a )?single (?:portion|serving|plate) of (.+)$/,
+  )
+  if (serving && dishName(serving[2])) return { command: serving[1] + ' one ' + serving[2] }
+  const revised = text.match(
+    /^(?:(?:sorry|actually),? )?make (?:it|that) (.+) instead of (?:one|two|three|four|five|six|seven|eight|nine|ten|\d{1,2})$/,
+  )
+  if (revised) {
+    const fixed = safeSearch(revised[1])
+    if (fixed?.qty && dishName(revised[1].split(' ').slice(1).join(' ')))
+      return { command: (state.preview ? 'make it ' : 'order ') + revised[1] }
+  }
+  const craving = text.match(
+    /^(?:i am|i['’]m|im) (?:really )?craving (?:some )?(.+?)(?: right now)?(?:,? can you help(?: me)?)?$/,
+  )
+  if (craving && safeSearch(craving[1])) return search(craving[1])
+  const budget = text.match(/^(.+) (under|within|below) *₹?$/)
+  const incomplete = budget && safeSearch(budget[1])
+  if (incomplete && incomplete.cap === undefined) {
+    state.searchDraft = { budget: budget[1] + ' ' + budget[2] }
+    return clarify(
+      localized(
+        'What is your total budget?',
+        'आपका कुल बजट कितना है?',
+        'तुमचे एकूण बजेट किती आहे?',
+      ),
+    )
+  }
+  const corrected = text.match(
+    /^(.+?)(?:,? (?:sorry,? i meant|actually|i meant|नहीं,?|नको,?) )(.+?)$/,
+  )
+  if (corrected) {
+    const source = mapDish(corrected[1].replace(/,$/, ''))
+    const to = mapDish(corrected[2])
+    const from = safeSearch(source)
+    if (from && dishName(to)) return search(source.replace(from.filters.query, to))
+  }
+  if (!state.offered) return
+  if (
+    /^(?:which (?:one )?(?:arrives|comes) first|what arrives first|fastest|quickest|sabse jaldi)$/.test(
+      text,
+    )
+  )
+    return { command: 'which is fastest' }
+  if (/^(?:cheapest|lowest price|which costs least|sabse sasta)$/.test(text))
+    return { command: 'which is cheapest' }
+  const prior = state.voiceQuery || state.lastSearch
+  if (!prior) return
+  const previous = safeSearch(prior)
+  if (!previous) return
+  const correction = text.match(
+    /^(?:no,? i meant|i meant|actually,?|instead show me|त्याऐवजी|उसकी जगह) (.+?)(?: instead)?$/,
+  )
+  if (correction && dishName(mapDish(correction[1])))
+    return search(prior.replace(previous.filters.query, mapDish(correction[1])))
+  if (/^(?:under|within|below) ₹?\d{1,6}$/.test(text)) {
+    const cap = parse(text).cap
+    if (cap === undefined || cap > previous.cap)
+      return clarify('I kept your earlier budget. What should I search for?')
+    if (previous.cap === undefined) return search(prior + ' ' + text)
+    const updated = prior.replace(/\b(?:under|within|below) ₹?\d+/, text)
+    if (parse(updated).cap === cap) return search(updated)
+  }
+  if (/^(?:without|avoid|no) [a-z -]+$/.test(text)) {
+    const query = prior + ' ' + text
+    if (safeSearch(query)?.filters.exclude_allergens?.length) return search(query)
+  }
+}
+
+export function understand(message, preference = 'auto', previous, state = {}) {
   const text = digits(strip(message))
   const local = devanagari.test(text) || roman.test(text)
   const inferred = marathi.test(text) ? 'mr-IN' : local ? 'hi-IN' : undefined
   const locale = preference !== 'auto' ? preference : inferred || previous || 'en-IN'
+  const next = continuation(message, locale, state)
+  if (next) return { locale, message: next.command, answer: next.answer, local: true }
   const requested = spokenFood(message)
-  if (requested) return { locale, message: requested, local: true }
+  if (requested) {
+    state.lastSearch = requested
+    return { locale, message: requested, local: true }
+  }
   const command = localCommand(text)
   if (command && command.startsWith('yes') && /[?？]/.test(message))
     return { locale, message: null }
   if (command) return { locale, message: command }
-  if (!local) return { locale, message: digits(message) }
-  return { locale, message: food(text), local: true }
+  const query = local ? food(text) : digits(message)
+  if (query && safeSearch(query.toLowerCase())) state.lastSearch = query.toLowerCase()
+  if (!local) return { locale, message: query }
+  return { locale, message: query, local: true }
 }

@@ -1,3 +1,4 @@
+import { mountMicCheck, openMicrophone } from './mic-check.js'
 import { browserLocale } from './languages.js'
 import { phrases } from './phrases.js'
 import { capture, localVoice, playReply } from './capture.js'
@@ -53,9 +54,10 @@ export function setupVoice({ send, draft, toast, prefs, ready, voiceInfo, hear }
   const dialog = $('speechMenu')
   const synthesis = window.speechSynthesis
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition
-  let active, mic, timer
+  let active, mic, timer, check
 
   function stop(note) {
+    check?.stop()
     if (!active) return
     const previous = active
     active = null
@@ -90,18 +92,7 @@ export function setupVoice({ send, draft, toast, prefs, ready, voiceInfo, hear }
     $('mic').classList.add('on')
     status('starting', 'Connecting microphone…', 'Allow microphone access to start.')
     try {
-      const context = (session.context = new AudioContext({ sampleRate: 16000 }))
-      await context.resume()
-      await context.audioWorklet.addModule('/recorder.js')
-      if (signal.aborted) return
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      })
-      if (signal.aborted) {
-        stream.getTracks().forEach((t) => t.stop())
-        return
-      }
-      session.stream = stream
+      const { context, stream } = await openMicrophone(session)
       const track = stream.getAudioTracks()[0]
       let hint = 'Describe your meal or ask a follow-up.'
       while (active === session && !document.hidden && ready()) {
@@ -258,6 +249,8 @@ export function setupVoice({ send, draft, toast, prefs, ready, voiceInfo, hear }
     )
     $('nativePanel').hidden = !native
     const locale = prefs().chatLocale
+    check ??= mountMicCheck(dialog, hear)
+    check.configure(native, info, locale)
     if (native)
       $('nativeLocale').textContent =
         locale === 'auto'

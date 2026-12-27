@@ -1788,3 +1788,45 @@ body:has(dialog[open]) {
     flex-wrap: wrap;
   }
 }
+
+#micCheck {
+  max-height: 90dvh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#micCheck label, #micCheck p { display: block; margin-top: 14px; }
+#micCheck select, #micRecord {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 8px;
+}
+#micCheck select {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 8px;
+}
+#micCheck blockquote {
+  margin: 12px 0;
+  border-radius: 12px;
+  padding: 14px;
+  font-weight: 580;
+  background: #eaf3e4;
+}
+#micCheck .talkNote { color: var(--muted); font-size: 14px; }
+#micCheck [role=status] { color: var(--forest); font-weight: 600; }
+
+#demoMenu {
+  display:block;
+  min-height:44px;
+  max-width:100%;
+  padding:8px 16px;
+  margin:4px auto 10px;
+  border-radius:24px;
+  color:#205b46;
+  border:1px dashed #9fbaa8;
+  background:transparent;
+  font-size:14px;
+}
+#demoMenu:hover,#demoMenu[aria-pressed="true"] {background:#eaf5df;border-style:solid}
+body:has(#welcome[hidden]) #demoMenu, body.chat #demoMenu {display:none}

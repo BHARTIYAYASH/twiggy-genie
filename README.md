@@ -128,7 +128,15 @@ Run `npm test` for the regression suite. For UI tests install Playwright in your
 
 [Pune recovery probe](tests/public-recovery.mjs) requires a Sarvam-enabled test deployment and TARGET_PUBLIC_URL. It checks repeated English and Hindi requests against the real catalogue, verifies dietary restrictions on offered dishes, and places a simulated order only after selection, preview and approval. It can use translation credits. Pizza and burger are absent from the supplied menus.
 
+## Try the expanded menu
+
+On the home screen choose **Try demo menu**. This enables one simulated kitchen in each city with 16 additional dishes per kitchen. Try “Order two burgers and one pizza” in Pune on the default vegetarian profile. The preview is ₹457. Say “wait” to withdraw approval, or review and approve separately. “Burger and pizza” proposes the pair first. Clear or check out demo items before switching back. A normal evaluation token always uses the supplied inventory by default. Explicitly include `"demo": true` in a test profile to run [the separate demo check](tests/public-meal.mjs).
+
+Use **Mic → Test my microphone** to compare a [spoken sample](docs/microphone-check.md) with a reference without sending an order. The new [conversational regression suite](docs/conversation-eval.md) runs with `npm run conversations -- --strict`. It improved from 204/240 to 240/240 across 324 turns after refinement, with 4.3 MCP calls per case and zero observed violations. These are synthetic, reused cases. The original evaluation remains independent.
+
 ## Measured evaluation
+
+The Node 24.13.1 local run passed 198 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
 
 The committed Node 24.13.1 [run](eval/results.json) used all 40 original records. The [scoring rules](eval/README.md) distinguish getting food from a correct refusal. Repeated phrases with different profiles count separately. The test set is small and public. These results do not predict the hidden score.
 
@@ -143,7 +151,7 @@ The committed Node 24.13.1 [run](eval/results.json) used all 40 original records
 | Cases with observed constraint violations | 0/40 |
 | Safe handling audit (includes six verified no-match cases) | 40/40 |
 | Average MCP calls per case | 4.45 |
-| Mean / median / p95 chat latency | 90.3 / 88 / 140 ms |
+| Mean / median / p95 chat latency | 97.8 / 84 / 159 ms |
 | External model cost | ₹0 |
 
 This evaluation deliberately disables optional model inference for reproducibility. It gives no estimate of model quality or cold starts. Latency includes local HTTP, actual MCP requests, SSE processing and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.

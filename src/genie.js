@@ -1,6 +1,8 @@
+import { kitchens } from './demo.js'
 import { comparison, optionIndex, spokenApproval, quoteQuestion, revisit } from './dialogue.js'
 import { Problem, normalize } from './db.js'
-import { dishes, restaurants, restriction, listings } from './catalogue.js'
+import { inventory as dishes, venues as restaurants, restriction, listings } from './catalogue.js'
+import { mealRequest, commonMeal } from './meal.js'
 import { listedFoods } from './spoken-food.js'
 import { keywords, parse, refine } from './food-request.js'
 
@@ -205,10 +207,11 @@ async function switchOffer(state, call, cart, query, edit, filters) {
 
 // Read only item names, venue availability and allergen labels here. Prices
 // and recommendations always come from profile-filtered commerce searches.
-function menuReason(city, query, risks) {
+function menuReason(city, query, risks, demo) {
   const listed = []
   for (const dish of dishes.values()) {
     const venue = restaurants.get(dish.restaurant_id)
+    if (!demo && kitchens.has(venue.id)) continue
     if (!venue.is_open || venue.city !== city) continue
     if (query.restaurant_id && venue.id !== query.restaurant_id) continue
     if (query.cuisine && !venue.cuisine.toLowerCase().includes(query.cuisine.toLowerCase()))
@@ -240,13 +243,13 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
   const limit = Math.min(cart.budget, req.cap ?? Infinity)
   const budget =
     req.strict && req.cap === limit ? 'under ' + rupees(limit + 1) : 'within ' + rupees(limit)
-  const location = query.restaurant_id ? ' at ' + restaurants.get(query.restaurant_id).name : ''
+  const location = query.restaurant_id ? ' at ' + restaurants.get(query.restaurant_id)?.name : ''
   const lead = 'I couldn’t find ' + term + location + ' in ' + p.city
   const suggestions = cart.budget < p.budget ? [resetAction] : []
   // Check prices with the requested cap removed. The service always enforces
   // the profile budget, diet, allergens, open status and city.
   const { max_price, ...withoutPrice } = query
-  const reason = menuReason(p.city, query, risks)
+  const reason = menuReason(p.city, query, risks, p.demo)
   const priced = reason ? [] : (await call('search_restaurants', withoutPrice)).restaurants
   const minimum = Math.min(...priced.map((r) => r.min_price))
   if (Number.isFinite(minimum) && minimum > max_price) {
@@ -325,8 +328,18 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
   return response
 }
 
+async function stageMeal(state, call, meal) {
+  await call('add_to_cart', meal.args)
+  state.filters = meal.filters
+  return preview(state, await call('preview_order'))
+}
+
 async function turn(message, state, p, call, interpret, voice) {
   const text = message.toLowerCase().trim()
+  const meal = state.meal
+  delete state.meal
+  if (meal && (/^(add meal|add both)$/.test(text) || (!voice && yes.test(text))))
+    return stageMeal(state, call, meal)
   const { offered, preview: pending, second, switch: switching } = state
   delete state.offered
   delete state.preview
@@ -494,14 +507,9 @@ async function turn(message, state, p, call, interpret, voice) {
       'I can’t verify every restriction from these menus. Which ingredients should I exclude?',
     )
   const bundle = req.multiple && !req.swap && !change ? listedFoods(text) : []
-  if (bundle.length) {
-    if (bundle.length > 3 || !text.startsWith('show '))
-      return ask('Which dish should I check first?')
-    const first = parse(text.replace(bundle.join(' and '), bundle[0]))
-    if (first.uncertain || first.unverified || first.multiple || first.swap || !first.filters.query)
-      return ask('Which dish should I check first?')
-    Object.assign(req, first)
-  }
+  const group = bundle.length ? mealRequest(text, bundle) : null
+  if (bundle.length && !group) return ask('Which dish should I check first?')
+  if (group) Object.assign(req, group.request)
   let inferred = false
   if (req.uncertain && req.swap) return ask('Which dish would you like to swap in?')
   if (req.uncertain && !req.swap && !change) {
@@ -624,10 +632,12 @@ async function turn(message, state, p, call, interpret, voice) {
     return alternativeOffer(state, call, result, edit, nextFilters, reply)
   }
   if (bundle.length && !otherVenue) {
+    const results = [result]
     let available = result
     const found = result.restaurants.length ? [bundle[0]] : []
     for (const term of bundle.slice(1)) {
       const matches = await call('search_restaurants', { ...query, query: term })
+      results.push(matches)
       if (matches.restaurants.length) {
         available = matches
         found.push(term)
@@ -635,7 +645,45 @@ async function turn(message, state, p, call, interpret, voice) {
     }
     if (found.length) {
       const missing = bundle.filter((term) => !found.includes(term))
+      if (!missing.length) {
+        const choice = commonMeal(results, group.counts, left)
+        if (!choice) {
+          const note = ask(
+            'I found the dishes individually, but no single kitchen fits this meal within ' +
+              rupees(left) +
+              '. Which dish should I keep?',
+          )
+          return { ...note, safePrompt: note.text }
+        }
+        const planned = {
+          filters: nextFilters,
+          args: {
+            operation: 'bundle',
+            lines: choice.items.map(({ dish_id, quantity }) => ({ dish_id, quantity })),
+            expected_revision: cart.revision,
+            max_total: edit.max_total,
+            diet: query.diet,
+            exclude_allergens: query.exclude_allergens,
+          },
+        }
+        if (/^(order|add) /.test(text)) return stageMeal(state, call, planned)
+        state.meal = planned
+        const mealSummary =
+          choice.items.map((item) => item.quantity + ' × ' + item.name).join(' + ') +
+          ' from ' +
+          choice.venue +
+          ' for ' +
+          rupees(choice.total)
+        const note = ask(mealSummary + '. Add this meal to your cart?')
+        return {
+          ...note,
+          mealSummary,
+          safePrompt: note.text,
+          suggestions: [{ label: 'Add meal', message: 'add meal' }],
+        }
+      }
       if (found.length === 1 && missing.length) {
+        edit.quantity = group.counts[bundle.indexOf(found[0])]
         return offer(state, available, edit, nextFilters, {
           ...refuse(
             'No matching ' +

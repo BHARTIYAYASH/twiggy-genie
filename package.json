@@ -7,6 +7,7 @@
     "node": ">=24.13.0"
   },
   "scripts": {
+    "conversations": "node eval/conversations.mjs",
     "adversarial": "node eval/adversarial.mjs",
     "capacity": "node eval/capacity.mjs",
     "browser": "node tests/browser.mjs",

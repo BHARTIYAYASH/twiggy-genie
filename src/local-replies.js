@@ -157,6 +157,8 @@ export function localReply(answer, cart, input, hint) {
     return say('यह अनुरोध पूरा नहीं हो सका। ', 'ही विनंती पूर्ण झाली नाही. ') + answer.text
   }
   if (kind === 'clarify') {
+    if (answer.mealSummary)
+      return answer.mealSummary + say('। इसे कार्ट में डालूँ?', '. हे कार्टमध्ये घालू का?')
     if (!message)
       return say(
         'मैं पूरी शर्त नहीं समझ पाया। कौन सा खाना चाहिए और क्या नहीं डालना है?',

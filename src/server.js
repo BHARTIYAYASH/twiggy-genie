@@ -31,6 +31,7 @@ const staticFiles = new Map(
     '/app.js': 'text/javascript',
     '/languages.js': 'text/javascript',
     '/phrases.js': 'text/javascript',
+    '/mic-check.js': 'text/javascript',
     '/voice.js': 'text/javascript',
     '/capture.js': 'text/javascript',
     '/recorder.js': 'text/javascript',
@@ -357,7 +358,7 @@ export function app({
         const state = conversations.get(key) || { owner }
         const input = natural
           ? { locale: locale && locale !== 'auto' ? locale : state.locale || 'en-IN', local: true }
-          : understand(message, locale, state.locale)
+          : understand(message, locale, state.locale, state)
         const native = ['en-IN', 'hi-IN', 'mr-IN'].includes(input.locale)
         const direct = natural ? undefined : directCommand(message, input.locale)
         if (direct) {
@@ -403,9 +404,11 @@ export function app({
             delete state.second
             if (!natural) delete state.offered
             delete state.switch
+            delete state.meal
           }
           const answer =
             planned?.answer ??
+            input.answer ??
             (!input.message
               ? provider || !native
                 ? await draftReply(message, input.locale, provider)
@@ -469,7 +472,9 @@ export function app({
             speechResult?.text ??
             (answer.draft
               ? [hint, answer.text].filter(Boolean).join(' ')
-              : localReply(answer, cart, input, hint))
+              : input.answer
+                ? answer.text
+                : localReply(answer, cart, input, hint))
           send('delta', text)
           send('done', {
             ...answer,

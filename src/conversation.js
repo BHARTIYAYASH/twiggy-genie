@@ -1,3 +1,4 @@
+import { continuation } from './indic.js'
 import { spokenFood } from './spoken-food.js'
 import { randomInt } from 'node:crypto'
 import { z } from 'zod'
@@ -88,9 +89,15 @@ export async function planTurn(speech, message, locale, state, cart) {
   }
   if (message.length > 500 || /@|https?:|www\.|(?:\p{Nd}[-. ()]*){7}/iu.test(message))
     return uncertain()
+  const next = continuation(message, locale, state)
+  if (next) {
+    if (next.command?.startsWith('show ')) state.voiceQuery = next.command
+    return { ...next, local: true }
+  }
   const requested = spokenFood(message)
   if (requested) {
     state.voiceQuery = requested
+    state.lastSearch = requested
     return { command: requested, local: true }
   }
   const options = state.offered?.options || []
@@ -114,6 +121,7 @@ export async function planTurn(speech, message, locale, state, cart) {
     )
   if (action === 'search' && safeQuery(query, message, state.voiceQuery)) {
     state.voiceQuery = query
+    state.lastSearch = 'show ' + query
     return { command: 'show ' + query }
   }
   if (action === 'select' && options[number - 1]) return { command: 'option ' + number }

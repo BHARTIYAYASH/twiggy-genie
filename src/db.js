@@ -66,6 +66,7 @@ export function normalize(values) {
 export const profileSchema = z
   .strictObject({
     diet,
+    demo:z.boolean().optional(),
     allergens: allergens.default([]),
     city: z.enum(Object.keys(cities)),
     budget: z.int().min(1).max(100000).default(500),

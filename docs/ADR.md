@@ -54,3 +54,9 @@ Set SARVAM_DAILY_CALLS to zero for fallback or revert GENIE_COMMIT and redeploy.
 A Pune user named two dishes in English and Hindi. Natural chat asked for dishes again without querying the catalogue. The planner treated repetition and negative phrases as ambiguous, and summaries could discard the reason a search failed.
 
 Recognize bounded, unambiguous food lists before inference. Query each distinct requested food through MCP, preserve the profile and request constraints, and prefer street food for missing fast food. Selection remains explicit. Multiple available dishes need a choice because a cart has one restaurant. Do not fabricate inventory to improve a benchmark. Keep language processing time separate from tool timings. Test both isolated policy and HTTP conversations, then replay tests/public-recovery.mjs on the deployed simulator. Unknown ingredients remain outside the shortcut.
+
+## Isolate demo menus and commit complete meals atomically
+
+Only profiles that opt in see the six synthetic kitchens. The catalogue scope applies both to lookup and direct item IDs. Profile changes bump the cart revision, retire invitations and invalidate confirmations. The regular evaluation profile omits this flag. Original JSON files remain unchanged.
+
+For two or three named foods Genie intersects the filtered MCP responses by venue and considers up to 27 combinations per venue. The cheapest complete result among the returned matches must fit the remaining budget. This shortlist can miss a lower-priced item outside the first three matches. Ask before adding a browsing result, then require separate checkout approval. An explicit order request stages one revision-checked bundle. Never retry that mutation automatically. Corrections and incomplete searches can narrow a request without granting checkout consent. The microphone test only transcribes samples. See docs/expanded-spec.md for rollback and acceptance.

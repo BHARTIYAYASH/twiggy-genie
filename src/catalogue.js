@@ -1,3 +1,4 @@
+import { kitchens, specials } from './demo.js'
 import rawRestaurants from '../data/restaurants.json' with { type: 'json' }
 import rawDishes from '../data/dishes.json' with { type: 'json' }
 import { check, normalize } from './db.js'
@@ -10,8 +11,11 @@ export const restaurants = new Map(
     ],
   ),
 )
+export const venues = new Map([...restaurants, ...kitchens])
+const allDishes = [...rawDishes, ...specials]
 export const dishes = new Map(rawDishes.map((d) => [d.id, d]))
-const menus = Map.groupBy(rawDishes, (d) => d.restaurant_id)
+export const inventory = new Map(allDishes.map((d) => [d.id, d]))
+const menus = Map.groupBy(allDishes, (d) => d.restaurant_id)
 const known = new Set([...rawDishes.flatMap((d) => d.allergens), 'fish'])
 export const cuisines = [...new Set(rawRestaurants.map((r) => r.cuisine))]
 
@@ -39,7 +43,8 @@ function dietAllows(type, d) {
 export function restriction(d, p) {
   if (!dietAllows(p.diet, d)) return 'This dish does not fit your ' + p.diet + ' diet.'
   const blocked = p.allergens.find(
-    (key) => !known.has(key) || d.allergens.includes(key) || (key === 'fish' && /fish/i.test(d.name)),
+    (key) =>
+      !known.has(key) || d.allergens.includes(key) || (key === 'fish' && /fish/i.test(d.name)),
   )
   if (blocked)
     return known.has(blocked)
@@ -48,10 +53,11 @@ export function restriction(d, p) {
 }
 const contains = (a, b) => a.toLowerCase().includes(b.toLowerCase())
 function eligible(p, f = {}, menuId) {
-  if (menuId) check(restaurants.has(menuId), 'RESTAURANT', 'Unknown restaurant.', 404)
+  const visible = p.demo ? venues : restaurants
+  if (menuId) check(visible.has(menuId), 'RESTAURANT', 'Unknown restaurant.', 404)
   const hits = []
   const rules = { ...p, allergens: normalize([...p.allergens, ...(f.exclude_allergens || [])]) }
-  for (const r of restaurants.values()) {
+  for (const r of visible.values()) {
     if (menuId && r.id !== menuId) continue
     if (r.city !== p.city || (f.city && !contains(r.city, f.city))) continue
     if (!menuId && !r.is_open && f.open_only !== false) continue
@@ -77,7 +83,8 @@ function eligible(p, f = {}, menuId) {
         (f.jain_friendly && !d.jain_friendly)
       )
         continue
-      if (d.price > Math.min(p.budget, f.max_price ?? Infinity) || d.price < (f.min_price ?? 0)) continue
+      if (d.price > Math.min(p.budget, f.max_price ?? Infinity) || d.price < (f.min_price ?? 0))
+        continue
       if (d.spice_level < (f.min_spice ?? 0) || d.spice_level > (f.max_spice ?? 5)) continue
       const eta_minutes = eta(r, p, d.prep_minutes)
       if (eta_minutes > (f.max_eta_minutes ?? Infinity)) continue

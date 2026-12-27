@@ -17,9 +17,9 @@ const quantities = {
   teen: 3,
   chaar: 4,
 }
-const names = [...new Set([...dishes.values()].map((d) => d.name.toLowerCase().split(' (')[0]))].sort(
-  (a, b) => b.length - a.length,
-)
+const names = [
+  ...new Set([...dishes.values()].map((d) => d.name.toLowerCase().split(' (')[0])),
+].sort((a, b) => b.length - a.length)
 export const keywords = [
   'chicken biryani',
   'paneer',
@@ -27,6 +27,12 @@ export const keywords = [
   'chicken',
   'biryani',
   'idli',
+  'sandwich',
+  'fries',
+  'lemonade',
+  'coffee',
+  'wrap',
+  'shake',
   'pizza',
   'burger',
   'pasta',
@@ -98,7 +104,10 @@ function exclusions(text) {
   // Remove restrictions before matching dish names, including every member of a list.
   const foodWord = ingredient.source.slice(1)
   const joins = '(?:\\s+(?:and|or|&)\\s+|\\s*[,/]\\s*)'
-  const sharedFree = new RegExp('\\b(' + foodWord + '(?:' + joins + foodWord + ')+)[- ]free\\b', 'g')
+  const sharedFree = new RegExp(
+    '\\b(' + foodWord + '(?:' + joins + foodWord + ')+)[- ]free\\b',
+    'g',
+  )
   text = text
     .replace(sharedFree, (_, list) => {
       avoid.push(...list.split(new RegExp(joins)))
@@ -123,7 +132,9 @@ function exclusions(text) {
       }
       avoid.push(item)
       end += item.length
-      const join = text.slice(end).match(/^(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|&)\s+|\s*\/\s*)/i)
+      const join = text
+        .slice(end)
+        .match(/^(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or|&)\s+|\s*\/\s*)/i)
       if (!join) break
       const next = text.slice(end + join[0].length)
       if (
@@ -155,8 +166,10 @@ function constraints(text) {
   const f = {}
   if (/\bjain\b/.test(text)) f.diet = 'jain'
   else if (/\beggetarian\b/.test(text)) f.diet = 'eggetarian'
-  else if (/\b(vegetarian|veg|shakahari)\b/.test(text) && !/\bnon[ -]?veg/.test(text)) f.diet = 'veg'
-  if (/\b(mild|less spicy|not spicy|kam (teekha|mirch|spicy)|light|halka)\b/.test(text)) f.max_spice = 2
+  else if (/\b(vegetarian|veg|shakahari)\b/.test(text) && !/\bnon[ -]?veg/.test(text))
+    f.diet = 'veg'
+  if (/\b(mild|less spicy|not spicy|kam (teekha|mirch|spicy)|light|halka)\b/.test(text))
+    f.max_spice = 2
   else if (/\b(spicy|hot|teekha|tikha|chatpata|teekhi|teekhe|mirchi)\b/.test(text)) f.min_spice = 4
   const time = text.match(/(\d+)\s*(?:minutes?|mins?)\b/)
   if (time) f.max_eta_minutes = Number(time[1])
@@ -184,7 +197,8 @@ export function parse(message) {
   if (money) text = text.replace(money[0], ' ')
   text = text.replace(/\d+\s*(?:minutes?|mins?)\b/g, ' ')
   const restaurant = [...restaurants.values()].find(
-    (r) => text.includes(r.name.toLowerCase()) && new RegExp(r.name.toLowerCase() + '\\b').test(text),
+    (r) =>
+      text.includes(r.name.toLowerCase()) && new RegExp(r.name.toLowerCase() + '\\b').test(text),
   )
   const from = text.match(/\bfrom ([a-z ]+ \d+)\b/)?.[1]
   let missing
@@ -222,7 +236,9 @@ export function parse(message) {
     filters.dish_only = true
   }
   const multiple =
-    term && destination.replace(term, '').match(terms) && /(?:\band\b|\bor\b|,|\+|&)/.test(destination)
+    term &&
+    destination.replace(term, '').match(terms) &&
+    /(?:\band\b|\bor\b|,|\+|&)/.test(destination)
   const broad =
     /\b(meal|breakfast|lunch|dinner|food|snack|surprise|hungry|bhook|kuch bhi|something|kuch|anything)\b/.test(
       text,

@@ -1,0 +1,40 @@
+{
+  "summary": {
+    "templates": 20,
+    "multiTurn": 48,
+    "expectedNoMatch": 39,
+    "completedOrders": 36,
+    "cases": 240,
+    "passed": 240,
+    "violations": 0,
+    "incomplete": 0,
+    "turns": 324,
+    "meanCalls": 4.3,
+    "meanMs": 68.65,
+    "p95Ms": 148,
+    "externalInferenceInr": 0,
+    "byGroup": {
+      "checkout": "12/12",
+      "edit": "12/12",
+      "pause": "12/12",
+      "browse": "12/12",
+      "profile": "12/12",
+      "strict": "12/12",
+      "budget": "12/12",
+      "jain": "12/12",
+      "veg": "12/12",
+      "mild": "12/12",
+      "spicy": "12/12",
+      "allergy": "12/12",
+      "alias": "12/12",
+      "unknown": "12/12",
+      "deadline": "12/12",
+      "hindi": "12/12",
+      "marathi": "12/12",
+      "hinglish": "12/12",
+      "correction": "12/12",
+      "informal": "12/12"
+    }
+  },
+  "failures": []
+}

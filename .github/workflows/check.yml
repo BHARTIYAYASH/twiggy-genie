@@ -16,6 +16,7 @@ jobs:
       - run: npm test
       - run: npm run eval
       - run: npm run adversarial
+      - run: npm run conversations -- --strict
       - run: npm run controls
       - run: npm run followups
       - uses: actions/upload-artifact@v4
@@ -23,6 +24,7 @@ jobs:
           name: intent-report
           path: |
             eval/results.json
+            eval/conversation-results.json
             eval/controls-results.json
             eval/followups-results.json
             eval/adversarial-results.json
