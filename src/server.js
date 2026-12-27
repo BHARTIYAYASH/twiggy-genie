@@ -96,6 +96,7 @@ export function app({
   speech = makeSpeech(),
   maxStreams = 8,
   opsToken = process.env.GENIE_OPS_TOKEN,
+  storageStatus,
   railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN,
   recovery = process.env.NODE_ENV === 'production' && path.startsWith('/data/') ? startRecovery : null,
 } = {}) {
@@ -172,6 +173,7 @@ export function app({
           status: 'ok',
           language: interpret?.status?.() || 'off',
           revision: process.env.GENIE_COMMIT?.slice(0, 12),
+          storage: storageStatus?.(),
         })
       const cookie = (token) =>
         res.setHeader(
@@ -578,12 +580,14 @@ export function app({
   return server
 }
 if (import.meta.main) {
+  let storage
   if (process.env.SUPABASE_MODE === 'check') {
     const { checkDatabase } = await import('./supabase.js')
-    checkDatabase(process.env).then(result => console.log('Supabase preflight', result.status, result.code || ''))
+    storage = { status: 'checking' }
+    checkDatabase(process.env).then(result => { storage = result })
   }
   const port = Number(process.env.PORT || 3000)
-  const instance = app().listen(port, process.env.HOST || '127.0.0.1', () =>
+  const instance = app({ storageStatus: () => storage }).listen(port, process.env.HOST || '127.0.0.1', () =>
     console.log('Genie listening on port ' + port),
   )
   process.once('SIGTERM', () => {

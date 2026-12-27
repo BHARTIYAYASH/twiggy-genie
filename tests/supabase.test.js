@@ -25,6 +25,14 @@ test('pinned Supabase project and verified TLS for direct and pooler connections
   }
 })
 
+test('a direct password containing a slash stays bound to the intended project', () => {
+  const raw = 'postgresql://postgres:/abc+$@db.' + ref + '.supabase.co:5432/postgres'
+  const options = connection({ ...settings, SUPABASE_DATABASE_URL: raw })
+  assert.equal(options.password, '/abc+$')
+  assert.equal(options.host, 'db.' + ref + '.supabase.co')
+  assert.throws(() => connection({ ...settings, SUPABASE_DATABASE_URL: raw.replace(ref, 'b'.repeat(20)) }))
+})
+
 test('a failed database preflight releases its client and never reports secret values', async () => {
   let closed = false
   const result = await checkDatabase(settings, () => ({

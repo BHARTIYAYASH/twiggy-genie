@@ -1,10 +1,15 @@
-import { Client } from 'pg'
+
 
 // Bind credentials to this project's direct endpoint or regional pooler.
 // Parse individual fields so URI options cannot override TLS verification.
 export function connection(env) {
   const project = new URL(env.SUPABASE_URL)
-  const url = new URL(env.SUPABASE_DATABASE_URL)
+  // Some pasted direct URIs contain an unescaped slash before the host.
+  const uri = env.SUPABASE_DATABASE_URL.replace(
+    /^(postgres(?:ql)?:\/\/postgres:)([^@?#]+)(?=@db\.)/,
+    (_, prefix, password) => prefix + password.replaceAll('/', '%2F'),
+  )
+  const url = new URL(uri)
   const ref = /^([a-z0-9]{20})\.supabase\.co$/.exec(project.hostname)?.[1]
   const user = decodeURIComponent(url.username)
   const password = decodeURIComponent(url.password)
@@ -27,10 +32,11 @@ export function safeCode(error) {
     ? code : 'UNAVAILABLE'
 }
 
-export async function checkDatabase(env, makeClient = options => new Client(options)) {
+export async function checkDatabase(env, makeClient) {
   let client
   try {
-    client = makeClient(connection(env))
+    const options = connection(env)
+    client = makeClient ? makeClient(options) : new (await import('pg')).Client(options)
     client.on?.('error', () => {})
     await client.connect()
     const { rows: [result] } = await client.query(

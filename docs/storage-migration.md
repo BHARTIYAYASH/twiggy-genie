@@ -23,3 +23,15 @@ revision and a fresh session at both public endpoints after changing production.
 Do not change hosting, billing, DNS, seed data, account behavior, model providers
 or the contest evaluator. Do not write into a shared public schema or reset an
 existing Supabase project. Keep a rollback path to the running release.
+
+## Release checks
+
+Before copying any account data, validate the configured endpoint and run a
+read-only permission check from Railway. Expose only a fixed status and safe
+diagnostic code during the check. Support a literal slash in a direct database
+password without letting a URI option select a different project or disable TLS.
+A failed check must leave the current store online.
+
+For the ordering release, verify the cheapest and fastest requested options
+against the complete eligible catalogue. Reject edits made between selection
+and preview. Run original, adversarial and additional cases independently.
