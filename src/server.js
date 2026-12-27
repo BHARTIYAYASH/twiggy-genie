@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { database, signup, login, profileSchema, check, Problem, digest } from './db.js'
 import { commerce } from './commerce.js'
-import { tools, handleMcp, withClient } from './protocol.js'
+import { orchestrator, tools, handleMcp, withClient } from './protocol.js'
 import { respond, ideas } from './genie.js'
 import { language } from './language.js'
 import { telemetry, subscriptions, rateLimiter } from './runtime.js'
@@ -358,9 +358,9 @@ export function app({
       }
       const name = path.startsWith('/api/') ? path.slice(5) : ''
       if (post && Object.hasOwn(tools, name)) {
-        const args = tools[name].inputSchema.parse(await bodyOf(req))
+        const args = await bodyOf(req)
         requireCurrent()
-        return json(observed.invoke(owner, name, args))
+        return json(orchestrator(observed,owner)(name,args))
       }
       throw new Problem('NOT_FOUND', 'Unknown endpoint.', 404)
     } catch (e) {

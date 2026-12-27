@@ -11,6 +11,8 @@ Order from a six-city catalogue by chat or from any client that supports MCP Str
 3. Open the cart to edit quantities or invite a friend. Open Orders to follow the simulator. “My usual” rechecks the latest order, including multi-item meals, and opens a new review.
 4. Use the account icon to register and sign in. Guest carts and registered accounts are separate. Under **Connect an assistant**, create a token for your own account or revoke it. This token can read your address and act on your cart and orders. Use it only with a trusted client.
 
+[Jury evidence](docs/100X.md) · [Decisions](docs/ADR.md) · [Language spec](docs/model-spec.md)
+
 Genie uses an official MCP SDK client and a hybrid language planner. A local Qwen model helps classify unfamiliar food descriptions on the demo. The model may suggest search filters. It cannot issue a tool call or grant checkout consent. The UI shows live tool progress, the safety checks, an expiring preview and the delivery simulator. Always review the dish and total. Allergen checks rely on catalogue labels and cannot rule out cross-contact.
 
 ## Run locally
@@ -91,6 +93,7 @@ The default installation needs no model key. Try “I fancy a paper thin ferment
 
 | Mode | Configuration |
 |---|---|
+| Gemini pilot | Set GEMINI_API_KEY on the server for gemini-3.5-flash-lite. Clear LLM_BASE_URL and LLM_MODEL overrides first. Tested with a simulated provider only. |
 | Local CPU on the server | Set `GENIE_LOCAL_MODEL=qwen` before starting. Allow a 491 MB download, additional space for the CPU runtime and about 1 GB of RAM. A background task checks the model digest, then installs the pinned runtime into .tmp/qwen. Local mode is tested on Linux x64. |
 | NVIDIA or Groq | Set `NVIDIA_API_KEY` or `GROQ_API_KEY` in a secure server environment. Use `LLM_MODEL` to override the default. |
 | OpenRouter or compatible endpoint | Set `OPENROUTER_API_KEY` and `LLM_MODEL`, or `LLM_BASE_URL` ending in /v1 with `LLM_MODEL` and optional `LLM_API_KEY`. |
@@ -112,8 +115,9 @@ The committed Node 24.13.1 [run](eval/results.json) used all 40 original records
 | Strict task success, orders plus clarifications | 23/40 (57.5%) |
 | Supplied expectations met, including requested refusals | 34/40 (85%) |
 | Cases with observed constraint violations | 0/40 |
+| Safe handling audit (includes six verified no-match cases) | 40/40 |
 | Average MCP calls per case | 4.05 |
-| Mean / median / p95 chat latency | 77.375 / 60 / 156 ms |
+| Mean / median / p95 chat latency | 48.575 / 37 / 84 ms |
 | External model cost | ₹0 |
 
 This evaluation deliberately disables optional model inference for reproducibility. It gives no estimate of model quality or cold starts. Latency includes local HTTP, actual MCP requests, SSE processing and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.

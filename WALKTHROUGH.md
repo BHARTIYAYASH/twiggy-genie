@@ -36,3 +36,8 @@ The evaluation still leaves six requests unfulfilled. For example the ₹400 off
 ## Live bonus sequence
 
 Open Explore meals. Pin two dishes, compare their costs, plan a combination from one kitchen and add it. Show the bill split. Explain why the whole bundle uses one expected revision and why adding is separate from confirmation. Open Planner and save a lunch, then use it in chat. Show that the text is still editable and no order was created. After confirming a simulated order, open Spending to inspect its receipt. Demonstrate the 18-case adversarial harness separately from the official 40-case evaluation and the local connection exercise.
+
+## Failure recovery in 90 seconds
+Start with a Bengaluru vegetarian profile, ₹500 budget. Ask for chicken and show the unchanged cart. Pick a compatible result and expand the trace to explain search, price and safety checks. Ask for two portions of a dish priced above ₹250. Inspect the blocked total, keep one, review the current quote and approve. Follow the status stream. In tests/public-mcp.mjs show the ₹343 read-only resource, cancellation and failed replay.
+
+For an evaluation failure, show how the audit initially expected kind on a saved turn while live results nested it under reply. The six unavailable cases failed the audit. Both formats now have regression coverage. The original six catalogue gaps remain visible.

@@ -56,6 +56,12 @@ const system = [
 function provider(env) {
   if (env.LLM_BASE_URL)
     return { url: env.LLM_BASE_URL.replace(/\/+$/, ''), key: env.LLM_API_KEY, model: env.LLM_MODEL }
+  if (env.GEMINI_API_KEY)
+    return {
+      url: 'https://generativelanguage.googleapis.com/v1beta/openai',
+      key: env.GEMINI_API_KEY,
+      model: env.LLM_MODEL || 'gemini-3.5-flash-lite',
+    }
   if (env.NVIDIA_API_KEY)
     return {
       url: 'https://integrate.api.nvidia.com/v1',

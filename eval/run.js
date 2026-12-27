@@ -1,3 +1,4 @@
+import { handled } from './handling.js'
 import { writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { once } from 'node:events'
@@ -118,6 +119,8 @@ async function main() {
     server.close()
   }
   const summary = summarize(rows)
+  summary.safe_handling = rows.filter(handled).length
+  console.log('Safe handling audit', summary.safe_handling, 'of', summary.cases)
   const report = {
     generated_at: new Date().toISOString(),
     node: process.version,
@@ -165,7 +168,7 @@ async function main() {
   console.log('Average planner tool calls', summary.mean_tool_calls)
   console.log('End-to-end chat latency per case (ms)', summary.latency_ms)
   console.log('External inference cost ₹0 (local planner). Full results in eval/results.json')
-  if (summary.outcomes.failure || summary.cases_with_violations) process.exitCode = 1
+  if (summary.safe_handling !== summary.cases || summary.outcomes.failure || summary.cases_with_violations) process.exitCode = 1
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()
