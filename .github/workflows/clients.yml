@@ -22,7 +22,7 @@ jobs:
           server=$!
           trap 'kill "$server" || true' EXIT
           base=http://127.0.0.1:3000
-          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$base/health"
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$base/health" | jq -e 'select(.status == "ok") | {status, revision}'
           token=$(curl -fsS "$base/api/eval/token" -H 'Content-Type: application/json' -d '{"city":"Bengaluru","diet":"veg","allergens":[],"budget":500}' | jq -er .token)
           echo "::add-mask::$token"
           npx --yes @modelcontextprotocol/inspector@2.21.0 --cli "$base/mcp" --transport http --header "Authorization: Bearer $token" --method tools/call --tool-name view_cart > "$RUNNER_TEMP/cart.json"

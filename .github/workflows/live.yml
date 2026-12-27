@@ -22,9 +22,10 @@ jobs:
       - name: Identify deployment and read the live cart through MCP Inspector
         run: |
           set -euo pipefail
-          curl -fsS "$TARGET_PUBLIC_URL/health"
+          curl -fsS "$TARGET_PUBLIC_URL/health" | jq -e 'select(.status == "ok") | {status, revision}'
           token=$(curl -fsS "$TARGET_PUBLIC_URL/api/eval/token" -H 'Content-Type: application/json' -d '{"city":"Pune","diet":"veg","allergens":[],"budget":500}' | jq -er .token)
           echo "::add-mask::$token"
+          trap 'curl -fsS -o /dev/null -X POST "$TARGET_PUBLIC_URL/api/logout" -H "Authorization: Bearer $token"' EXIT
           npx --yes @modelcontextprotocol/inspector@2.21.0 --cli "$TARGET_PUBLIC_URL/mcp" --transport http --header "Authorization: Bearer $token" --method tools/call --tool-name view_cart > "$RUNNER_TEMP/cart.json"
           jq -e '.structuredContent.total == 0 and .structuredContent.city == "Pune"' "$RUNNER_TEMP/cart.json"
       - name: Check live desktop and mobile in isolated browser contexts
