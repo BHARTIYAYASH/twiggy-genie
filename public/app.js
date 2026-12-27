@@ -378,7 +378,8 @@ function cartBody(c) {
           escape(d.name) +
           '</strong><div class="stepper"><button data-line="' +
           k +
-          '" data-diff="-1" aria-label="Decrease ' +
+          (c.checkout_blocked ? '" data-diff="-' + d.quantity + '" aria-label="Remove all ' :
+            '" data-diff="-1" aria-label="Decrease ') +
           escape(d.name) +
           '">' +
           icon('minus') +
@@ -389,7 +390,7 @@ function cartBody(c) {
           '" data-diff="1" aria-label="Increase ' +
           escape(d.name) +
           '" ' +
-          (c.total + d.price > c.budget || d.quantity >= 50 ? 'disabled' : '') +
+          (c.checkout_blocked || c.total + d.price > c.budget || d.quantity >= 50 ? 'disabled' : '') +
           '>' +
           icon('plus') +
           '</button></div></div><div class="between"><span>' +
@@ -410,11 +411,14 @@ function cartBody(c) {
     (c.requires_double_confirmation
       ? '<div class="warning">Above ₹2,000 · You’ll need to confirm twice.</div>'
       : '') +
-    '<button class="secondary wide" id="share">' +
+    '<button class="secondary wide" id="share"' + (c.checkout_blocked ? ' disabled' : '') + '>' +
     icon('group') +
-    'Start a group order</button><button class="link wide" id="split">Split this bill</button></div><div class="pay"><button id="review" class="primary wide">' +
+    'Start a group order</button><button class="link wide" id="split">Split this bill</button></div><div class="pay">' +
+    (c.checkout_blocked ? '<div class="warning" role="alert">Checkout blocked. ' +
+      escape(c.checkout_blocked) + ' Remove or swap conflicting items.</div>' : '') +
+    '<button id="review" class="primary wide"' + (c.checkout_blocked ? ' disabled' : '') + '>' +
     icon('lock') +
-    'Review order · 5-min lock</button></div>'
+    (c.checkout_blocked ? 'Checkout blocked' : 'Review order · 5-min lock') + '</button></div>'
   )
 }
 function drawPanel() {
