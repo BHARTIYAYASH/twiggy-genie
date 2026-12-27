@@ -1,21 +1,58 @@
 # Twiggy Genie
 
-[Open Genie](https://genie-production-b729e88c.up.railway.app/) · [Architecture](ARCHITECTURE.md) · [Evaluation report](eval/results.json) · [Walkthrough](WALKTHROUGH.md)
+**Order a meal by chat, voice or an MCP client.** Search 3,000 dishes at 120 restaurants across six Indian cities, check a bill and follow a simulated delivery.
 
-Order from a six-city catalogue by chat or from any client that supports MCP Streamable HTTP and a bearer header. Orders, payments and delivery events are simulated. Use fictional addresses. The demo runs on trial credits and may sleep or stop when the allowance runs out.
+[Open Genie](https://genie-production-b729e88c.up.railway.app/) · [Connect an assistant](#get-a-test-bearer) · [Architecture](ARCHITECTURE.md) · [Evaluation](#measured-evaluation) · [Five-minute walkthrough](WALKTHROUGH.md)
+
+> Orders, payments and delivery events are simulated. Use fictional addresses. The Railway demo runs on trial credits and may sleep or stop when its allowance runs out.
 
 ## Try it in two minutes
-
-**Reviewers** · [Live app](https://genie-production-b729e88c.up.railway.app/) · [Get a bearer](#get-a-test-bearer) · [MCP examples](#connect-a-client) · [Measured evaluation](#measured-evaluation) · [Client checks](https://github.com/BHARTIYAYASH/twiggy-genie/actions/workflows/clients.yml)
 
 1. Open the app. A new guest starts in Pune with a vegetarian profile and ₹500 budget. Click the city or preferences to change the address, optional coordinates, diet, allergens or total limit.
 2. Try “order spicy paneer under ₹300”, then “swap the paneer for something less spicy”. Expand the tool trace. Confirm only if you like the new bill.
 3. Open the cart to edit quantities or invite a friend. Open Orders to follow the simulator. “My usual” rechecks the latest order, including multi-item meals, and opens a new review.
 4. Use the account icon to register and sign in. Guest carts and registered accounts are separate. Under **Connect an assistant**, create a token for your own account or revoke it. This token can read your address and act on your cart and orders. Use it only with a trusted client.
 
-[Start here if you are new to the project](docs/first-walkthrough.md) · [Jury evidence](docs/100X.md) · [Decisions](docs/ADR.md) · [Language spec](docs/model-spec.md)
+## How Genie works
 
-Genie uses an official MCP SDK client and a hybrid language planner. The demo uses Gemini for unfamiliar food descriptions. Qwen is an optional local alternative. The model may suggest search filters. It cannot issue a tool call or grant checkout consent. The UI shows live tool progress, the safety checks, an expiring preview and the delivery simulator. Always review the dish and total. Allergen checks rely on catalogue labels and cannot rule out cross-contact.
+Genie and external assistants use the same nine authenticated tools. The planner can suggest a meal. The commerce service checks the account, restaurant, diet, allergens, quantities and total on every cart edit and again at checkout.
+
+```mermaid
+flowchart TD
+    Web["Web chat or voice"] --> Planner["Genie planner"]
+    Planner --> MCP["Authenticated MCP tools"]
+    Client["External assistant"] --> MCP
+    MCP --> Rules["Commerce service"]
+    Menu["Restaurant and dish data"] --> Rules
+    Rules --> Store[("SQLite on Railway")]
+    Store -.->|Verified snapshots| Copy[("Supabase PostgreSQL")]
+```
+
+SQLite commits each order. The service copies changed data to a private Supabase schema in the background. An unavailable replica leaves checkout running. The [architecture guide](ARCHITECTURE.md) covers [account data](ARCHITECTURE.md#data-model), [shared carts](ARCHITECTURE.md#shared-carts), [checkout rules](ARCHITECTURE.md#checkout-approval) and [recovery](ARCHITECTURE.md#off-volume-recovery).
+
+### A Pune order, step by step
+
+Start with a fresh vegetarian guest in Pune and no exclusions. Try **“Order noodles and rice under ₹400.”** The standard menu has Veg Hakka Noodles (Combo) and Schezwan Fried Rice at Grill Cafe 59 for ₹184 each.
+
+```mermaid
+sequenceDiagram
+    participant D as Diner
+    participant G as Genie
+    participant M as MCP tools
+    D->>G: Noodles and rice under ₹400
+    G->>M: view_cart
+    G->>M: search_restaurants for each dish
+    G->>M: add_to_cart as one bundle
+    M-->>G: Two items, revision 1
+    G->>M: preview_order for revision 1
+    G-->>D: ₹368 total. Place this order?
+    D->>G: Yes
+    G->>M: place_order with confirmation ID
+    M-->>G: Order placed, cart cleared
+    G-->>D: Receipt and delivery updates
+```
+
+**Try an edit.** Before saying yes, type “remove rice”. Genie shows a new ₹184 preview for the noodles. The ₹368 preview becomes invalid. A preview lasts five minutes, and totals above ₹2,000 require two approvals. [See the regression tests](tests/quote.test.js).
 
 ## Test login and feature status
 
@@ -32,11 +69,15 @@ It preserves the profile, cart and order history.
 
 | Area | Status and limits |
 |---|---|
-| M1–M3 | Accounts, commerce, all eight required MCP tools and optional compare_dishes implemented. SQLite commits orders. Supabase stores a verified off-volume replica. Simulated delivery and payments. |
+| M1–M3 | Accounts, commerce, all eight required MCP tools and optional `compare_dishes`. [Public MCP checks](tests/public-mcp.mjs). |
 | M4–M5 | Chat uses MCP. The server checks diet, allergens, budget and preview validity. External clients must ask their users for approval. |
 | M6 | Reproducible local benchmark below. Six original requests remain unfulfilled. |
 | G1–G3 | Streaming chat, tool trace, usual order from history and SSE order updates. |
 | Bonus | Group invites, Hinglish and voice ordering. Speech depends on provider quota, microphone permission and language coverage. |
+
+[Start here](docs/first-walkthrough.md) · [Jury evidence](docs/100X.md) · [Engineering decisions](docs/ADR.md) · [Language spec](docs/model-spec.md)
+
+Allergen checks rely on catalogue labels and cannot rule out cross-contact.
 
 ## AI usage log
 
@@ -47,10 +88,10 @@ group test exposed a restaurant-name parsing error. A failing HTTP regression
 test reproduced it before the fix. The group flow and regression suites were rerun.
 On 28 December, Codex assisted with testing the full menu against price and ETA
 requests, binding previews to the last cart revision, implementing private PostgreSQL
-recovery, and checking the deployed site. The [recovery runbook](docs/storage-migration.md)
+recovery, checking the deployed site and updating the architecture diagrams. The [recovery runbook](docs/storage-migration.md)
 covers the trade-offs and the disposable PostgreSQL test.
 See [decisions](docs/ADR.md), [walkthrough](WALKTHROUGH.md) and [test results](#measured-evaluation).
-Runtime providers are documented separately below. The benchmark disables optional inference.
+Runtime providers are documented separately below. The local benchmark disables optional inference.
 
 ## Run locally
 
@@ -63,6 +104,19 @@ Keep local credentials private. No provider key is required for the basic orderi
 npm ci --ignore-scripts
 npm start
 ```
+
+Open [localhost:3000](http://127.0.0.1:3000/). The first launch creates a local SQLite database. No API key or separate database process is required. The server loads the [supplied JSON](data/) at startup. The [original archive](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) contains equivalent CSV files.
+
+```sh
+npm test
+npm run eval
+# With the service running, exercise a real MCP client.
+npm run smoke -- http://127.0.0.1:3000
+# The same client can target the public deployment.
+npm run smoke -- https://genie-production-b729e88c.up.railway.app
+```
+
+The smoke test creates a disposable user, calls all nine tools and cancels its simulated order. The test suite uses isolated in-memory databases. CI runs the suite and uploads the evaluation report.
 
 ### Multilingual orders
 
@@ -87,19 +141,6 @@ The consent setting resets on reload. Remove the key and restart to disable clou
 and speech. Set SARVAM_DAILY_CALLS=0 to disable conversations while keeping draft translation.
 The opt-in live check `node --env-file-if-exists=.env tests/public-sarvam.mjs` uses credits
 and a disposable simulated account. Set TARGET_PUBLIC_URL to test a deployed server.
-
-Open [localhost:3000](http://127.0.0.1:3000/). The first launch creates a local SQLite database. No API key or separate database process is required. The server loads the [supplied JSON](data/) at startup. The [original archive](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) contains equivalent CSV files.
-
-```sh
-npm test
-npm run eval
-# With the service running, exercise a real MCP client.
-npm run smoke -- http://127.0.0.1:3000
-# The same client can target the public deployment.
-npm run smoke -- https://genie-production-b729e88c.up.railway.app
-```
-
-The smoke test creates a disposable user, calls all nine tools and cancels its simulated order. The test suite uses isolated in-memory databases. CI runs the suite and uploads the evaluation report.
 
 ## Get a test bearer
 
@@ -140,21 +181,21 @@ For MCP Inspector run `npx @modelcontextprotocol/inspector` and use its normal p
 
 | Tool | Arguments and result |
 |---|---|
-| `search_restaurants` | Optional query, cuisine, city, restaurant_id, diet, veg_only, jain_friendly, exclude_allergens, min_rating, min_price, max_price, min_spice, max_spice, max_eta_minutes, open_only, dish_only and meal_only. Returns matching restaurants with up to three qualifying dishes each. |
+| `search_restaurants` | Filter by query, restaurant, city, cuisine, diet, exclusions, price, spice or delivery time. Use `sort_by: "price"` or `sort_by: "eta"` to rank the full eligible menu before returning up to three matches per restaurant. [All filters](src/protocol.js). |
 | `compare_dishes` | `{"dish_ids":["D0001","D0005"]}` compares 2–5 stand-alone meals by total price and ETA. [Details](docs/compare-dishes.md) |
 | `get_menu` | `{"restaurant_id":"R001"}` returns profile-compatible dishes and ETAs. Check is_open. |
-| `add_to_cart` | `{"dish_id":"D0001","quantity":1}` adds a serving. Operations include add, set, swap with replace_dish_id, remove and clear. Pass diet or exclude_allergens to tighten the entire cart. Use repeat with order_id or reset_budget with explicit consent. Both new operations require expected_revision. Optional max_total tightens the cap until emptied. expected_revision guards concurrent edits. |
+| `add_to_cart` | `{"dish_id":"D0001","quantity":1}` adds a serving. Operations include add, set, swap with replace_dish_id, remove and clear. Pass diet or exclude_allergens to tighten the entire cart. Use repeat with order_id or reset_budget with explicit consent. Both operations require `expected_revision`. Optional max_total tightens the cap until emptied. expected_revision guards concurrent edits. |
 | `view_cart` | `{}` returns lines, total, revision, delivery details and whether a second confirmation is required. |
-| `preview_order` | `{}` returns the current bill, confirmation_id and expires_at. Show it and ask the user before placing. |
+| `preview_order` | Pass the revision from the last cart response, e.g. `{"expected_revision":1}`. A mismatch returns `STALE` and preserves the newer preview. Use `{}` to review the latest cart. Show the bill and ask for approval before using its `confirmation_id`. |
 | `place_order` | `{"confirmation_id":"..."}` after explicit consent. Above ₹2,000, wait for SECOND_CONFIRMATION, ask again, then retry with the same ID and `confirm_high_value: true`. |
 | `track_order` | `{"order_id":"TG-..."}` or `{}` for the latest order. |
 | `cancel_order` | Requires order_id. Allowed during PLACED and ACCEPTED only. |
 
-The same actions accept JSON at `POST /api/<tool_name>`. Domain errors return a code and message. MCP returns tool errors with isError. Account endpoints accept POST requests at /api/signup (email, password, profile), /api/login, /api/logout and /api/profile. GET /api/me returns current data and GET /api/orders returns recent history. The browser uses /api/chat and /api/events for streaming. See [schemas](src/protocol.js) and [HTTP routes](src/server.js).
+The same actions accept JSON at `POST /api/<tool_name>`. Domain errors return a code and message. MCP returns tool errors with isError. Account endpoints accept POST requests at `/api/signup` (email, password, profile), `/api/login`, `/api/logout`, `/api/logout/all` and `/api/profile`. GET /api/me returns current data and GET /api/orders returns recent history. The browser uses /api/chat and /api/events for streaming. See [schemas](src/protocol.js) and [HTTP routes](src/server.js).
 
 ## Language and browser tests
 
-The default installation needs no model key. Try “I fancy a paper thin fermented rice crepe” with the model enabled. Review the choices, select a dish and expand the trace. The cart stays empty until a choice is made. A missing model, timeout or weak match leads to a clarification.
+The default installation needs no model key. The hosted demo uses Gemini for unfamiliar descriptions. A local installation can use Qwen instead. Try “I fancy a paper thin fermented rice crepe” with the model enabled. Review the choices, select a dish and expand the trace. The cart stays empty until a choice is made. A missing model, timeout or weak match leads to a clarification.
 
 | Mode | Configuration |
 |---|---|
@@ -179,13 +220,17 @@ Use **Mic → Test my microphone** to compare a [spoken sample](docs/microphone-
 
 ### Verify the deployed service
 
-The Railway run on 27 December at [6a34fac3123d](https://github.com/BHARTIYAYASH/twiggy-genie/commit/6a34fac3123dc06357897f2232b100100dc4a717)
-completed all 40 original cases with Gemini configured. It matched the local
-outcomes below, including the same six unavailable requests and zero observed
-violations. At concurrency three, mean latency was 499.25 ms, median 413 ms and
-p95 819 ms. Hosted provider cost was not measured. All 15 independent MCP
-checks passed on that revision. [Run the public browser and Inspector checks](https://github.com/BHARTIYAYASH/twiggy-genie/actions/workflows/live.yml)
-from the Actions tab. These checks use fresh guests and never approve checkout.
+The [28 December public run](https://github.com/BHARTIYAYASH/twiggy-genie/actions/runs/52155811760/attempts/2) tested [release 464bada](https://github.com/BHARTIYAYASH/twiggy-genie/commit/464bada908c87f8df5c5f780f9f09e1a3774566f) on Railway. All 40 supplied cases completed. **34 met the stated expectation**, six had no eligible match and none showed a constraint violation. The [full breakdown](#reproducible-local-results) distinguishes completed orders, clarifications and expected refusals.
+
+| Check | Result on that release |
+|---|---|
+| Live chat latency at concurrency 3 | 126.25 ms mean, 102 ms median, 208 ms p95 |
+| MCP | All nine tools exercised, including stale preview rejection and a simulated order followed by cancellation |
+| Live desktop and mobile | 1,440 and 390 px, including all 24 language options, dish photos and a milder paneer swap |
+| [Browser compatibility](https://github.com/BHARTIYAYASH/twiggy-genie/actions/runs/52155811670) | 320, 390, 768 and 1,440 px on the CI runner |
+| [Automated checks](https://github.com/BHARTIYAYASH/twiggy-genie/actions/runs/52155811696) | 273 Node tests and a separate PostgreSQL recovery test passed |
+
+[Run the public checks](https://github.com/BHARTIYAYASH/twiggy-genie/actions/workflows/live.yml) from the Actions tab. The browser checks stop at preview. The MCP and evaluation scripts use disposable accounts for simulated checkout. Network timings vary. Hosted provider cost was not measured.
 
 The live synthetic Marathi speech test transcribed a request for two dosas,
 selected a ₹544 preview and verified spoken amount and challenge before a simulated
@@ -254,9 +299,7 @@ Run `npm run followups` for [six scripted conversations](eval/followups-results.
 
 ## Deployment
 
-Railway runs a single replica. For production databases under /data the service
-maintains one local [recovery copy](ARCHITECTURE.md#recovery-and-session-controls).
-An independent off-volume backup is still needed to recover a lost disk.
+Railway runs one application instance with a persistent SQLite volume at `/data`. A worker keeps a daily [local recovery copy](ARCHITECTURE.md#recovery-and-session-controls). With `SUPABASE_MODE=replica`, Genie also verifies a private PostgreSQL checkpoint outside the volume. [Health](https://genie-production-b729e88c.up.railway.app/health) shows the running revision and replication status. Recovery is manual and can lose changes since the last verified copy. See the [restore procedure](docs/storage-migration.md).
 
 ```sh
 docker build -t twiggy-genie .
@@ -273,6 +316,6 @@ The illustrations and food imagery are representative. [Instrument Serif](public
 
 See [engineering decisions](docs/ROUND-2.md), [30 Explore workflows](docs/DISCOVER.md), [30 spending workflows](docs/MONEY.md) and [planner and operations](docs/ROUND-2.md#9--planner-and-operations). These are grouped capabilities, not separate scoring claims.
 
-Run npm run adversarial for [18 independent ordering journeys](docs/ADVERSARIAL.md). All 18 passed locally including all six injected venues. The earlier 40-case report above remains a separate baseline. Run npm run capacity for the [isolated localhost exercise](eval/capacity-results.json). One process opened 1,000 account streams in batches of 50 and verified 25 subsequent cart updates. This does not measure hosted order throughput.
+Run npm run adversarial for [18 independent ordering journeys](docs/ADVERSARIAL.md). All 18 passed locally including all six injected venues. The 40-case benchmark remains a separate baseline. Run npm run capacity for the [isolated localhost exercise](eval/capacity-results.json). One process opened 1,000 account streams in batches of 50 and verified 25 subsequent cart updates. This does not measure hosted order throughput.
 
 Explore meals reads GET /api/discover. To add multiple lines through MCP use add_to_cart with operation bundle, the current expected_revision and lines containing 1–25 distinct dish_id and quantity pairs. Every dish must fit the same venue, dietary policy and cumulative budget. A rejected line rolls back the whole edit. Review and confirm separately.
