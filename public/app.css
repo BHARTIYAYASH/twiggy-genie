@@ -697,7 +697,8 @@ body.chat :is(#welcome, #shortcuts, #ideas, #onboard, footer) {
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 28px 5px 16px;
+  padding: 24px 10px 8px;
+  scrollbar-gutter: stable both-edges;
   scrollbar-width: thin;
   overflow-wrap: anywhere;
 }
@@ -712,14 +713,21 @@ body.chat :is(#welcome, #shortcuts, #ideas, #onboard, footer) {
   color: var(--ink);
   background: #e5f2d3;
   margin-left: auto;
-  max-width: 85%;
+  max-width: min(85%, 66ch);
+  line-height: 1.6;
   padding: 13px 18px;
   border-radius: 19px 19px 4px 19px;
   width: fit-content;
   white-space: pre-wrap;
 }
 .entry {
-  margin: 12px 0 30px;
+  margin: 10px 0 22px;
+}
+.entry:last-child {
+  margin-bottom: 0;
+}
+.entry > .choices:empty {
+  display: none;
 }
 .byline {
   font-size: 14px;
@@ -757,6 +765,7 @@ body.chat :is(#welcome, #shortcuts, #ideas, #onboard, footer) {
   width: 17px;
 }
 .reply {
+  max-width: 72ch;
   font-size: 15px;
   line-height: 1.6;
   white-space: pre-line;
@@ -771,7 +780,8 @@ body.chat :is(#welcome, #shortcuts, #ideas, #onboard, footer) {
   overflow-wrap: anywhere;
 }
 .trace summary {
-  line-height: 44px;
+  line-height: 1.5;
+  padding-block: 13px;
   width: fit-content;
   font-weight: 580;
 }
@@ -1363,7 +1373,8 @@ body:has(dialog[open]) {
     padding: 8px 0 max(10px, env(safe-area-inset-bottom));
   }
   .chat #messages {
-    padding: 20px 2px 12px;
+    padding: 16px 6px 8px;
+    scrollbar-gutter: auto;
   }
   .chat #pref-strip {
     order: 3;

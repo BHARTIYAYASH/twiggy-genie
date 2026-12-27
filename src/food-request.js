@@ -55,6 +55,7 @@ export const keywords = [
 ]
 
 const terms = new RegExp('\\b(' + [...names, ...keywords].join('|') + ')\\b')
+export const dishTerms = () => new RegExp(terms.source, 'g')
 // After removing recognised dishes and constraints, unexplained words may
 // describe another food. A rice cake is not a request for a plate of rice.
 const familiar = new Set(

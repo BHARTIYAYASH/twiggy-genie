@@ -601,6 +601,7 @@ async function chat(text, label = text, spoken = false, natural, signal) {
   const user = document.createElement('div'),
     entry = document.createElement('article')
   user.className = 'mine'
+  user.dir = 'auto'
   user.textContent = label
   entry.className = 'entry thinking'
   entry.innerHTML =
@@ -619,6 +620,7 @@ async function chat(text, label = text, spoken = false, natural, signal) {
   scroll()
   let count = 0,
     complete = false,
+    languageMs = 0,
     ms = 0
   try {
     const r = await request(
@@ -646,14 +648,19 @@ async function chat(text, label = text, spoken = false, natural, signal) {
             line.textContent = [data.name, data.code, data.detail, data.ms + ' ms']
               .filter(Boolean)
               .join(' · ')
-          } else
+          } else {
+            languageMs += data.ms
             line.textContent = [
               data.model,
               data.agreement === false ? 'catalogue match corrected model' : data.status,
               data.ms + ' ms',
             ].join(' · ')
+          }
           trace.append(line)
-          trace.querySelector('summary').textContent = count + ' MCP checks · ' + ms + ' ms'
+          // Model timing can overlap the tools. Keep it separate from MCP latency.
+          trace.querySelector('summary').textContent = count
+            ? count + (count === 1 ? ' MCP check · ' : ' MCP checks · ') + ms + ' ms'
+            : 'Language processing · ' + languageMs + ' ms'
         }
         if (type === 'event: progress') status.textContent = data
         if (type === 'event: delta') reply.textContent += data

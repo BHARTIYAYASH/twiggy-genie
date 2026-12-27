@@ -1,6 +1,7 @@
 import { comparison, optionIndex, spokenApproval, quoteQuestion, revisit } from './dialogue.js'
 import { Problem, normalize } from './db.js'
 import { dishes, restaurants, restriction, listings } from './catalogue.js'
+import { listedFoods } from './spoken-food.js'
 import { keywords, parse, refine } from './food-request.js'
 
 const rupees = (n) => '₹' + n.toLocaleString('en-IN')
@@ -220,6 +221,17 @@ function menuReason(city, query, risks) {
   if (risk) return 'All listed matches contain ' + risk.replaceAll('_', ' ') + '.'
 }
 
+// Prefer handheld street food for fast-food requests. Keep the original
+// eligible set if the city has no such option under the active constraints.
+function relatedMenu(result, terms) {
+  if (!terms.some((term) => /^(burger|pizza)$/i.test(term))) return result
+  for (const filter of [(r) => r.cuisine === 'Street Food', (r) => r.cuisine !== 'Desserts']) {
+    const restaurants = result.restaurants.filter(filter)
+    if (restaurants.length) return { ...result, restaurants }
+  }
+  return result
+}
+
 async function unavailable(state, call, p, cart, query, edit, filters, req, left) {
   const term =
     query.query || (query.cuisine === 'Desserts' ? 'a dessert' : query.cuisine) || 'a matching dish'
@@ -283,6 +295,7 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
       })
     if (!alternatives?.restaurants.length) alternatives = await call('search_restaurants', other)
     if (alternatives.restaurants.length) {
+      alternatives = relatedMenu(alternatives, [name])
       const from = Math.min(...alternatives.restaurants.map((r) => r.min_price))
       response.text +=
         ' Alternatives start at ' +
@@ -480,8 +493,15 @@ async function turn(message, state, p, call, interpret, voice) {
     return refuse(
       'I can’t verify every restriction from these menus. Which ingredients should I exclude?',
     )
-  if (req.multiple && !req.swap && !change)
-    return ask('I can check one dish at a time. Which dish should I start with?')
+  const bundle = req.multiple && !req.swap && !change ? listedFoods(text) : []
+  if (bundle.length) {
+    if (bundle.length > 3 || !text.startsWith('show '))
+      return ask('Which dish should I check first?')
+    const first = parse(text.replace(bundle.join(' and '), bundle[0]))
+    if (first.uncertain || first.unverified || first.multiple || first.swap || !first.filters.query)
+      return ask('Which dish should I check first?')
+    Object.assign(req, first)
+  }
   let inferred = false
   if (req.uncertain && req.swap) return ask('Which dish would you like to swap in?')
   if (req.uncertain && !req.swap && !change) {
@@ -603,6 +623,52 @@ async function turn(message, state, p, call, interpret, voice) {
     const reply = refuse('I couldn’t find ' + req.missing + ' in ' + p.city + '.')
     return alternativeOffer(state, call, result, edit, nextFilters, reply)
   }
+  if (bundle.length && !otherVenue) {
+    let available = result
+    const found = result.restaurants.length ? [bundle[0]] : []
+    for (const term of bundle.slice(1)) {
+      const matches = await call('search_restaurants', { ...query, query: term })
+      if (matches.restaurants.length) {
+        available = matches
+        found.push(term)
+      }
+    }
+    if (found.length) {
+      const missing = bundle.filter((term) => !found.includes(term))
+      if (found.length === 1 && missing.length) {
+        return offer(state, available, edit, nextFilters, {
+          ...refuse(
+            'No matching ' +
+              missing.join(' or ') +
+              ' in ' +
+              p.city +
+              '. Which ' +
+              found[0] +
+              ' would you like?',
+          ),
+          missingFoods: missing,
+          searchCity: p.city,
+        })
+      }
+      const selection = ask(
+        (missing.length ? 'No matching ' + missing.join(' or ') + ' in ' + p.city + '. ' : '') +
+          'I found ' +
+          found.join(' and ') +
+          '. Which dish should I check first?',
+      )
+      return { ...selection, safePrompt: selection.text }
+    }
+    const { query: ignored, dish_only, ...fallback } = query
+    const alternatives = relatedMenu(await call('search_restaurants', fallback), bundle)
+    const reply = {
+      ...refuse(
+        'I couldn’t find ' + bundle.join(' or ') + ' in ' + p.city + ' within your preferences.',
+      ),
+      missingFoods: bundle,
+      searchCity: p.city,
+    }
+    return alternativeOffer(state, call, alternatives, edit, nextFilters, reply)
+  }
   const [chosen] = ranked(result, swap ? target : undefined)
   if (!chosen) {
     if (locked && !swap) {
@@ -615,7 +681,10 @@ async function turn(message, state, p, call, interpret, voice) {
             '. I couldn’t find that request at the other restaurant.',
         )
     }
-    return unavailable(state, call, p, cart, query, edit, nextFilters, req, left)
+    const response = await unavailable(state, call, p, cart, query, edit, nextFilters, req, left)
+    if (query.query && response.kind === 'unavailable')
+      Object.assign(response, { missingFoods: [query.query], searchCity: p.city })
+    return response
   }
   if (
     inferred ||

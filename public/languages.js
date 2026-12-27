@@ -179,7 +179,11 @@ export function languagePicker(getMe) {
     if (event.isComposing) return
     const first = list.querySelector('button:not([hidden])')
     if (event.key === 'ArrowDown') first?.focus()
-    if (event.key === 'Enter') first?.click()
+    if (event.key === 'Enter') {
+      // Focus moves back to Browse. Suppress the native activation on that button.
+      event.preventDefault()
+      first?.click()
+    }
   }
   picker.onkeydown = (event) => {
     if (event.key === 'Escape' && !event.isComposing && !$('#languageBrowser').hidden) {

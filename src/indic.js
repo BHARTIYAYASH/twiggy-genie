@@ -1,3 +1,4 @@
+import { spokenFood } from './spoken-food.js'
 import { parse } from './food-request.js'
 
 // Only whole commands can select, edit, track or approve. Never translate a
@@ -208,6 +209,8 @@ export function understand(message, preference = 'auto', previous) {
   const local = devanagari.test(text) || roman.test(text)
   const inferred = marathi.test(text) ? 'mr-IN' : local ? 'hi-IN' : undefined
   const locale = preference !== 'auto' ? preference : inferred || previous || 'en-IN'
+  const requested = spokenFood(message)
+  if (requested) return { locale, message: requested, local: true }
   const command = localCommand(text)
   if (command && command.startsWith('yes') && /[?？]/.test(message))
     return { locale, message: null }

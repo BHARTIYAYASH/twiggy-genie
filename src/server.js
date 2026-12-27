@@ -389,7 +389,11 @@ export function app({
               'STALE',
               'This conversation has closed.',
             )
-            send('language', { model: 'Sarvam', status: 'conversation', ms: Date.now() - started })
+            send('language', {
+              model: planned.local ? 'Local menu search' : 'Sarvam',
+              status: 'conversation',
+              ms: Date.now() - started,
+            })
           } else {
             delete state.challenge
             delete state.voiceQuery

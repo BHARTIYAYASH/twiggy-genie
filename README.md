@@ -122,9 +122,11 @@ The default installation needs no model key. Try “I fancy a paper thin ferment
 | NVIDIA or Groq | Set `NVIDIA_API_KEY` or `GROQ_API_KEY` in a secure server environment. Use `LLM_MODEL` to override the default. |
 | OpenRouter or compatible endpoint | Set `OPENROUTER_API_KEY` and `LLM_MODEL`, or `LLM_BASE_URL` ending in /v1 with `LLM_MODEL` and optional `LLM_API_KEY`. |
 
-A configured endpoint takes priority over Qwen. Hosted mode sends the current ambiguous request to the chosen provider, with basic contact redaction. Obtain consent before enabling hosted mode. Provider charges and retention policies depend on your account. The demo uses no paid inference provider. Never commit credentials. `GET /health` reports whether optional inference is off, preparing, ready, configured or unavailable. Readiness is separate from the commerce health check.
+A configured endpoint takes priority over Qwen. Hosted mode sends the current ambiguous request to the chosen provider, with basic contact redaction. Obtain consent before enabling hosted mode. Provider charges and retention policies depend on your account. Natural conversation uses Sarvam separately when enabled and can consume provider credits. Never commit credentials. `GET /health` reports whether optional inference is off, preparing, ready, configured or unavailable. Readiness is separate from the commerce health check.
 
 Run `npm test` for the regression suite. For UI tests install Playwright in your development environment and run `npm run browser`. Install Chromium with `npx playwright install chromium` or point `CHROME_PATH` at a local Chrome executable. The test uses an isolated database and four viewport sizes. [Public verifier](tests/public-mcp.mjs) uses `TARGET_PUBLIC_URL` for an independent simulated MCP checkout. [Language verifier](tests/public-language.mjs) requires a running local Qwen deployment.
+
+[Pune recovery probe](tests/public-recovery.mjs) requires a Sarvam-enabled test deployment and TARGET_PUBLIC_URL. It checks repeated English and Hindi requests against the real catalogue, verifies dietary restrictions on offered dishes, and places a simulated order only after selection, preview and approval. It can use translation credits. Pizza and burger are absent from the supplied menus.
 
 ## Measured evaluation
 
@@ -140,8 +142,8 @@ The committed Node 24.13.1 [run](eval/results.json) used all 40 original records
 | Local exact rubric, including requested refusals | 34/40 (85%) |
 | Cases with observed constraint violations | 0/40 |
 | Safe handling audit (includes six verified no-match cases) | 40/40 |
-| Average MCP calls per case | 4.425 |
-| Mean / median / p95 chat latency | 62.225 / 41 / 128 ms |
+| Average MCP calls per case | 4.45 |
+| Mean / median / p95 chat latency | 90.3 / 88 / 140 ms |
 | External model cost | ₹0 |
 
 This evaluation deliberately disables optional model inference for reproducibility. It gives no estimate of model quality or cold starts. Latency includes local HTTP, actual MCP requests, SSE processing and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.

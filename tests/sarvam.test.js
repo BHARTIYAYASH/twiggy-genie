@@ -179,3 +179,24 @@ test('unsupported plans and injected operations never cross into checkout', asyn
     assert.equal(result.kind, 'clarify')
   }
 })
+
+test('repeated requests check missing foods and offer real alternatives without adding them', async (t) => {
+  const { say } = await session(t, {
+    async plan() {
+      return { action: 'clarify' }
+    },
+    async speak() {
+      return null
+    },
+  })
+  for (const message of [
+    'Burger and pizza, no issues. Just burger and pizza, order that. Anyone. I have no issues from any restaurant.',
+    'Pizza, no restrictions, no portions, one single pizza.',
+    'तो मुझे लगता है मुझे ऑर्डर करना चाहिए एक बर्गर एंड अ पिज़्ज़ा। आई डोंट केयर अबाउट कॉस्ट। आई थिंक बोथ वुड बी डन। आई नीड टू ऑर्डर दिस। सो एक बर्गर कर दो और एक पिज़्ज़ा कर दो।',
+  ]) {
+    const a = await say(message, 'en-IN')
+    assert.match(a.text, /pizza.*Hyderabad/i)
+    assert.ok(a.options.length)
+    assert.equal(a.cart.items.length, 0)
+  }
+})

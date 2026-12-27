@@ -136,8 +136,18 @@ export function localReply(answer, cart, input, hint) {
     const lead =
       kind === 'unavailable'
         ? say(
-            'सटीक मेल नहीं मिला। ये दूसरे विकल्प हैं। ',
-            'अचूक जुळणारा पदार्थ मिळाला नाही. हे इतर पर्याय आहेत. ',
+            answer.missingFoods
+              ? answer.searchCity +
+                  ' में ' +
+                  answer.missingFoods.join(' या ') +
+                  ' नहीं मिला। ये दूसरे विकल्प हैं। '
+              : 'सटीक मेल नहीं मिला। ये दूसरे विकल्प हैं। ',
+            answer.missingFoods
+              ? answer.searchCity +
+                  ' मध्ये ' +
+                  answer.missingFoods.join(' किंवा ') +
+                  ' मिळाले नाही. हे इतर पर्याय आहेत. '
+              : 'अचूक जुळणारा पदार्थ मिळाला नाही. हे इतर पर्याय आहेत. ',
           )
         : ''
     return lead + summary + (summary ? ' · ' : '') + list.join(' ') + ' ' + choose

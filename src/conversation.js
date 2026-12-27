@@ -1,3 +1,4 @@
+import { spokenFood } from './spoken-food.js'
 import { randomInt } from 'node:crypto'
 import { z } from 'zod'
 import { normalizeDigits } from '../public/phrases.js'
@@ -87,6 +88,11 @@ export async function planTurn(speech, message, locale, state, cart) {
   }
   if (message.length > 500 || /@|https?:|www\.|(?:\p{Nd}[-. ()]*){7}/iu.test(message))
     return uncertain()
+  const requested = spokenFood(message)
+  if (requested) {
+    state.voiceQuery = requested
+    return { command: requested, local: true }
+  }
   const options = state.offered?.options || []
   const context = {
     locale,
@@ -167,6 +173,13 @@ function summary(answer, cart, state) {
     )
   }
   delete state.challenge
+  const missing = answer.missingFoods?.length
+    ? 'I couldn’t find ' +
+      answer.missingFoods.join(' or ') +
+      ' in ' +
+      answer.searchCity +
+      ' within your preferences. '
+    : ''
   if (options?.length) {
     const list = options.flatMap(({ dish, quantity }, i) =>
       highlighted && !highlighted.includes(i)
@@ -186,7 +199,7 @@ function summary(answer, cart, state) {
           ],
     )
     return (
-      (kind === 'unavailable' ? 'No exact match. Here are alternatives. ' : '') +
+      (kind === 'unavailable' ? (missing || 'No exact match. ') + 'Here are alternatives. ' : '') +
       list.join(' ') +
       ' Which would you like?'
     )
@@ -199,6 +212,7 @@ function summary(answer, cart, state) {
     return 'Your order is ' + order.status.toLowerCase().replaceAll('_', ' ') + '.'
   // Never forward arbitrary commerce errors, stored profiles or addresses to a provider.
   if (kind === 'paused') return 'I have paused ordering. Your cart is unchanged.'
+  if (missing) return missing + 'What other dish would you like?'
   if (kind === 'unavailable')
     return 'I could not find a matching dish within your restrictions. What else would you like?'
   return (

@@ -48,3 +48,9 @@ simultaneous provider calls and SARVAM_DAILY_CALLS (default 600) per UTC day per
 for speech and planning. Translation has its own budget. Provider failures return a
 clarification or text fallback. No automatic retries for purchases or paid requests.
 Set SARVAM_DAILY_CALLS to zero for fallback or revert GENIE_COMMIT and redeploy.
+
+## Ground repeated food requests before asking for clarification
+
+A Pune user named two dishes in English and Hindi. Natural chat asked for dishes again without querying the catalogue. The planner treated repetition and negative phrases as ambiguous, and summaries could discard the reason a search failed.
+
+Recognize bounded, unambiguous food lists before inference. Query each distinct requested food through MCP, preserve the profile and request constraints, and prefer street food for missing fast food. Selection remains explicit. Multiple available dishes need a choice because a cart has one restaurant. Do not fabricate inventory to improve a benchmark. Keep language processing time separate from tool timings. Test both isolated policy and HTTP conversations, then replay tests/public-recovery.mjs on the deployed simulator. Unknown ingredients remain outside the shortcut.
