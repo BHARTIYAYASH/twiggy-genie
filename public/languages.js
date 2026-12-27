@@ -34,6 +34,7 @@ export function languagePicker(getMe) {
   const picker = $('#languagePicker'),
     button = $('#languageButton'),
     browse = $('#browseLanguages'),
+    browser = $('#languageBrowser'),
     list = $('#languageList'),
     search = $('#languageSearch')
   const heading = $('#welcome h1'),
@@ -119,7 +120,7 @@ export function languagePicker(getMe) {
     const indian = Object.hasOwn(me.languageOptions, pending)
     const hasModes = me.canTranslate || me.canSpeak
     $('#languageTitle').textContent = 'Chat language'
-    $('#languageBrowser').hidden = true
+    browser.hidden = true
     $('#languageBack').hidden = true
     $('#languageSettings').hidden = $('#languageActions').hidden = false
     $('#languageValue').replaceChildren(...label(pending))
@@ -148,13 +149,15 @@ export function languagePicker(getMe) {
   browse.onclick = () => {
     $('#languageTitle').textContent = 'Choose a language'
     $('#languageSettings').hidden = $('#languageActions').hidden = true
-    $('#languageBrowser').hidden = $('#languageBack').hidden = false
+    browser.hidden = $('#languageBack').hidden = false
     list.replaceChildren()
     for (const code of Object.keys(names)) {
       const item = document.createElement('button')
       item.dataset.locale = code
       item.setAttribute('aria-pressed', String(code === pending))
-      item.append(...label(code))
+      const text = document.createElement('span')
+      text.append(...label(code))
+      item.append(text)
       item.onclick = () => {
         pending = code
         settings()
@@ -172,7 +175,7 @@ export function languagePicker(getMe) {
       item.hidden = !names[code].normalize().toLowerCase().includes(query) &&
         !code.toLowerCase().startsWith(query)
     }
-    list.scrollTop = 0
+    browser.scrollTop = 0
     $('#noLanguageMatch').hidden = !!list.querySelector('button:not([hidden])')
   }
   search.onkeydown = (event) => {
@@ -186,7 +189,7 @@ export function languagePicker(getMe) {
     }
   }
   picker.onkeydown = (event) => {
-    if (event.key === 'Escape' && !event.isComposing && !$('#languageBrowser').hidden) {
+    if (event.key === 'Escape' && !event.isComposing && !browser.hidden) {
       event.preventDefault()
       settings()
     }

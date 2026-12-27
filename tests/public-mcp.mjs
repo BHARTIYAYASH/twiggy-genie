@@ -37,7 +37,7 @@ const hello = await rpc('initialize', {
 assert.ok(hello.capabilities.tools)
 await rpc('notifications/initialized', {})
 const { tools } = await rpc('tools/list', {})
-assert.equal(tools.length, 8)
+assert.equal(tools.length, 9)
 for (const t of tools) assert.ok(t.inputSchema.properties && t.outputSchema.properties)
 const call = async (name, args = {}, deny = false) => {
   const r = await rpc('tools/call', { name, arguments: args })
@@ -49,6 +49,8 @@ assert.ok(list.restaurants.some((r) => r.id === 'R001'))
 const menu = await call('get_menu', { restaurant_id: 'R001' })
 assert.ok(menu.dishes.some((d) => d.id === 'D0001'))
 await call('add_to_cart', { dish_id: 'D0002' }, true)
+const comparison = await call('compare_dishes', { dish_ids: ['D0001', 'D0005'] })
+assert.deepEqual(comparison.options.map((item) => item.extra_rupees), [57, 0])
 await call('add_to_cart', { dish_id: 'D0001' })
 assert.equal((await call('view_cart')).total, 343)
 await call('place_order', { confirmation_id: 'absent' }, true)
@@ -62,7 +64,7 @@ assert.equal((await call('track_order', { order_id })).status, 'PLACED')
 assert.equal((await call('cancel_order', { order_id })).status, 'CANCELLED')
 await call('place_order', { confirmation_id }, true)
 console.log(
-  'Eight public MCP tools passed. Veg user could not add chicken. ₹343 checked, approved, tracked and cancelled. Missing and reused approvals blocked.',
+  'Nine public MCP tools passed. Veg user could not add chicken. ₹343 checked, approved, tracked and cancelled. Missing and reused approvals blocked.',
 )
 
 const chat = await fetch(new URL('/api/chat', base), {

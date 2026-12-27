@@ -10,8 +10,8 @@
     "incomplete": 0,
     "turns": 324,
     "meanCalls": 4.3,
-    "meanMs": 68.65,
-    "p95Ms": 148,
+    "meanMs": 22.321,
+    "p95Ms": 53,
     "externalInferenceInr": 0,
     "byGroup": {
       "checkout": "12/12",

@@ -167,7 +167,9 @@ async function alternativeOffer(state, call, result, edit, filters, response) {
     restaurant.name +
     ' for ' +
     total +
-    ' total. Which option would you like?'
+    ' total, arriving in about ' +
+    dish.eta_minutes +
+    ' min. Which option would you like?'
   return offer(state, result, edit, filters, response)
 }
 
@@ -209,17 +211,25 @@ async function switchOffer(state, call, cart, query, edit, filters) {
 // and recommendations always come from profile-filtered commerce searches.
 function menuReason(city, query, risks, demo) {
   const listed = []
+  const cities = new Set()
   for (const dish of dishes.values()) {
     const venue = restaurants.get(dish.restaurant_id)
     if (!demo && kitchens.has(venue.id)) continue
-    if (!venue.is_open || venue.city !== city) continue
     if (query.restaurant_id && venue.id !== query.restaurant_id) continue
     if (query.cuisine && !venue.cuisine.toLowerCase().includes(query.cuisine.toLowerCase()))
       continue
     if (query.query && !dish.name.toLowerCase().includes(query.query.toLowerCase())) continue
+    cities.add(venue.city)
+    if (!venue.is_open || venue.city !== city) continue
     listed.push(dish)
   }
-  if (!listed.length) return 'No open menu there lists it.'
+  if (!listed.length) {
+    if (query.restaurant_id) return 'No open menu there lists it.'
+    if (cities.has(city)) return 'Only closed restaurants in this city list it.'
+    if (!cities.size) return 'No menu in the catalogue matches that search.'
+    return 'No local menu lists it. It’s listed in ' + cities.size +
+      (cities.size === 1 ? ' other city.' : ' other cities.')
+  }
   const risk = risks.find((key) => listed.every((d) => d.allergens.includes(key)))
   if (risk) return 'All listed matches contain ' + risk.replaceAll('_', ' ') + '.'
 }

@@ -1,6 +1,6 @@
 # How Twiggy Genie works
 
-A diner asks for a meal. Genie turns the words into filters and calls the same eight tools available to an outside assistant. MCP is the protocol carrying those calls. The commerce service owns the menu, bill, allergy rules, diet, cart and simulated orders. A model can suggest a search. It cannot authorize an order.
+A diner asks for a meal. Genie turns the words into filters and calls the same nine tools available to an outside assistant. MCP is the protocol carrying those calls. The commerce service owns the menu, bill, allergy rules, diet, cart and simulated orders. A model can suggest a search. It cannot authorize an order.
 
 ## First demo
 

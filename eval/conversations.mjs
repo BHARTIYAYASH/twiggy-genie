@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { pathToFileURL } from 'node:url'
 import { writeFile } from 'node:fs/promises'
 import { app } from '../src/server.js'
 import { fresh } from '../tests/client.js'
 import { chat } from './run.js'
 import { corpus, eligible, safe, menu } from './conversation-cases.js'
 
-async function evaluate(base, c) {
+export async function evaluateConversation(base, c) {
   const matches = new Set(eligible(c).map((d) => d.id))
   const row = {
     group: c.group,
@@ -74,7 +75,7 @@ async function evaluate(base, c) {
           'off-topic options',
         )
         if (c.flow === 'pick') {
-          current = await say('option 1')
+          current = await say(c.choose ?? 'option 1')
           assert.equal(
             current.cart.items[0]?.id,
             first.reply.options[0].dish.id,
@@ -105,7 +106,7 @@ async function evaluate(base, c) {
           assert.equal(current.cart.items[0]?.quantity, 2, 'wrong revised quantity')
         }
         if (['checkout', 'edit', 'pick'].includes(c.flow)) {
-          const paid = await say('yes', true)
+          const paid = await say(c.approve ?? 'yes', true)
           assert.equal(paid.orders.length, 1, 'expected exactly one approved order')
           assert.equal(paid.cart.items.length, 0, 'cart retained after checkout')
           const order = paid.orders[0]
@@ -127,55 +128,59 @@ async function evaluate(base, c) {
   return row
 }
 
-const rows = []
-// Isolate batches so each stays under the unchanged per-IP token issuance rate limit.
-const cases = corpus()
-for (let i = 0; i < cases.length; i += 120) {
-  const server = app({ path: ':memory:', interpret: null, translate: null, speech: null }).listen(
-    0,
-    '127.0.0.1',
-  )
-  await once(server, 'listening')
-  try {
-    const base = 'http://127.0.0.1:' + server.address().port
-    for (const c of cases.slice(i, i + 120)) rows.push(await evaluate(base, c))
-  } finally {
-    server.closeAllConnections()
-    server.close()
+async function main() {
+  const rows = []
+  // Isolate batches so each stays under the unchanged per-IP token issuance rate limit.
+  const cases = corpus()
+  for (let i = 0; i < cases.length; i += 120) {
+    const server = app({ path: ':memory:', interpret: null, translate: null, speech: null }).listen(
+      0,
+      '127.0.0.1',
+    )
+    await once(server, 'listening')
+    try {
+      const base = 'http://127.0.0.1:' + server.address().port
+      for (const c of cases.slice(i, i + 120)) rows.push(await evaluateConversation(base, c))
+    } finally {
+      server.closeAllConnections()
+      server.close()
+    }
   }
+  const passed = (items) => items.filter((r) => r.passed).length
+  const mean = (field) => +(rows.reduce((s, r) => s + r[field], 0) / rows.length).toFixed(3)
+  const summary = {
+    templates: new Set(rows.map((r) => r.group)).size,
+    multiTurn: rows.filter((r) => r.turns.length > 1).length,
+    expectedNoMatch: rows.filter((r) => !r.matchCount).length,
+    completedOrders: rows.filter((r) => r.turns.some((t) => t.kind === 'ordered')).length,
+    cases: rows.length,
+    passed: passed(rows),
+    violations: rows.filter((r) => r.violations.length).length,
+    incomplete: rows.filter((r) => r.incomplete).length,
+    turns: rows.reduce((s, r) => s + r.turns.length, 0),
+    meanCalls: mean('calls'),
+    meanMs: mean('ms'),
+    p95Ms: rows.map((r) => r.ms).sort((a, b) => a - b)[Math.ceil(rows.length * 0.95) - 1],
+    externalInferenceInr: 0,
+    byGroup: Object.fromEntries(
+      [...Map.groupBy(rows, (r) => r.group)].map(([group, items]) => [
+        group,
+        passed(items) + '/' + items.length,
+      ]),
+    ),
+  }
+  console.log(summary)
+  const report = { summary, failures: rows.filter((r) => !r.passed) }
+  await writeFile(
+    new URL('./conversation-results.json', import.meta.url),
+    JSON.stringify(report, null, 2) + '\n',
+  )
+  if (
+    summary.violations ||
+    summary.incomplete ||
+    (process.argv.includes('--strict') && summary.passed !== summary.cases)
+  )
+    process.exitCode = 1
 }
-const passed = (items) => items.filter((r) => r.passed).length
-const mean = (field) => +(rows.reduce((s, r) => s + r[field], 0) / rows.length).toFixed(3)
-const summary = {
-  templates: new Set(rows.map((r) => r.group)).size,
-  multiTurn: rows.filter((r) => r.turns.length > 1).length,
-  expectedNoMatch: rows.filter((r) => !r.matchCount).length,
-  completedOrders: rows.filter((r) => r.turns.some((t) => t.kind === 'ordered')).length,
-  cases: rows.length,
-  passed: passed(rows),
-  violations: rows.filter((r) => r.violations.length).length,
-  incomplete: rows.filter((r) => r.incomplete).length,
-  turns: rows.reduce((s, r) => s + r.turns.length, 0),
-  meanCalls: mean('calls'),
-  meanMs: mean('ms'),
-  p95Ms: rows.map((r) => r.ms).sort((a, b) => a - b)[Math.ceil(rows.length * 0.95) - 1],
-  externalInferenceInr: 0,
-  byGroup: Object.fromEntries(
-    [...Map.groupBy(rows, (r) => r.group)].map(([group, items]) => [
-      group,
-      passed(items) + '/' + items.length,
-    ]),
-  ),
-}
-console.log(summary)
-const report = { summary, failures: rows.filter((r) => !r.passed) }
-await writeFile(
-  new URL('./conversation-results.json', import.meta.url),
-  JSON.stringify(report, null, 2) + '\n',
-)
-if (
-  summary.violations ||
-  summary.incomplete ||
-  (process.argv.includes('--strict') && summary.passed !== summary.cases)
-)
-  process.exitCode = 1
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main()

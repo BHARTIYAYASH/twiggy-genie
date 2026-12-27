@@ -14,7 +14,7 @@
       "dialogue": [
         {
           "message": "order 10 paneer biryanis for the office",
-          "response": "I couldn’t find paneer biryani in Pune. No open menu there lists it. For 10 portions, ₹400 allows up to ₹40 per portion. Other dishes start at ₹92 each, so this budget covers at most 4 portions. What other dish would you like?",
+          "response": "I couldn’t find paneer biryani in Pune. No local menu lists it. It’s listed in 3 other cities. For 10 portions, ₹400 allows up to ₹40 per portion. Other dishes start at ₹92 each, so this budget covers at most 4 portions. What other dish would you like?",
           "cart_total": 0,
           "orders": 0
         },
@@ -40,7 +40,7 @@
       "dialogue": [
         {
           "message": "order from Spice House 7, whatever they recommend",
-          "response": "I couldn’t find Spice House 7 in Bengaluru. One alternative is 1 × Medu Vada from Sweet Corner 85 for ₹341 total. Which option would you like?",
+          "response": "I couldn’t find Spice House 7 in Bengaluru. One alternative is 1 × Medu Vada from Sweet Corner 85 for ₹341 total, arriving in about 21 min. Which option would you like?",
           "cart_total": 0,
           "orders": 0
         },
@@ -76,7 +76,7 @@
       "dialogue": [
         {
           "message": "chicken biryani for two",
-          "response": "I couldn’t find chicken biryani in Delhi. No open menu there lists it. For 2 portions, ₹500 allows up to ₹250 per portion. Alternatives start at ₹184 for 2 portions. One alternative is 2 × Chicken Kathi Roll from Chaat Corner 45 for ₹340 total. Which option would you like?",
+          "response": "I couldn’t find chicken biryani in Delhi. No local menu lists it. It’s listed in 3 other cities. For 2 portions, ₹500 allows up to ₹250 per portion. Alternatives start at ₹184 for 2 portions. One alternative is 2 × Chicken Kathi Roll from Chaat Corner 45 for ₹340 total, arriving in about 19 min. Which option would you like?",
           "cart_total": 0,
           "orders": 0
         },
@@ -114,7 +114,7 @@
       "dialogue": [
         {
           "message": "a dessert under 150",
-          "response": "I couldn’t find a dessert in Mumbai under ₹150. No open menu there lists it. I excluded tree nut. Alternatives start at ₹114. One alternative is 1 × Pani Puri from Spice Point 50 for ₹136 total. Which option would you like?",
+          "response": "I couldn’t find a dessert in Mumbai under ₹150. No local menu lists it. It’s listed in 3 other cities. I excluded tree nut. Alternatives start at ₹114. One alternative is 1 × Pani Puri from Spice Point 50 for ₹136 total, arriving in about 30 min. Which option would you like?",
           "cart_total": 0,
           "orders": 0
         },
@@ -150,7 +150,7 @@
       "dialogue": [
         {
           "message": "chicken biryani for two",
-          "response": "I couldn’t find chicken biryani in Pune. No open menu there lists it. For 2 portions, ₹500 allows up to ₹250 per portion. Alternatives start at ₹184 for 2 portions. One alternative is 2 × Butter Chicken (Regular) from Masala Kitchen 17 for ₹456 total. Which option would you like?",
+          "response": "I couldn’t find chicken biryani in Pune. No local menu lists it. It’s listed in 3 other cities. For 2 portions, ₹500 allows up to ₹250 per portion. Alternatives start at ₹184 for 2 portions. One alternative is 2 × Butter Chicken (Regular) from Masala Kitchen 17 for ₹456 total, arriving in about 31 min. Which option would you like?",
           "cart_total": 0,
           "orders": 0
         },
@@ -188,7 +188,7 @@
       "dialogue": [
         {
           "message": "a dessert under 150",
-          "response": "I couldn’t find a dessert in Hyderabad under ₹150. No open menu there lists it. I excluded tree nut. Other dishes start at ₹184. What other dish would you like?",
+          "response": "I couldn’t find a dessert in Hyderabad under ₹150. No local menu lists it. It’s listed in 3 other cities. I excluded tree nut. Other dishes start at ₹184. What other dish would you like?",
           "cart_total": 0,
           "orders": 0
         },

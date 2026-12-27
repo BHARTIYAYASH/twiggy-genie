@@ -461,7 +461,25 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       return { added: true, quantity, remaining_budget: updated.budget - updated.total }
     })
   }
+  function compare(owner, { dish_ids, quantity = 1 }) {
+    const profile = scoped(owner)
+    const cap = capFor(owner)
+    const options = dish_ids.map((dish_id) => {
+      const { items, restaurant } = bill(profile, [{ dish_id, quantity }], cap)
+      return { ...items[0], restaurant: restaurant.name }
+    })
+    const cheapest = Math.min(...options.map((item) => item.subtotal))
+    const fastest = Math.min(...options.map((item) => item.eta_minutes))
+    return {
+      options: options.map((item) => ({
+        ...item,
+        extra_rupees: item.subtotal - cheapest,
+        extra_minutes: item.eta_minutes - fastest,
+      })),
+    }
+  }
   const handlers = {
+    compare_dishes: compare,
     search_restaurants: (owner, args) => listings(scoped(owner), args),
     get_menu: (owner, args) => listings(scoped(owner), {}, args.restaurant_id),
     add_to_cart: edit,

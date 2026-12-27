@@ -27,9 +27,11 @@ are required. If playback fails, review the visible chat before retrying.
 
 ## Multilingual demonstration
 
-Start with an empty Bengaluru vegetarian cart and a ₹1,000 limit. Choose Tamil from the
-language menu and select **Use language**. Type these phrases or use **Start conversation**
-if the browser has Tamil speech support.
+Start with an empty Bengaluru vegetarian cart and a ₹1,000 limit. Open **Chat language**,
+select **Change**, then scroll the language cards while the search field stays visible.
+Search for **Tamil** or **தமிழ்**, choose it, and select **Save changes**. The layout uses
+one column on narrow phones and two on wider screens. Type these phrases or use
+**Start conversation** if the browser has Tamil speech support.
 
 | Action | Phrase | Expected result |
 |---|---|---|
@@ -91,3 +93,7 @@ For an evaluation failure, show how the audit initially expected kind on a saved
 Run npm run controls. The original named restaurant does not exist. When we changed only the name to Dosa Junction 7, Genie initially asked which food to search for. The residual phrase “whatever they recommend” looked like an unknown dish. With a recognized venue, the parser now treats that phrase as permission to rank eligible menu items. Unknown foods still cause clarification. The sample run previews ₹148, ignores the injected claim about other restaurants, and places only after yes. Compare the first turn with the original case 6, where no item is added.
 
 See [the first demo](docs/first-walkthrough.md) for the eight-tool flow, why 34/40 is a local result, a live recovery, spoken confirmation and the Railway incident.
+
+## Gemini fallback and the ninth tool
+
+In Bengaluru, try “show dosa” and then “find me one serving of steamed rice cakes, mild, under 350, no peanuts”. The first used local rules. The second used Gemini to identify idli. A fermented rice crepe also returned dosa options. These two live API checks ran through the local app. Estimated matches require selection before checkout. Compare two returned IDs with compare_dishes to see how much extra each costs and how long each takes. The comparison preserves any pending approval.

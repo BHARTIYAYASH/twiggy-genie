@@ -1591,19 +1591,26 @@ body:has(dialog[open]) {
   padding: 14px var(--inset);
 }
 .languageHead {
-  padding-block: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 44px;
+  padding-block: 10px;
   border-bottom: 1px solid var(--line);
+}
+.languageHead:has(#languageBack:not([hidden])) {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  text-align: center;
 }
 #languageTitle {
   font-size: 20px;
   line-height: 1.25;
 }
-#languageClose { margin: 0 -10px 0 auto; }
-#languageBack { margin-left: -12px; transform: rotate(90deg); }
-#languageSettings, #languageList {
+#languageBack svg { transform: rotate(90deg); }
+#languageSettings, #languageBrowser {
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+#languageSettings {
   padding: 18px var(--inset);
 }
 .languageLabel {
@@ -1693,16 +1700,22 @@ body:has(dialog[open]) {
 }
 #useSarvam { padding-inline: 22px; }
 #languageBrowser {
-  display: flex;
-  flex-direction: column;
-  height: min(500px, 70dvh);
+  height: min(500px, 72dvh);
   min-height: 0;
+  padding: 0 var(--inset) 20px;
+  scrollbar-gutter: stable both-edges;
+  scroll-padding-block: 82px 12px;
+}
+.languageSearchBar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-block: 16px 12px;
+  background: white;
 }
 .languageFilter {
-  margin: 16px var(--inset) 0;
   padding-block: 0;
   background: var(--paper);
-  flex: none;
 }
 .languageFilter:focus-within {
   border-color: var(--forest);
@@ -1722,19 +1735,23 @@ body:has(dialog[open]) {
 #languageList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  align-content: start;
+  gap: 10px;
 }
 #languageList button {
-  display: block;
-  position: relative;
-  padding-right: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px;
+  min-height: 66px;
+  padding: 10px 12px;
+  gap: 8px;
+  background: white;
+}
+#languageList button:focus-visible {
+  outline-offset: -3px;
+  box-shadow: none;
 }
 #languageList [aria-pressed='true']::after {
-  content: '✓';
-  position: absolute;
-  top: 12px;
-  right: 10px;
+  content: '✓' / '';
+  justify-self: center;
   color: var(--forest);
 }
 #noLanguageMatch { padding-inline: var(--inset); text-align: center; }

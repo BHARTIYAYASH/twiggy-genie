@@ -109,6 +109,24 @@ export const tools = {
     { ...restaurant, dishes: z.array(z.object(dish)) },
     true,
   ),
+  compare_dishes: tool(
+    'Compare 2–5 distinct eligible dishes as separate meals, at the same quantity (default 1). Each subtotal must fit the spending cap. Extra rupees and minutes are relative to the cheapest and fastest alternatives. Does not edit or include your existing cart.',
+    {
+      dish_ids: z.array(dish_id).min(2).max(5).refine((ids) => new Set(ids).size === ids.length),
+      quantity: z.int().min(1).max(50).optional(),
+    },
+    {
+      options: z.array(z.object({
+        ...dish,
+        restaurant: str,
+        quantity: int,
+        subtotal: int,
+        extra_rupees: int,
+        extra_minutes: int,
+      })),
+    },
+    true,
+  ),
   add_to_cart: tool(
     'Add, set, remove or swap a dish by dish_id. For swap include replace_dish_id. Use clear to empty the cart. For an atomic bundle, supply 1–25 distinct lines of dish_id and quantity with expected_revision. To repeat all items in an empty cart use repeat with order_id and expected_revision. Optional diet and exclude_allergens tighten cart rules until emptied. max_total tightens the spending cap until the cart is empty. Only on explicit request, use reset_budget with expected_revision to restore the profile budget. All edits invalidate previews. Never retry an uncertain write automatically. Read the cart first.',
     {
@@ -273,6 +291,7 @@ export async function withClient(endpoint, token, trace, run) {
       const summary = {
         search_restaurants: () => data.restaurants.length + ' restaurants',
         get_menu: () => data.dishes.length + ' dishes at ' + data.name,
+        compare_dishes: () => data.options.length + ' alternatives compared',
         place_order: () => data.status,
         track_order: () => data.status,
         cancel_order: () => data.status,

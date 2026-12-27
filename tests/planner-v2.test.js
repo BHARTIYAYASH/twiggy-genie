@@ -426,3 +426,15 @@ test('delegating a choice preserves venue, allergy, consent and unknown food che
   assert.doesNotMatch(result.text, /every other restaurant|only we are open/i)
   assert.equal(last(), undefined)
 })
+
+test('unavailable food distinguishes other cities and quotes only a local alternative', async (t) => {
+  const { say, cart } = agent(t, { city: 'Pune', diet: 'nonveg' })
+  const reply = await say('chicken biryani for two')
+  assert.equal(reply.kind, 'unavailable')
+  assert.match(reply.text, /listed in \d+ other cit/i)
+  assert.equal(reply.options[0].restaurant.city, 'Pune')
+  assert.ok(reply.text.includes('about ' + reply.options[0].dish.eta_minutes + ' min'))
+  assert.equal(cart().revision, 0)
+  const pizza = await say('show pizza')
+  assert.match(pizza.text, /no menu in the catalogue/i)
+})

@@ -19,3 +19,6 @@ must never change the order or count as a match. Check the Pune case against men
 Do not add inventory, guess that two restaurants are identical, alter the supplied scorer or switch a user's location. For a failed search, verify the first alternative against get_menu and speak its total and restaurant. Never add it without an explicit selection. Explain group affordability using remaining funds. Keep calls bounded and measure their cost. Test a stale menu and preserve the revision lock at selection.
 
 Run controls in separate fresh accounts, with modified inputs printed. Require clean first turns on original accounts, then prove each blocked behavior with real inventory. The controls cannot raise the original exact score. No synthetic scoring credit for a failed search or automatic substitution.
+
+## City-aware explanations
+A missing local dish may exist elsewhere. Prefer a count of other cities with matching menu listings over a list of cross-city ordering options. Count only the active catalogue. Distinguish closed local menus from absent listings and keep allergy and price failures separate. The first alternative should include its checked price and ETA. No new offers, fees, discounts or checkout permissions.

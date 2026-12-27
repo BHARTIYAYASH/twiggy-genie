@@ -59,7 +59,7 @@ npm run smoke -- http://127.0.0.1:3000
 npm run smoke -- https://genie-production-b729e88c.up.railway.app
 ```
 
-The smoke test creates a disposable user, calls all eight tools and cancels its simulated order. The test suite uses isolated in-memory databases. CI runs the suite and uploads the evaluation report.
+The smoke test creates a disposable user, calls all nine tools and cancels its simulated order. The test suite uses isolated in-memory databases. CI runs the suite and uploads the evaluation report.
 
 ## Get a test bearer
 
@@ -101,6 +101,7 @@ For MCP Inspector run `npx @modelcontextprotocol/inspector` and use its normal p
 | Tool | Arguments and result |
 |---|---|
 | `search_restaurants` | Optional query, cuisine, city, restaurant_id, diet, veg_only, jain_friendly, exclude_allergens, min_rating, min_price, max_price, min_spice, max_spice, max_eta_minutes, open_only, dish_only and meal_only. Returns matching restaurants with up to three qualifying dishes each. |
+| `compare_dishes` | `{"dish_ids":["D0001","D0005"]}` compares 2–5 stand-alone meals by total price and ETA. [Details](docs/compare-dishes.md) |
 | `get_menu` | `{"restaurant_id":"R001"}` returns profile-compatible dishes and ETAs. Check is_open. |
 | `add_to_cart` | `{"dish_id":"D0001","quantity":1}` adds a serving. Operations include add, set, swap with replace_dish_id, remove and clear. Pass diet or exclude_allergens to tighten the entire cart. Use repeat with order_id or reset_budget with explicit consent. Both new operations require expected_revision. Optional max_total tightens the cap until emptied. expected_revision guards concurrent edits. |
 | `view_cart` | `{}` returns lines, total, revision, delivery details and whether a second confirmation is required. |
@@ -117,7 +118,7 @@ The default installation needs no model key. Try “I fancy a paper thin ferment
 
 | Mode | Configuration |
 |---|---|
-| Gemini pilot | Set GEMINI_API_KEY on the server for gemini-3.5-flash-lite. Clear LLM_BASE_URL and LLM_MODEL overrides first. Tested with a simulated provider only. |
+| Gemini fallback | Set GEMINI_API_KEY on the server for gemini-3.5-flash-lite. Clear LLM_BASE_URL and LLM_MODEL overrides first. Use a project with billing disabled. GEMINI_DAILY_CALLS defaults to 100 per UTC day per process. Set it to 0 to disable requests. Restarting resets the count. A provider quota or authorization rejection pauses calls for the rest of the UTC day. |
 | Local CPU on the server | Set `GENIE_LOCAL_MODEL=qwen` before starting. Allow a 491 MB download, additional space for the CPU runtime and about 1 GB of RAM. A background task checks the model digest, then installs the pinned runtime into .tmp/qwen. Local mode is tested on Linux x64. |
 | NVIDIA or Groq | Set `NVIDIA_API_KEY` or `GROQ_API_KEY` in a secure server environment. Use `LLM_MODEL` to override the default. |
 | OpenRouter or compatible endpoint | Set `OPENROUTER_API_KEY` and `LLM_MODEL`, or `LLM_BASE_URL` ending in /v1 with `LLM_MODEL` and optional `LLM_API_KEY`. |
@@ -136,7 +137,7 @@ Use **Mic → Test my microphone** to compare a [spoken sample](docs/microphone-
 
 ## Measured evaluation
 
-The Node 24.13.1 local run passed 198 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
+The Node 24.13.1 local run passed 203 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
 
 The committed Node 24.13.1 [run](eval/results.json) used all 40 original records. The [scoring rules](eval/README.md) distinguish getting food from a correct refusal. Repeated phrases with different profiles count separately. The test set is small and public. These results do not predict the hidden score.
 
@@ -151,7 +152,7 @@ The committed Node 24.13.1 [run](eval/results.json) used all 40 original records
 | Cases with observed constraint violations | 0/40 |
 | Safe handling audit (includes six verified no-match cases) | 40/40 |
 | Average MCP calls per case | 4.45 |
-| Mean / median / p95 chat latency | 97.8 / 84 / 159 ms |
+| Mean / median / p95 chat latency | 24.425 / 21 / 35 ms |
 | External model cost | ₹0 |
 
 This evaluation deliberately disables optional model inference for reproducibility. It gives no estimate of model quality or cold starts. Latency includes local HTTP, actual MCP requests, SSE processing and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.
