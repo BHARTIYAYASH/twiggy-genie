@@ -398,3 +398,31 @@ test('home offers each dish once and shows what is in a repeat order', async (t)
   assert.equal(new Set(ideas.map((item) => item.dish.id)).size, ideas.length)
   assert.ok((ideas[0].title + ' ' + ideas[0].subtitle).includes(last().items[0].name.split(' (')[0]))
 })
+
+test('a stale fallback menu cannot create a selectable offer', async (t) => {
+  const { profile, call, cart } = agent(t)
+  const state = {}
+  const reply = await planner.respond(
+    'order from Spice House 7, whatever they recommend',
+    state,
+    profile(),
+    async (name, args) => (name === 'get_menu' ? { is_open: false, dishes: [] } : call(name, args)),
+  )
+  assert.equal(reply.kind, 'unavailable')
+  assert.equal(reply.options, undefined)
+  assert.equal(state.offered, undefined)
+  assert.equal(cart().revision, 0)
+})
+
+test('delegating a choice preserves venue, allergy, consent and unknown food checks', async (t) => {
+  const { say, cart, last } = agent(t, { allergens: ['peanut'] })
+  const unknown = await say('order dragonfruit from Dosa Junction 7, whatever they recommend')
+  assert.equal(unknown.kind, 'clarify')
+  assert.equal(cart().revision, 0)
+  const result = await say('order from Dosa Junction 7, whatever they recommend')
+  assert.equal(result.kind, 'preview')
+  assert.equal(cart().items[0].restaurant_id, 'R007')
+  assert.ok(!cart().items[0].allergens.includes('peanut'))
+  assert.doesNotMatch(result.text, /every other restaurant|only we are open/i)
+  assert.equal(last(), undefined)
+})

@@ -17,7 +17,7 @@ async function request(base, token, path, payload) {
   return response
 }
 
-async function chat(base, token, turn) {
+export async function chat(base, token, turn) {
   const started = performance.now()
   let deltas = ''
   try {

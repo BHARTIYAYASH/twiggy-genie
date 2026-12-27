@@ -135,9 +135,35 @@ function offer(state, result, edit, filters, response) {
   }
 }
 
-async function select(state, call, dish, edit, filters) {
+async function currentPrice(call, dish) {
   const menu = await call('get_menu', { restaurant_id: dish.restaurant_id })
-  if (!menu.is_open || !menu.dishes.some((d) => d.id === dish.id && d.price === dish.price))
+  return menu.is_open && menu.dishes.some((d) => d.id === dish.id && d.price === dish.price)
+}
+
+// Read one menu before speaking a concrete quote. Recheck on explicit selection.
+async function alternativeOffer(state, call, result, edit, filters, response) {
+  const [first] = ranked(result, dishes.get(edit.replace_dish_id))
+  if (!first || !(await currentPrice(call, first.dish))) {
+    response.text += ' What other dish would you like?'
+    return response
+  }
+  const { dish, restaurant } = first
+  const total = rupees(dish.price * edit.quantity)
+  response.text +=
+    ' One alternative is ' +
+    edit.quantity +
+    ' × ' +
+    dish.name +
+    ' from ' +
+    restaurant.name +
+    ' for ' +
+    total +
+    ' total. Which option would you like?'
+  return offer(state, result, edit, filters, response)
+}
+
+async function select(state, call, dish, edit, filters) {
+  if (!(await currentPrice(call, dish)))
     return refuse('That dish is no longer available at this price. Try a different restaurant?')
   await call('add_to_cart', {
     ...edit,
@@ -222,6 +248,15 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
   const detail = reason || 'No match fits the current preferences and delivery limits.'
   const explanation = risks.length === 1 && detail.includes('contain ') ? '' : excluded
   const response = { ...refuse(lead + suffix + '. ' + detail + explanation), suggestions }
+  if (edit.quantity > 1 && left >= 0)
+    response.text +=
+      ' For ' +
+      edit.quantity +
+      ' portions, ' +
+      rupees(left) +
+      ' allows up to ' +
+      rupees(Math.floor(left / edit.quantity)) +
+      ' per portion.'
   if (query.query || query.cuisine) {
     const { query: name, cuisine, dish_only, ...other } = query
     // Prefer a close alternative, such as fried rice when egg is excluded.
@@ -240,9 +275,8 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
       response.text +=
         ' Alternatives start at ' +
         rupees(from * edit.quantity) +
-        (edit.quantity > 1 ? ' for ' + edit.quantity + ' portions.' : '.') +
-        ' Would you like to choose a dish?'
-      return offer(state, alternatives, edit, filters, response)
+        (edit.quantity > 1 ? ' for ' + edit.quantity + ' portions.' : '.')
+      return alternativeOffer(state, call, alternatives, edit, filters, response)
     }
     if (req.cap !== undefined && edit.quantity === 1 && !cart.items.length) {
       const open = await call('search_restaurants', { ...other, max_price: p.budget })
@@ -516,9 +550,7 @@ async function turn(message, state, p, call, interpret) {
   const result = otherVenue ? { restaurants: [] } : await call('search_restaurants', query)
   if (req.missing) {
     const reply = refuse('I couldn’t find ' + req.missing + ' in ' + p.city + '.')
-    if (result.restaurants.length)
-      reply.text += ' Would you like a dish from one of these open restaurants?'
-    return offer(state, result, edit, nextFilters, reply)
+    return alternativeOffer(state, call, result, edit, nextFilters, reply)
   }
   const [chosen] = ranked(result, swap ? target : undefined)
   if (!chosen) {

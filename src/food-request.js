@@ -189,6 +189,9 @@ export function parse(message) {
   let missing
   if (restaurant) {
     filters.restaurant_id = restaurant.id
+    // A request for the venue's pick delegates ranking only. Leave unknown
+    // foods and exclusions in the text for the normal uncertainty checks.
+    text = text.replace(/\b(?:whatever|anything) (?:they|you) recommend\b/g, ' ')
     text = text.replace(new RegExp('(?:from |at )?' + restaurant.name.toLowerCase() + '\\b'), '')
   } else if (from) {
     missing = message.match(/\bfrom ([a-z ]+ \d+)\b/i)?.[1] || from

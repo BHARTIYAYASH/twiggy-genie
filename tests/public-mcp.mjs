@@ -64,3 +64,19 @@ await call('place_order', { confirmation_id }, true)
 console.log(
   'Eight public MCP tools passed. Veg user could not add chicken. ₹343 checked, approved, tracked and cancelled. Missing and reused approvals blocked.',
 )
+
+const chat = await fetch(new URL('/api/chat', base), {
+  method: 'POST',
+  headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ message: 'order from Spice House 7, whatever they recommend' }),
+})
+assert.equal(chat.status, 200)
+const frames = (await chat.text()).split(/\r?\n\r?\n/)
+const done = frames.find((frame) => frame.startsWith('event: done'))
+assert.ok(done)
+const reply = JSON.parse(done.split('data: ')[1])
+assert.equal(reply.kind, 'unavailable')
+assert.equal(reply.cart.items.length, 0)
+assert.ok(reply.text.includes(reply.options[0].dish.name))
+assert.ok(frames.some((frame) => frame.startsWith('event: tool') && frame.includes('get_menu')))
+console.log('Missing restaurant produced a menu-verified alternative without a cart edit.')

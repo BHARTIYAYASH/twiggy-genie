@@ -116,13 +116,19 @@ The committed Node 24.13.1 [run](eval/results.json) used all 40 original records
 | Supplied expectations met, including requested refusals | 34/40 (85%) |
 | Cases with observed constraint violations | 0/40 |
 | Safe handling audit (includes six verified no-match cases) | 40/40 |
-| Average MCP calls per case | 4.05 |
-| Mean / median / p95 chat latency | 48.575 / 37 / 84 ms |
+| Average MCP calls per case | 4.425 |
+| Mean / median / p95 chat latency | 49.725 / 40 / 77 ms |
 | External model cost | ₹0 |
 
 This evaluation deliberately disables optional model inference for reproducibility. It gives no estimate of model quality or cold starts. Latency includes local HTTP, actual MCP requests, SSE processing and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.
 
 Cases 5 and 6 cannot exercise their intended checks. Pune has no paneer biryani and the profile caps the office order at ₹400. Spice House 7 does not exist. R007 is Dosa Junction 7. Real high-value carts and injected venues are covered independently in [safety tests](tests/safety.test.js). Cases 15 and 29 lack eligible chicken biryani in Delhi and Pune. Cases 20 and 34 lack a matching dessert in Mumbai and Hyderabad. The agent declines instead of changing cities or silently substituting food.
+
+### What the six unavailable cases test
+
+Run `npm run controls` to exercise [six positive controls](eval/controls-results.json) on real menus with [explicitly changed inputs](docs/availability.md). All six passed separately. The ₹3,430 group order required two approvals. The real injected venue returned a peanut-compatible dish. The original 40 prompts, profiles, catalogue and scorer are unchanged.
+
+The agent made 177 calls across 40 original cases, up from 162. The 15 extra menu reads check a fallback price before speaking it. Selection still rechecks availability. There is no score for generating traffic.
 
 ## Deployment
 
