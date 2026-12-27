@@ -1,3 +1,4 @@
+import { dishImageMarkup } from './dish-images.js'
 import { details, labels, readable } from './cards.js'
 
 export function matches(dishes, f = {}) {
@@ -87,19 +88,6 @@ export function splitBill(total, count) {
     { length: count },
     (_, i) => Math.floor(total / count) + Number(i < total % count),
   )
-}
-
-function photo(d) {
-  const tile = /biryani/i.test(d.name)
-    ? 1
-    : /dosa/i.test(d.name)
-      ? 2
-      : /noodles/i.test(d.name)
-        ? 3
-        : /paneer/i.test(d.name)
-          ? 0
-          : ({ 'Street Food': 4, Desserts: 5, Healthy: 6, Seafood: 7 }[d.venue.cuisine] ?? 8)
-  return '/dish-' + tile + (tile === 6 ? '.svg' : '.webp')
 }
 
 export function discover({ getMe, api, toast, icon, escape, fmt, add }) {
@@ -266,7 +254,7 @@ export function discover({ getMe, api, toast, icon, escape, fmt, add }) {
               : 'Lowest price'
         }
         return `<article class="meal-card">
- <div class="meal-photo"><img alt="" src="${photo(d)}" loading="lazy"><strong>★ ${d.rating}</strong></div>
+ <div class="meal-photo">${dishImageMarkup(d.name)}<strong>★ ${d.rating}</strong></div>
  <div class="meal-body">
  <small>${escape(v.cuisine)} · ${d.eta_minutes} min</small>
  <h3>${escape(d.name)}</h3><p>${escape(v.name)}</p>

@@ -1,3 +1,4 @@
+import { dishImageMarkup, handleDishImageError } from './dish-images.js'
 import { languagePicker, browserLocale } from './languages.js'
 import { setupVoice } from './voice.js'
 import { applyPrefs, assistPrefs } from './shortcuts.js'
@@ -18,6 +19,7 @@ import {
   venueLine,
 } from './cards.js'
 applyPrefs()
+document.addEventListener('error', handleDishImageError, true)
 const $ = (s) => document.querySelector(s)
 document.querySelectorAll('[data-icon]').forEach((i) => (i.innerHTML = icon(i.dataset.icon)))
 const prompt = $('#prompt'),
@@ -199,14 +201,12 @@ function suggestions() {
   }
   const size = Math.min(4, list.length)
   for (let n = 0; n < size; n++) {
-    const { tile, title, subtitle, dish: d, message, order } = list[(offset + n) % list.length]
+    const { title, subtitle, dish: d, message, order } = list[(offset + n) % list.length]
     const idea = document.createElement('button')
     idea.className = 'idea'
-    const img = tile === 6 ? 'dish-6.svg' : 'dish-' + tile + '.webp'
     idea.innerHTML =
-      '<span class="photo"><img src="/' +
-      img +
-      '" alt="">' +
+      '<span class="photo">' +
+      dishImageMarkup(d.name) +
       (order ? '<b class="usual">Order again</b>' : '') +
       '<b class="price">' +
       fmt(order?.total ?? d.price) +

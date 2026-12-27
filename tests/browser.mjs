@@ -2,6 +2,7 @@
 import { createRequire } from 'node:module'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
+import { dishImagePath } from '../public/dish-images.js'
 import { app } from '../src/server.js'
 import { existsSync, mkdirSync } from 'node:fs'
 const { chromium } = createRequire(import.meta.url)('playwright')
@@ -52,6 +53,15 @@ try {
       assert.deepEqual(errors, [])
     }
     await visible('#diet b')
+    const me = await page.evaluate(() => fetch('/api/me').then((r) => r.json()))
+    const ideas = me.ideas.filter((i) => !i.order || !me.cart.items.length).slice(0, 4)
+    const images = page.locator('#suggestions img[data-dish-photo]')
+    assert.equal(await images.count(), ideas.length)
+    for (const [index, idea] of ideas.entries()) {
+      const photo = images.nth(index)
+      assert.equal(await photo.getAttribute('src'), dishImagePath(idea.dish.name))
+      await photo.evaluate((img) => { img.loading = 'eager'; return img.decode() })
+    }
     await check('home')
     await click('#onboard .accept')
     await click('#suggestions button.idea')

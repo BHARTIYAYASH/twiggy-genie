@@ -77,25 +77,7 @@ second list of exceptions. An explicit dosa order from Chaat Hub 1 must preview 
 with the peanut exclusion intact and no order placed. Keep unknown numbered venues
 intact for clarification. No changes to checkout, catalogue data or the scorer.
 
-## Final verification and account controls
 
-* A request for a milder dish keeps the food family, prioritizes the same dish
-  and asks for a new choice when no eligible match exists. Ranking all cuisines
-  by rating had replaced paneer with dessert. Explicit substitutions still work.
-* Track guest portions per cart and dish. A running balance alone cannot identify
-  refunds after a host edits a merged cart line. Release newest contributions
-  first. Check both budgets inside one transaction, including after invite rotation.
-  Pre-migration lines have no guest attribution.
-* Retain ordinary logout and add explicit account-wide revocation. A registered
-  browser may end both browser sessions and the linked assistant, retire its
-  invite and invalidate an outstanding quote without deleting the cart or orders.
-  A bearer or guest cannot request account-wide revocation.
-* Use Railway's documented X-Real-IP only on its public edge and only for valid
-  single addresses. Otherwise keep the socket peer. Do not trust arbitrary proxy
-  chains. Verify separate limits behind one proxy and the direct-server fallback.
-* Keep the supplied is_open snapshot authoritative across time zones and retain
-  the official evaluation denominator. Do not change dataset, prices or approval rules.
-* Railway's current plan has no managed volume backups. Maintain one integrity-checked
-  SQLite copy alongside the production database. A raw live file copy can miss WAL
-  writes. The SQLite backup API includes committed rows. Limit disk use and do
-  integrity checks in a worker. This helps with a bad edit, not loss of the volume.
+## 2026-12-27 · Exact base-dish photo registry
+
+Select reviewed local illustrative WebPs by exact normalized recipe name, not restaurant cuisine or broad food keywords. Regular, Large, Special and Combo are display variants and reuse the base recipe photo; other parenthetical names remain significant. This avoids misleading cross-dish imagery without 3,000 duplicated assets or runtime dependencies. The home and discovery renderers share the registry with the HTTP static allowlist. Unknown names and broken files show a neutral placeholder. See [scope, acceptance and rollback](dish-images.md).

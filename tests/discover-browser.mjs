@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { dishImagePath } from '../public/dish-images.js'
 
 export async function discoverChecks(page) {
   const click = (selector) => page.locator(selector).first().click()
@@ -20,6 +21,14 @@ export async function discoverChecks(page) {
     )
   }
   await click('#exploreMeals')
+  const photos = dialog.locator('.meal-card')
+  await photos.first().waitFor()
+  for (const card of await photos.all()) {
+    const name = await card.locator('h3').textContent()
+    const image = card.locator('img[data-dish-photo]')
+    assert.equal(await image.getAttribute('src'), dishImagePath(name), name)
+  }
+  await photos.first().locator('img[data-dish-photo]').evaluate((img) => img.decode())
   await page.locator('#mealSearch').fill('nothing-at-all-xyz')
   await page.getByText('No matching dishes').waitFor()
   await click('#mealReset')
