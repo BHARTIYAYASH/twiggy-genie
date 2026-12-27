@@ -1,4 +1,5 @@
 import { icon } from './icons.js'
+import { phrases } from './phrases.js'
 export const escape = (value) =>
   String(value)
     .replaceAll('&', '&amp;')
@@ -112,6 +113,8 @@ export function refreshQuote(messages, chat) {
 }
 export function renderChat(data, entry, chat, showPanel) {
   const { kind, cart: c } = data
+  const p = phrases[data.locale]
+  const local = (en, hi, mr) => (data.locale === 'hi-IN' ? hi : data.locale === 'mr-IN' ? mr : en)
   entry.classList.add(['second', 'unavailable'].includes(kind) ? 'caution' : 'delighted')
   entry
     .querySelector('.avatar')
@@ -127,7 +130,7 @@ export function renderChat(data, entry, chat, showPanel) {
       ' matches · from ' +
       fmt(data.min_price) +
       '</p>'
-    for (const { dish: d, quantity, restaurant: r } of data.options) {
+    for (const [index, { dish: d, quantity, restaurant: r }] of data.options.entries()) {
       const option = document.createElement('div')
       option.className = 'option'
       option.innerHTML =
@@ -148,7 +151,11 @@ export function renderChat(data, entry, chat, showPanel) {
         '<div class="between"><b>' +
         fmt(d.price * quantity) +
         '</b></div>'
-      action(option.lastElementChild, 'Select', () => chat('Choose ' + d.id, d.name))
+      action(
+        option.lastElementChild,
+        p ? p.option + ' ' + (index + 1) : local('Select', 'चुनें', 'निवडा'),
+        () => chat('Choose ' + d.id, d.name),
+      )
       list.append(option)
     }
     entry.append(list)
@@ -160,7 +167,9 @@ export function renderChat(data, entry, chat, showPanel) {
     q.dataset.until = data.expires_at
     q.innerHTML =
       '<div class="between"><strong>' +
-      (second ? 'Confirm high-value order' : 'Order preview') +
+      (second
+        ? local('Confirm high-value order', 'दोबारा पुष्टि करें', 'पुन्हा पुष्टी करा')
+        : local('Order preview', 'ऑर्डर की जाँच', 'ऑर्डर तपासा')) +
       '</strong><span class="timer">' +
       icon('lock') +
       '<time></time></span></div><p>' +
@@ -182,7 +191,9 @@ export function renderChat(data, entry, chat, showPanel) {
             details(d),
         )
         .join('') +
-      '<div class="between total"><strong>Total</strong><strong>' +
+      '<div class="between total"><strong>' +
+      (p?.total || local('Total', 'कुल', 'एकूण')) +
+      '</strong><strong>' +
       fmt(c.total) +
       '</strong></div>' +
       (c.requires_double_confirmation
@@ -193,20 +204,29 @@ export function renderChat(data, entry, chat, showPanel) {
           '</div>'
         : '') +
       '<div class="choices"></div>'
-    const label = second
-      ? 'Confirm ' + fmt(c.total) + ' order'
-      : c.requires_double_confirmation
-        ? 'Yes, continue'
-        : 'Yes, place order'
-    action(q.lastElementChild, label, () => chat('Yes', label), true)
-    action(q.lastElementChild, 'Keep editing', () => chat('No', 'Keep editing'))
+    const label = p
+      ? (second ? p.again : p.confirm) + ' ₹' + c.total
+      : second
+        ? local('Confirm ', 'पुष्टि करें ', 'पुष्टी करा ') + fmt(c.total)
+        : c.requires_double_confirmation
+          ? local('Yes, continue', 'हाँ, आगे बढ़ें', 'हो, पुढे जा')
+          : local('Yes, place order', 'हाँ, ऑर्डर करें', 'हो, ऑर्डर करा')
+    action(q.lastElementChild, label, () => chat(p && !data.challenge ? label : 'Yes', label), true)
+    action(q.lastElementChild, p?.stop || local('Keep editing', 'बदलाव करें', 'बदल करा'), () =>
+      chat('No', p?.stop || 'Keep editing'),
+    )
     entry.append(q)
   }
   const choices = document.createElement('div')
   choices.className = 'choices'
   if (kind === 'ordered' || kind === 'tracking') {
     choices.dataset.placed = ''
-    action(choices, 'Track order', () => showPanel('orders'), true)
+    action(
+      choices,
+      p?.track || local('Track order', 'ऑर्डर देखें', 'ऑर्डर पहा'),
+      () => showPanel('orders'),
+      true,
+    )
   }
   for (const s of data.suggestions || []) action(choices, s.label, () => chat(s.message, s.label))
   if (choices.childElementCount) entry.append(choices)

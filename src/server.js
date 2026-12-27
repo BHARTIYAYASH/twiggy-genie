@@ -4,6 +4,12 @@ import { z } from 'zod'
 import { database, signup, login, profileSchema, check, Problem, digest } from './db.js'
 import { commerce } from './commerce.js'
 import { orchestrator, tools, handleMcp, withClient } from './protocol.js'
+import { languages, locales, makeTranslator, draftReply, translatedHint } from './translation.js'
+import { understand } from './indic.js'
+import { directCommand } from '../public/phrases.js'
+import { localReply } from './local-replies.js'
+import { makeSpeech, readClip, nativeVoices } from './speech.js'
+import { planTurn, spokenReply } from './conversation.js'
 import { respond, ideas } from './genie.js'
 import { language } from './language.js'
 import { telemetry, subscriptions, rateLimiter } from './runtime.js'
@@ -23,7 +29,11 @@ const staticFiles = new Map(
     '/shortcuts.js': 'text/javascript',
     '/shortcuts.css': 'text/css',
     '/app.js': 'text/javascript',
+    '/languages.js': 'text/javascript',
+    '/phrases.js': 'text/javascript',
     '/voice.js': 'text/javascript',
+    '/capture.js': 'text/javascript',
+    '/recorder.js': 'text/javascript',
     '/app.css': 'text/css',
     '/cards.js': 'text/javascript',
     '/settings.js': 'text/javascript',
@@ -32,7 +42,9 @@ const staticFiles = new Map(
     '/instrument.ttf': 'font/ttf',
     '/instrument-license.txt': 'text/plain',
     '/dish-6.svg': 'image/svg+xml',
-    ...Object.fromEntries([0, 1, 2, 3, 4, 5, 7, 8].map((i) => ['/dish-' + i + '.webp', 'image/webp'])),
+    ...Object.fromEntries(
+      [0, 1, 2, 3, 4, 5, 7, 8].map((i) => ['/dish-' + i + '.webp', 'image/webp']),
+    ),
     '/inter.woff2': 'font/woff2',
     '/genie.svg': 'image/svg+xml',
     '/inter-license.txt': 'text/plain',
@@ -74,6 +86,8 @@ export function app({
   stepMs = Number(process.env.STEP_MS || 15000),
   now,
   interpret = language(),
+  translate = makeTranslator(),
+  speech = makeSpeech(),
   maxStreams = 8,
   opsToken = process.env.GENIE_OPS_TOKEN,
 } = {}) {
@@ -132,7 +146,8 @@ export function app({
         process.env.PUBLIC_ORIGIN,
         ...(process.env.ALLOWED_ORIGINS || '').split(','),
       ].filter(Boolean)
-      if (process.env.RAILWAY_PUBLIC_DOMAIN) allowed.push('https://' + process.env.RAILWAY_PUBLIC_DOMAIN)
+      if (process.env.RAILWAY_PUBLIC_DOMAIN)
+        allowed.push('https://' + process.env.RAILWAY_PUBLIC_DOMAIN)
       if (/^((127\.0\.0\.1|localhost|\[::1\])(:\d+)?)$/.test(host)) allowed.push('http://' + host)
       check(!origin || allowed.includes(origin), 'ORIGIN', 'Origin not allowed.', 403)
       if (get && staticFiles.has(path)) {
@@ -179,7 +194,9 @@ export function app({
         hashing++
         try {
           cookie(
-            register ? await signup(db, profile, email, password) : await login(db, email, password),
+            register
+              ? await signup(db, profile, email, password)
+              : await login(db, email, password),
           )
         } finally {
           hashing--
@@ -202,7 +219,10 @@ export function app({
       if (post) limit('account' + owner, 900)
       if (get && path === '/api/discover') {
         limit('discover' + owner, 60)
-        return json({ ...service.browse(owner), session_tag: sessionTagFor(token, db.profile(owner)) })
+        return json({
+          ...service.browse(owner),
+          session_tag: sessionTagFor(token, db.profile(owner)),
+        })
       }
       // An opaque browser marker binds edits to the profile that was displayed.
       const sessionTag = () => sessionTagFor(token, db.profile(owner))
@@ -227,6 +247,10 @@ export function app({
           status = db.clientKeyStatus(owner)
         return json({
           profile,
+          languageOptions: languages,
+          canTranslate: !!translate,
+          canSpeak: !!speech,
+          nativeVoices,
           storage_scope: digest('local:' + owner).slice(0, 24),
           session_tag: sessionTag(),
           mcp_connected: status.active,
@@ -297,17 +321,56 @@ export function app({
         return json(service.group(owner, action, args))
       }
       if (get && path === '/api/orders') return json({ orders: service.history(owner) })
+      if (post && path === '/api/hear') {
+        check(speech, 'VOICE', 'Sarvam is offline. Use typed chat.', 503)
+        limit('hear' + owner, 20)
+        const locale = z.enum(locales).parse(url.searchParams.get('locale') || 'auto')
+        const clip = await readClip(req)
+        try {
+          return json(await speech.hear(clip, locale))
+        } catch (error) {
+          if (error instanceof Problem) throw error
+          throw new Problem('SPEECH', 'Could not transcribe that recording. Please try again.', 502)
+        }
+      }
       if (get && path === '/api/events') return live.open(owner, token, res, stream, sessionTag)
       if (post && path === '/api/chat') {
         limit('chat' + owner, 60)
-        const { message, voice } = z
-          .strictObject({ message: z.string().trim().min(1).max(1000), voice: z.boolean().optional() })
+        const { message, voice, locale, cloud, natural, deviceVoice } = z
+          .strictObject({
+            message: z.string().trim().min(1).max(1000),
+            voice: z.boolean().optional(),
+            locale: z.enum(locales).optional(),
+            cloud: z.boolean().optional(),
+            natural: z.boolean().optional(),
+            deviceVoice: z.boolean().optional(),
+          })
           .parse(await bodyOf(req))
+        if (natural) {
+          check(speech, 'VOICE', 'Sarvam is offline. Use typed chat.', 503)
+          limit('natural' + owner, 20)
+        }
         check(!busy.has(owner), 'BUSY', 'Wait for the current reply.', 409)
         const key = conversationKey()
         busy.add(owner)
         const send = stream()
         const state = conversations.get(key) || { owner }
+        const input = natural
+          ? { locale: locale && locale !== 'auto' ? locale : state.locale || 'en-IN', local: true }
+          : understand(message, locale, state.locale)
+        const native = ['en-IN', 'hi-IN', 'mr-IN'].includes(input.locale)
+        const direct = natural ? undefined : directCommand(message, input.locale)
+        if (direct) {
+          input.message = direct
+          input.local = true
+        } else if (!native && /[^\x00-\x7F₹’“”]/u.test(message)) input.message = null
+        else if (
+          /[^\p{Script=Latin}\p{Script=Devanagari}]/u.test(message.replace(/[^\p{L}]/gu, ''))
+        )
+          input.message = null
+        const provider =
+          !natural && cloud && locale && Object.hasOwn(languages, locale) ? translate : undefined
+        state.locale = input.locale
         state.time = Date.now()
         conversations.set(key, state)
         const prefix = digest(token) + '/'
@@ -315,35 +378,103 @@ export function app({
         if (previous.length >= 8) clearThread(previous[0])
         try {
           const endpoint = 'http://127.0.0.1:' + server.address().port + '/mcp'
-          const answer = await withClient(
-            endpoint,
-            token,
-            (t) => send('tool', t),
-            (call) =>
-              respond(
-                message,
-                state,
-                db.profile(owner),
-                async (name, args) => {
-                  check(conversations.get(key) === state, 'STALE', 'This conversation has closed.')
-                  return call(name, args)
-                },
-                interpret
-                  ? async (text) => {
-                      send('progress', 'Matching your description to the menu…')
-                      return interpret(text, (info) => {
-                        metrics.inference(info)
-                        send('language', info)
-                      })
-                    }
-                  : undefined,
-                voice,
-              ),
-          )
+          const started = Date.now()
+          let planned
+          if (natural) {
+            send('progress', 'Understanding your request…')
+            planned = await planTurn(speech, message, input.locale, state, service.cart(owner))
+            input.message = planned.command
+            check(
+              conversations.get(key) === state && !res.destroyed,
+              'STALE',
+              'This conversation has closed.',
+            )
+            send('language', { model: 'Sarvam', status: 'conversation', ms: Date.now() - started })
+          } else {
+            delete state.challenge
+            delete state.voiceQuery
+          }
+          if (!input.message) {
+            delete state.preview
+            delete state.second
+            if (!natural) delete state.offered
+            delete state.switch
+          }
+          const answer =
+            planned?.answer ??
+            (!input.message
+              ? provider || !native
+                ? await draftReply(message, input.locale, provider)
+                : {
+                    kind: 'clarify',
+                    text: 'I couldn’t verify every part of that request. What dish and exclusions should I check?',
+                  }
+              : await withClient(
+                  endpoint,
+                  token,
+                  (t) => send('tool', t),
+                  (call) =>
+                    respond(
+                      input.message,
+                      state,
+                      db.profile(owner),
+                      async (name, args) => {
+                        check(
+                          conversations.get(key) === state,
+                          'STALE',
+                          'This conversation has closed.',
+                        )
+                        return call(name, args)
+                      },
+                      interpret && !input.local
+                        ? async (text) => {
+                            send('progress', 'Matching your description to the menu…')
+                            return interpret(text, (info) => {
+                              metrics.inference(info)
+                              send('language', info)
+                            })
+                          }
+                        : undefined,
+                      natural || voice || !!direct?.startsWith('yes '),
+                    ),
+                ))
           // Tool events and model progress arrive while work is in flight.
           // Only authoritative, checked copy goes into the final text stream.
-          send('delta', answer.text)
-          send('done', { ...answer, cart: service.cart(owner), orders: service.history(owner) })
+          const hint =
+            !native || answer.draft ? await translatedHint(answer, input.locale, provider) : null
+          if (provider && (!input.message || !native))
+            send('language', {
+              model: 'Sarvam',
+              status: hint || answer.draft ? 'translation aid' : 'English fallback',
+              ms: Date.now() - started,
+            })
+          const cart = service.cart(owner)
+          const speechResult = natural
+            ? await spokenReply(
+                planned.answer ? { ...answer, safePrompt: answer.text } : answer,
+                cart,
+                state,
+                input.locale,
+                speech,
+                translate,
+                deviceVoice,
+                voice,
+              )
+            : null
+          const text =
+            speechResult?.text ??
+            (answer.draft
+              ? [hint, answer.text].filter(Boolean).join(' ')
+              : localReply(answer, cart, input, hint))
+          send('delta', text)
+          send('done', {
+            ...answer,
+            ...speechResult,
+            text,
+            locale: input.locale,
+            cart,
+            orders: service.history(owner),
+          })
         } catch (error) {
           if (!(error instanceof Problem)) console.error('Chat failed', requestId, error.name)
           send('error', {
@@ -362,7 +493,7 @@ export function app({
       if (post && Object.hasOwn(tools, name)) {
         const args = await bodyOf(req)
         requireCurrent()
-        return json(orchestrator(observed,owner)(name,args))
+        return json(orchestrator(observed, owner)(name, args))
       }
       throw new Problem('NOT_FOUND', 'Unknown endpoint.', 404)
     } catch (e) {
@@ -372,7 +503,10 @@ export function app({
       }
       if (e instanceof z.ZodError)
         return json(
-          { code: 'INPUT', message: e.issues.map((i) => i.path.join('.') + ' ' + i.message).join(', ') },
+          {
+            code: 'INPUT',
+            message: e.issues.map((i) => i.path.join('.') + ' ' + i.message).join(', '),
+          },
           400,
         )
       if (e instanceof Problem) {

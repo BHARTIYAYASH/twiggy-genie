@@ -86,7 +86,8 @@ try {
     await page.close()
     const { discoverChecks } = await import('./discover-browser.mjs')
     const { moneyChecks } = await import('./money-browser.mjs')
-    for (const task of [planChecks, discoverChecks, moneyChecks]) {
+    const { languageChecks } = await import('./languages-browser.mjs')
+    for (const task of [languageChecks, planChecks, discoverChecks, moneyChecks]) {
       const fresh = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
       fresh.on('pageerror', (e) => errors.push(e.message))
       fresh.on('response', (r) => {

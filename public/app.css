@@ -1521,7 +1521,7 @@ body:has(dialog[open]) {
   font-size: 14px;
   color: var(--muted);
 }
-#speechMenu > button {
+#nativeStart, #speechMenu > button {
   width: 100%;
   margin-top: 8px;
 }
@@ -1542,7 +1542,7 @@ body:has(dialog[open]) {
   border-radius: 50%;
   flex: none;
 }
-#talkBar[data-mode="listening"] .pulse {
+#talkBar[data-mode='listening'] .pulse {
   background: var(--lime);
   box-shadow: 0 0 0 5px #cafa8826;
 }
@@ -1555,4 +1555,103 @@ body:has(dialog[open]) {
   color: var(--forest);
   background: white;
   margin-left: auto;
+}
+
+#languageButton {
+  color: var(--forest);
+  background: var(--soft);
+  padding-inline: 10px;
+  font-weight: 700;
+}
+#languagePicker p,
+#naturalRow, #consentRow {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 10px 0 14px;
+}
+.localChoices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.localChoices button,
+#translationLanguage {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.localChoices [aria-pressed='true'] {
+  background: var(--forest);
+  color: white;
+}
+#languagePicker section {
+  margin-top: 20px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+#translationLanguage {
+  width: 100%;
+  font: inherit;
+  min-height: 46px;
+  padding: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+#useSarvam {
+  width: 100%;
+}
+#consentRow {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+}
+#naturalRow input, #consentRow input {
+  min-width: 19px;
+  height: 19px;
+  accent-color: var(--forest);
+}
+#welcome[lang]:not([lang='en-IN']) h1 {
+  font:
+    700 clamp(28px, 4vw, 46px)/1.45 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+}
+.reply[lang]:not([lang='en-IN']) {
+  line-height: 1.7;
+}
+#naturalRow[hidden], #consentRow[hidden] {
+  display: none;
+}
+#nativePanel {
+  padding: 0 0 14px;
+  border-bottom: 1px solid var(--line);
+}
+#nativeLocale {
+  font-weight: 650;
+}
+#speechMenu, #languagePicker {
+  max-height: 90dvh;
+  overflow: auto;
+}
+@media (max-width: 940px) {
+  .actions #prefs span {
+    display: none;
+  }
+}
+@media (max-width: 740px) {
+  .actions #prefs span {
+    display: inline;
+  }
+}
+@media (max-width: 410px) {
+  .actions #prefs span {
+    display: none;
+  }
+  .actions {
+    gap: 5px;
+  }
+}
+@media (min-width: 741px) {
+  .actions {
+    flex-wrap: wrap;
+  }
 }

@@ -210,7 +210,8 @@ function menuReason(city, query, risks) {
     const venue = restaurants.get(dish.restaurant_id)
     if (!venue.is_open || venue.city !== city) continue
     if (query.restaurant_id && venue.id !== query.restaurant_id) continue
-    if (query.cuisine && !venue.cuisine.toLowerCase().includes(query.cuisine.toLowerCase())) continue
+    if (query.cuisine && !venue.cuisine.toLowerCase().includes(query.cuisine.toLowerCase()))
+      continue
     if (query.query && !dish.name.toLowerCase().includes(query.query.toLowerCase())) continue
     listed.push(dish)
   }
@@ -240,7 +241,12 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
     const count = edit.quantity
     const detail =
       count > 1
-        ? count + ' portions start at ' + rupees(minimum * count) + ' (' + rupees(minimum) + ' each).'
+        ? count +
+          ' portions start at ' +
+          rupees(minimum * count) +
+          ' (' +
+          rupees(minimum) +
+          ' each).'
         : 'The lowest matching price is ' + rupees(minimum) + '.'
     const response = { ...refuse(lead + ' ' + budget + '. ' + detail + excluded), suggestions }
     if (count > 1 && minimum <= left) {
@@ -284,7 +290,19 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
         (edit.quantity > 1 ? ' for ' + edit.quantity + ' portions.' : '.')
       return alternativeOffer(state, call, alternatives, edit, filters, response)
     }
-    if (req.cap !== undefined && edit.quantity === 1 && !cart.items.length) {
+    if (edit.quantity > 1 && !cart.items.length && left > 0) {
+      const smaller = await call('search_restaurants', { ...other, max_price: left })
+      const from = Math.min(...smaller.restaurants.map((r) => r.min_price))
+      if (Number.isFinite(from) && from > 0) {
+        const count = Math.floor(left / from)
+        response.text +=
+          ' Other dishes start at ' +
+          rupees(from) +
+          ' each, so this budget covers at most ' +
+          count +
+          (count === 1 ? ' portion.' : ' portions.')
+      }
+    } else if (req.cap !== undefined && edit.quantity === 1 && !cart.items.length) {
       const open = await call('search_restaurants', { ...other, max_price: p.budget })
       const from = Math.min(...open.restaurants.map((r) => r.min_price))
       if (Number.isFinite(from)) response.text += ' Other dishes start at ' + rupees(from) + '.'
@@ -352,7 +370,10 @@ async function turn(message, state, p, call, interpret, voice) {
     }
   }
   if (/^(no|no thanks|stop|nah|nahi|cancel)[.! ]*$/.test(text))
-    return { kind: 'paused', text: 'I haven’t placed anything. You can edit your cart or clear it.' }
+    return {
+      kind: 'paused',
+      text: 'I haven’t placed anything. You can edit your cart or clear it.',
+    }
   if (/\b(track|status|where is|kahan hai|cancel (my |the )?(last )?order)\b/.test(text)) {
     const current = await call('track_order')
     const order = /^(please )?cancel (my |the )?(last )?order( please)?[.! ]*$/.test(text)
@@ -373,7 +394,10 @@ async function turn(message, state, p, call, interpret, voice) {
     const matches = await call('search_restaurants', query)
     if (!matches.restaurants.length)
       return refuse('Those dishes are no longer available. I kept your cart.')
-    const empty = await call('add_to_cart', { operation: 'clear', expected_revision: cart.revision })
+    const empty = await call('add_to_cart', {
+      operation: 'clear',
+      expected_revision: cart.revision,
+    })
     delete state.filters
     return offer(state, matches, { ...edit, expected_revision: empty.revision }, filters, {
       kind: 'options',
@@ -404,7 +428,9 @@ async function turn(message, state, p, call, interpret, voice) {
     return preview(state, await call('preview_order'))
   }
   if (/^(review|preview|refresh preview|check ?out|show (my )?cart|cart)\b/.test(text))
-    return ask('Please make any changes first, then ask to review your cart. Which item should I check?')
+    return ask(
+      'Please make any changes first, then ask to review your cart. Which item should I check?',
+    )
   const selection = text.match(/^(?:choose|select|pick) (d\d{4})$/i)
   const ordinal = optionIndex(text)
   if (selection || ordinal >= 0) {
@@ -426,7 +452,9 @@ async function turn(message, state, p, call, interpret, voice) {
       text,
     )
   )
-    return ask('I won’t repeat an order with changed requirements. Which dish should I check again?')
+    return ask(
+      'I won’t repeat an order with changed requirements. Which dish should I check again?',
+    )
   if (usual) {
     if (cart.items.length)
       return ask('Your cart already has food. Would you like to clear it before reordering?')
@@ -446,9 +474,8 @@ async function turn(message, state, p, call, interpret, voice) {
     return preview(state, await call('preview_order'), 'Your usual is ')
   }
   const req = parse(message)
-  const change = /^(make (it|that)|change quantity|set quantity|double it|remove|delete|do kar do)/.test(
-    text,
-  )
+  const change =
+    /^(make (it|that)|change quantity|set quantity|double it|remove|delete|do kar do)/.test(text)
   if (req.unverified)
     return refuse(
       'I can’t verify every restriction from these menus. Which ingredients should I exclude?',
@@ -468,13 +495,15 @@ async function turn(message, state, p, call, interpret, voice) {
   if (filters.max_eta_minutes !== undefined && !Number.isSafeInteger(filters.max_eta_minutes))
     return ask('How many minutes do you have for delivery?')
   const costLimit = Math.min(p.budget, cart.budget, cap ?? Infinity)
-  if (costLimit < 1) return refuse('I can’t find an item at that price. What budget should I check?')
+  if (costLimit < 1)
+    return refuse('I can’t find an item at that price. What budget should I check?')
   const implicit =
     /\b(it|that|this|everything|quantity|do kar do)\b/.test(text) ||
     /^(less spicy|milder|kam spicy)$/.test(text)
   const subject = swap ? text.split(/ for | with | to /)[0] : text
   const byName = cart.items.filter(
-    (i) => subject.includes(i.id.toLowerCase()) || subject.includes(i.name.toLowerCase().split(' (')[0]),
+    (i) =>
+      subject.includes(i.id.toLowerCase()) || subject.includes(i.name.toLowerCase().split(' (')[0]),
   )
   const matches = byName.length
     ? byName
@@ -539,7 +568,10 @@ async function turn(message, state, p, call, interpret, voice) {
   query.diet = diets.find((d) => d === state.filters?.diet || d === filters.diet)
   if (state.filters?.exclude_allergens || filters.exclude_allergens)
     query.exclude_allergens = [
-      ...new Set([...(state.filters?.exclude_allergens || []), ...(filters.exclude_allergens || [])]),
+      ...new Set([
+        ...(state.filters?.exclude_allergens || []),
+        ...(filters.exclude_allergens || []),
+      ]),
     ]
   if (swap && /less spicy|milder|kam spicy/.test(text)) {
     delete query.min_spice
@@ -561,7 +593,8 @@ async function turn(message, state, p, call, interpret, voice) {
     expected_revision: cart.revision,
   }
   const locked = cart.items.length > (swap ? 1 : 0)
-  const otherVenue = locked && query.restaurant_id && query.restaurant_id !== cart.items[0].restaurant_id
+  const otherVenue =
+    locked && query.restaurant_id && query.restaurant_id !== cart.items[0].restaurant_id
   const fresh = { ...query, max_price: Math.floor(costLimit / quantity) }
   if (locked) query.restaurant_id = cart.items[0].restaurant_id
   query.max_price = Math.max(0, Math.floor(left / quantity))

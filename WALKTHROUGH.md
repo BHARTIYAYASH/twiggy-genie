@@ -1,5 +1,39 @@
 # Five-minute walkthrough
 
+## Talk naturally
+
+Open the microphone and select **Start Sarvam conversation**. For a Marathi demo,
+choose Marathi first or leave detection on Auto. In a vegetarian Bengaluru profile
+with ₹1,000 available, try “मला दोन डोसे हवे आहेत.” Listen to the suggestions. Ask
+“सगळ्यात लवकर कोणता येईल?” and choose a dish in your own words. Review the current
+cart and address. Say the full amount followed by the displayed three-digit code only
+if you want to place the simulated order. High-value orders require a new code.
+Ask about delivery, then tap Stop. There is no charge for food.
+
+Sarvam processes short recordings and conversation data. Avoid personal information.
+The app pauses recording during playback. Browser permission and HTTPS or localhost
+are required. If playback fails, review the visible chat before retrying.
+
+## Multilingual demonstration
+
+Start with an empty Bengaluru vegetarian cart and a ₹1,000 limit. Choose Tamil from the
+language menu and select **Use language**. Type these phrases or use **Start conversation**
+if the browser has Tamil speech support.
+
+| Action | Phrase | Expected result |
+|---|---|---|
+| Browse | உணவுப் பட்டியல் | A list of dishes with prices |
+| Compare | எது மலிவானது? | Cheapest among those options |
+| Choose | விருப்பம் ௧ | The first dish and its quote |
+| Edit | எண்ணிக்கை ௨ | A new quote for two |
+| Check | மொத்தம் | The same total and expiry |
+| Approve | ஆர்டரை உறுதி செய் followed by the total in digits | A simulated order only when the amount matches |
+| Track | ஆர்டர் நிலை | Status of that order |
+
+Try the old total first. It must leave the order unplaced. To test translation, enable
+Sarvam in the language menu and ask “எனக்கு இரண்டு தோசைகள் வேண்டும்.” Genie offers a draft
+for review. This step consumes provider credits and never submits the draft on its own.
+
 ## 1. Start with a constraint
 
 Select Bengaluru, vegetarian, peanut exclusion, ₹500. Ask “Order something spicy under ₹300 in 30 minutes, no peanuts.” Expand the trace and compare the dish, quantity, ETA and total with the cart. No order exists yet. “Make it two” must still respect the original total limit.

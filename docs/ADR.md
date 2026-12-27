@@ -14,3 +14,37 @@ Keep the source benchmark immutable. Add positive controls for the six blocked b
 
 ## 2026-12-27 · 05 · Accepted · Opt-in speech turns and read-only comparisons
 Browser speech avoids another server model on the trial instance. The tradeoffs are limited support, possible third-party audio processing and recognition errors. Conversation checks are server-side for voice-tagged requests. This tag is a UX safeguard, not authentication. The existing commerce gate applies across all clients. Only compare the options on offer. Do not extend a quote when answering questions. Disable the start control to withdraw speech while retaining typed chat.
+
+## 2026-12-27 · 06 · Local commands and opt-in translation
+
+Keep exact phrases in one shared table. Match the entire turn before mapping it to
+existing chat operations. This limits free-form input but preserves the meaning of
+approvals, the quoted amount and the distinct second confirmation. Never accept an
+automatic translation as a tool call. See [the language specification](multilingual-spec.md).
+
+Use the Sarvam SDK for the live diagnostic. The app's translation adapter uses the same
+model over HTTPS with a bounded response, disabled redirects, a 3.5-second timeout and
+no automatic retries. Only fixed English guidance is cached. Each process limits requests
+to three in flight and 10,000 input characters per UTC day by default. Set
+`SARVAM_DAILY_CHARS` to adjust it. Restarting resets the counter. Use provider limits for
+a deployment-wide ceiling. Revoke consent by selecting a local mode or reloading.
+Remove the key to disable the provider. Redeploy the previous application revision to
+roll back the phrase controls. No database migration is required.
+
+## 2026-12-27 · 07 · Opt-in Sarvam voice sessions
+
+Short 16 kHz mono PCM turns allow bounded admission before any paid request. The browser
+ends a turn on silence and disables the track during processing and playback. Stop and
+page hide release capture. The service keeps audio in memory. Sarvam receives audio,
+transcripts, dish context and reply text. Review its retention terms before using real data.
+Stored addresses stay out of generated speech.
+
+The planner returns validated intent data. It can search, compare, choose a displayed
+option, adjust a quantity, review or track through the existing authenticated MCP path.
+Ordering needs the original transcript with the exact amount and current challenge or
+deliberate manual approval. A challenge expires with its quote. Cancellation uses Orders.
+Calls are bounded to 20 recordings and 20 natural turns per account per minute, six
+simultaneous provider calls and SARVAM_DAILY_CALLS (default 600) per UTC day per process
+for speech and planning. Translation has its own budget. Provider failures return a
+clarification or text fallback. No automatic retries for purchases or paid requests.
+Set SARVAM_DAILY_CALLS to zero for fallback or revert GENIE_COMMIT and redeploy.

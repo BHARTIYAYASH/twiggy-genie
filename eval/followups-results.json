@@ -14,7 +14,7 @@
       "dialogue": [
         {
           "message": "order 10 paneer biryanis for the office",
-          "response": "I couldn’t find paneer biryani in Pune. No open menu there lists it. For 10 portions, ₹400 allows up to ₹40 per portion. What other dish would you like?",
+          "response": "I couldn’t find paneer biryani in Pune. No open menu there lists it. For 10 portions, ₹400 allows up to ₹40 per portion. Other dishes start at ₹92 each, so this budget covers at most 4 portions. What other dish would you like?",
           "cart_total": 0,
           "orders": 0
         },

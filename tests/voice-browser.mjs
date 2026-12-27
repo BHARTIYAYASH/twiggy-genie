@@ -17,6 +17,7 @@ export async function voiceChecks(page, base) {
         cancel() {},
         speak(u) {
           window.lastSpoken = u.text
+          window.lastVoice = u.lang
           queueMicrotask(() => u.onend?.())
         },
       },
@@ -60,4 +61,12 @@ export async function voiceChecks(page, base) {
   await page.evaluate(() => window.activeMic.onerror({ error: 'not-allowed' }))
   await page.waitForSelector('#talkBar', { state: 'hidden' })
   assert.ok(await page.isEnabled('#prompt'))
+  await page.click('#languageButton')
+  await page.click('[data-locale="mr-IN"]')
+  await start()
+  assert.equal(await page.evaluate(() => window.activeMic.lang), 'mr-IN')
+  await hear('मला जेवण दाखवा')
+  assert.equal(await page.evaluate(() => window.lastVoice), 'mr-IN')
+  await page.evaluate(() => window.activeMic.onresult({ results: [[{ transcript: 'ऐकणे थांबवा' }]] }))
+  await page.waitForSelector('#talkBar', { state: 'hidden' })
 }

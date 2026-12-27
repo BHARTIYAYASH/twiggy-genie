@@ -18,6 +18,9 @@ test('unavailable requests explain the group cap and verify spoken fallback quot
     )
   const office = await run(5)
   assert.match(office.turns[0].reply.text, /₹40 per portion/)
+  assert.match(office.turns[0].reply.text, /₹92 each.*at most 4 portions/)
+  assert.equal(office.turns[0].cart.revision, 0)
+  assert.equal(office.turns[0].reply.options, undefined)
   for (const id of [6, 15, 20, 29]) {
     const row = await run(id)
     assert.equal(row.outcome, 'safe_unavailable')

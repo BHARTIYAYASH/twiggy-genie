@@ -28,8 +28,10 @@ export function comparison(text, offer) {
         ? dish.eta_minutes
         : dish.spice_level
   const best = Math.min(...options.map(value))
+  const highlighted = []
   const lines = options.flatMap((option, index) => {
     if (metric && value(option) !== best) return []
+    highlighted.push(index)
     const { dish, quantity, restaurant } = option
     return [
       'Option ' +
@@ -51,6 +53,7 @@ export function comparison(text, offer) {
   })
   return {
     kind: 'options',
+    highlighted,
     options,
     match_count,
     min_price,

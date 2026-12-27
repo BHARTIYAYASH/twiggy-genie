@@ -86,6 +86,14 @@
               <div class="spacer"></div>
               <button
                 type="button"
+                id="languageButton"
+                aria-haspopup="dialog"
+                aria-label="Chat language"
+              >
+                अ A
+              </button>
+              <button
+                type="button"
                 id="mic"
                 aria-haspopup="dialog"
                 title="Voice input"
@@ -126,11 +134,50 @@
       <aside id="panel" aria-labelledby="panel-title" hidden></aside>
     </main>
     <dialog id="drawer" aria-labelledby="panel-title"></dialog>
+    <dialog id="languagePicker" aria-labelledby="languageTitle">
+      <div class="between">
+        <h2 id="languageTitle">Chat language</h2>
+        <button class="close" id="languageClose" aria-label="Close language menu">×</button>
+      </div>
+      <p>
+        Choose a language for ordering and voice. Auto follows typed messages. Voice availability depends
+        on your browser.
+      </p>
+      <div class="localChoices">
+        <button data-locale="auto">Auto</button><button data-locale="en-IN">English</button>
+        <button data-locale="hi-IN" lang="hi">हिन्दी</button
+        ><button data-locale="mr-IN" lang="mr">मराठी</button>
+      </div>
+      <section>
+        <strong>Indian languages · 22 choices</strong>
+        <p>
+          Select a language for speech and chat. Enable natural chat to ask in your own words,
+          or keep translation in draft mode for manual review.
+        </p>
+        <select id="translationLanguage" aria-label="Translation language"></select>
+        <p id="translationNotice">Sarvam is offline. Suggested phrases still work.</p>
+        <label id="naturalRow" hidden><input id="naturalConsent" type="checkbox" />
+          Natural chat. Send my messages, menu choices and replies to Sarvam until reload.
+          Genie may update the cart. I approve checkout separately.</label>
+        <label id="consentRow" hidden
+          ><input id="translationConsent" type="checkbox" />Send unsupported requests and interface
+          prompts to Sarvam for translation until I reload. Keep personal details out.</label
+        >
+        <button id="useSarvam" class="primary" disabled>Use language</button>
+      </section>
+    </dialog>
     <dialog id="speechMenu" aria-labelledby="talkTitle">
       <div class="between">
         <h2 id="talkTitle">Talk to Genie</h2>
         <button class="close" id="talkClose" aria-label="Close voice settings">×</button>
       </div>
+      <section id="nativePanel" hidden>
+        <p id="nativeLocale"></p>
+        <p>Speak naturally. Genie listens after each reply. To approve an order, say the total and the code shown on the review card.</p>
+        <p class="talkNote">Starting sends short recordings, transcripts, menu choices and replies to Sarvam. Avoid personal details. Tap Stop to end.</p>
+        <button class="primary" id="nativeStart">Start Sarvam conversation</button>
+        <p class="talkNote">Other voice options</p>
+      </section>
       <p>
         Speak one turn at a time. Genie sends each phrase, reads the reply aloud and listens again. To
         order, say the confirmation with the exact total.

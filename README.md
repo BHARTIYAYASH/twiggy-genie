@@ -24,6 +24,30 @@ npm ci --ignore-scripts
 npm start
 ```
 
+### Multilingual orders
+
+Tap the microphone and choose **Start Sarvam conversation**. Speak normally, then pause.
+Automatic detection covers 22 Indian languages and English. To fix the language, choose
+it in the chat language menu. Choose **Natural chat** there for free-form typed turns.
+Try a food request, ask which option costs less, choose a dish, change the quantity
+and review the total. [See the full walkthrough](WALKTHROUGH.md).
+
+Saaras v4 transcribes audio. Sarvam 105B Conversations suggests a limited set of intents.
+Bulbul v4 Flash reads replies in Bengali, English, Gujarati, Hindi, Kannada, Malayalam,
+Marathi, Odia, Punjabi, Tamil and Telugu. Other locales use an installed local voice or
+English audio alongside translated text. With no key, English, Hindi and Marathi support
+local food requests and the other languages retain fixed ordering phrases.
+
+For optional Sarvam translation, set `SARVAM_API_KEY` in the ignored local `.env` or the
+service environment. Restart Genie. Run `npm run sarvam` for one live Marathi-to-English
+SDK request using `sarvam-translate:v1`. This uses provider credits. In chat, enable the
+Sarvam checkbox to translate unfamiliar requests and guidance. Check the English draft
+before sending it. Keep contact details, addresses and sensitive information out of chat.
+The consent setting resets on reload. Remove the key and restart to disable cloud translation
+and speech. Set SARVAM_DAILY_CALLS=0 to disable conversations while keeping draft translation.
+The opt-in live check `node --env-file-if-exists=.env tests/public-sarvam.mjs` uses credits
+and a disposable simulated account. Set TARGET_PUBLIC_URL to test a deployed server.
+
 Open [localhost:3000](http://127.0.0.1:3000/). The first launch creates a local SQLite database. No API key or separate database process is required. The server loads the [supplied JSON](data/) at startup. The [original archive](https://d2ufls9ug2ki79.cloudfront.net/uploaded/1797832421911-twiggy_genie_v1.zip) contains equivalent CSV files.
 
 ```sh

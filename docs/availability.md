@@ -11,6 +11,11 @@ The inventory join is restaurant_id → id. The independent scorer filters the c
 | 20 and 34 | No dessert menus or dessert dishes in Mumbai or Hyderabad | Bengaluru and Delhi respectively, same strict ₹150 and tree nut exclusion |
 
 ## Decisions and acceptance
+For an empty cart with no affordable group alternative, use one additional read-only
+search to explain the lowest per-serving price and the maximum affordable quantity.
+Keep the original group size and exclusions. A suggestion to reduce the group size
+must never change the order or count as a match. Check the Pune case against menu prices.
+
 Do not add inventory, guess that two restaurants are identical, alter the supplied scorer or switch a user's location. For a failed search, verify the first alternative against get_menu and speak its total and restaurant. Never add it without an explicit selection. Explain group affordability using remaining funds. Keep calls bounded and measure their cost. Test a stale menu and preserve the revision lock at selection.
 
 Run controls in separate fresh accounts, with modified inputs printed. Require clean first turns on original accounts, then prove each blocked behavior with real inventory. The controls cannot raise the original exact score. No synthetic scoring credit for a failed search or automatic substitution.

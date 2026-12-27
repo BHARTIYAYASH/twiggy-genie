@@ -1,3 +1,4 @@
+import { languagePicker, browserLocale } from './languages.js'
 import { setupVoice } from './voice.js'
 import { applyPrefs, assistPrefs } from './shortcuts.js'
 import { icon } from './icons.js'
@@ -36,6 +37,7 @@ let me,
   follow = true,
   thread = crypto.randomUUID(),
   offset = 0
+const language = languagePicker(() => me)
 const ui = settings({ getMe: () => me, api, toast, sync, icon, escape, fmt })
 let moneyPanel, planner, explore
 const helpers = { getMe: () => me, api, toast, icon, escape, fmt }
@@ -95,18 +97,20 @@ function confirmAction(title, copy, action) {
   d.showModal()
   return new Promise((resolve) => (d.onclose = () => resolve(d.returnValue === 'yes')))
 }
-async function request(route, body) {
+async function request(route, body, signal) {
   let r
+  const audio = body instanceof ArrayBuffer
+  const timeout = AbortSignal.timeout(route === 'chat' ? 45000 : 30000)
   try {
     r = await fetch('/api/' + route, {
       method: body ? 'POST' : 'GET',
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': audio ? 'audio/wav' : 'application/json',
         'X-Genie-Chat': thread,
         ...(body && me?.session_tag ? { 'X-Genie-Session': me.session_tag } : {}),
       },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(30000),
+      body: audio ? body : JSON.stringify(body),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
     })
   } catch {
     throw Error('Connection interrupted. Check your cart and orders before trying again.')
@@ -114,9 +118,12 @@ async function request(route, body) {
   if (!r.ok) {
     const info = await r.json().catch(() => null)
     if (info?.code === 'CHANGED_SESSION') location.reload()
-    throw Object.assign(Error(info?.message || 'Genie is temporarily unavailable. Try again shortly.'), {
-      status: r.status,
-    })
+    throw Object.assign(
+      Error(info?.message || 'Genie is temporarily unavailable. Try again shortly.'),
+      {
+        status: r.status,
+      },
+    )
   }
   return r
 }
@@ -171,6 +178,7 @@ function preferences() {
   $('#onboard').hidden = !!me.email || localStorage.getItem('genie-setup') === 'done'
   $('#account').innerHTML = me.email ? escape(me.email[0].toUpperCase()) : icon('user')
   $('#account').title = me.email || 'Guest · Sign in or connect an assistant'
+  language.apply()
   $('#send').disabled = working
   relocate()
 }
@@ -213,7 +221,9 @@ function suggestions() {
     idea.title =
       (order ? order.items.map((i) => i.quantity + ' × ' + i.name).join(', ') : d.name) +
       ' · ' +
-      (d.allergens.length ? 'Contains ' + d.allergens.map(readable).join(', ') : 'No listed allergens') +
+      (d.allergens.length
+        ? 'Contains ' + d.allergens.map(readable).join(', ')
+        : 'No listed allergens') +
       ' · Illustrative image'
     idea.onclick = () => chat(message)
     target.append(idea)
@@ -230,7 +240,10 @@ function showPanel(next) {
   if (next && !mode) opener = document.activeElement
   mode = next
   for (const id of ['orders', 'bag'])
-    $('#' + id).setAttribute('aria-expanded', String(mode === (id === 'orders' ? 'orders' : 'cart')))
+    $('#' + id).setAttribute(
+      'aria-expanded',
+      String(mode === (id === 'orders' ? 'orders' : 'cart')),
+    )
   panel.hidden = !mode
   if (!mode) {
     drawer.close()
@@ -419,7 +432,8 @@ function drawPanel() {
       : '<div class="panel-scroll"><button id="insights" class="secondary wide">Spending & receipts</button><p class="sim">Simulated delivery · ' +
         (me.orders.length ? 'One stage every ' + me.orders[0].step_ms / 1000 + ' seconds. ' : '') +
         'ETAs describe the trip in real time.</p>' +
-        (me.orders.map(orderCard).join('') || '<div class="empty">Your orders will appear here.</div>') +
+        (me.orders.map(orderCard).join('') ||
+          '<div class="empty">Your orders will appear here.</div>') +
         '</div>')
   $('#panel .close').onclick = () => showPanel(null)
   panel.querySelectorAll('button:not(.close)').forEach((btn) => {
@@ -480,7 +494,11 @@ panel.addEventListener('click', async (e) => {
     action = { operation: 'clear' }
   if (btn.id === 'resetCap') action = { operation: 'reset_budget' }
   if (repeat) action = { operation: 'repeat', order_id: repeat }
-  if (action && (await mutate('add_to_cart', { ...action, expected_revision: c.revision })) && repeat)
+  if (
+    action &&
+    (await mutate('add_to_cart', { ...action, expected_revision: c.revision })) &&
+    repeat
+  )
     chat('Review cart', 'Review my repeat order')
 })
 async function mutate(route, args) {
@@ -527,6 +545,7 @@ function update({ cart, orders, session_tag }) {
 }
 function busy(value) {
   working = value
+  $('#languageButton').disabled = value
   $('#send').disabled = value
   $('#home').disabled = value
   messages.setAttribute('aria-busy', String(value))
@@ -553,11 +572,11 @@ function scroll() {
 messages.onscroll = () => {
   follow = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80
 }
-function speak(text) {
+function speak(text, locale = 'en-IN') {
   if (!window.speechSynthesis) return toast('Read aloud is unavailable in this browser.')
   speechSynthesis.cancel()
   const utterance = new SpeechSynthesisUtterance(text)
-  utterance.lang = 'en-IN'
+  utterance.lang = browserLocale(locale || 'en-IN')
   utterance.rate = assistPrefs().speed
   speechSynthesis.speak(utterance)
 }
@@ -571,7 +590,7 @@ const progress = {
   track_order: 'Checking delivery…',
   cancel_order: 'Checking cancellation…',
 }
-async function chat(text, label = text, spoken = false) {
+async function chat(text, label = text, spoken = false, natural, signal) {
   if (!spoken) conversation.stop()
   let answer
   if (working || !text.trim() || !me) return
@@ -591,10 +610,10 @@ async function chat(text, label = text, spoken = false) {
   const reply = entry.querySelector('.reply'),
     trace = entry.querySelector('.trace'),
     status = entry.querySelector('.progress')
-  entry.querySelector('.listen').onclick = () => speak(reply.textContent)
+  entry.querySelector('.listen').onclick = () => speak(reply.textContent, reply.lang)
   messages.append(user, entry)
   prompt.value = ''
-  prompt.placeholder = 'Ask for a change or another dish…'
+  prompt.placeholder = language.followUp()
   resize()
   follow = true
   scroll()
@@ -602,7 +621,11 @@ async function chat(text, label = text, spoken = false) {
     complete = false,
     ms = 0
   try {
-    const r = await request('chat', { message: text, voice: spoken })
+    const r = await request(
+      'chat',
+      { message: text, voice: spoken, ...language.current(), ...natural },
+      signal,
+    )
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
     let buf = ''
     for (;;) {
@@ -636,22 +659,37 @@ async function chat(text, label = text, spoken = false) {
         if (type === 'event: delta') reply.textContent += data
         if (type === 'event: done') {
           complete = true
+          reply.lang = browserLocale(data.locale || 'en-IN')
+          reply.dir = 'auto'
           reply.textContent = data.text
           update(data)
           if (data.cart.revision === me.cart.revision) {
             answer = data
             if (count) trace.before(safety(data, me.profile))
             renderChat(data, entry, chat, showPanel)
+            if (data.draft) {
+              const edit = document.createElement('button')
+              edit.className = 'secondary'
+              edit.textContent = 'Review English draft'
+              edit.onclick = () => {
+                if (prompt.value.trim()) return toast('Finish your current draft first.')
+                prompt.value = data.draft
+                resize()
+                prompt.focus()
+              }
+              entry.append(edit)
+            }
             if (!narrow.matches && ['preview', 'second', 'ordered'].includes(data.kind))
               showPanel(data.kind === 'ordered' ? 'orders' : 'cart')
           } else reply.textContent = 'Your cart changed. Review it again before confirming.'
-          if (!spoken && (voice || assistPrefs().read)) speak(reply.textContent)
+          if (!spoken && (voice || assistPrefs().read)) speak(reply.textContent, reply.lang)
         }
         if (type === 'event: error') throw Error(data.message)
         scroll()
       }
     }
-    if (!complete) throw Error('Connection interrupted. Check your cart and orders before trying again.')
+    if (!complete)
+      throw Error('Connection interrupted. Check your cart and orders before trying again.')
     return answer
   } catch (e) {
     reply.textContent = e.message
@@ -692,12 +730,12 @@ prompt.oninput = () => {
 }
 $('#composer').onsubmit = (e) => {
   e.preventDefault()
-  chat(prompt.value)
+  chat(prompt.value, prompt.value, false, language.typed())
 }
 prompt.onkeydown = (e) => {
   if (e.key === 'Enter' && assistPrefs().enter && !e.shiftKey && !e.isComposing) {
     e.preventDefault()
-    chat(prompt.value)
+    chat(prompt.value, prompt.value, false, language.typed())
   }
 }
 async function reset() {
@@ -738,7 +776,8 @@ $('#bag').onclick = () => me && showPanel(mode === 'cart' ? null : 'cart')
 $('#account').onclick = () => me && ui.account()
 $('#prefs').onclick = () => me && ui.profile()
 for (const name of ['location', 'diet', 'allergens', 'budget'])
-  $('#' + name).onclick = (e) => me && ui.quick(name === 'location' ? 'city' : name, e.currentTarget)
+  $('#' + name).onclick = (e) =>
+    me && ui.quick(name === 'location' ? 'city' : name, e.currentTarget)
 $('#onboard .accept').onclick = () => {
   localStorage.setItem('genie-setup', 'done')
   $('#onboard').hidden = true
@@ -746,9 +785,17 @@ $('#onboard .accept').onclick = () => {
 $('#onboard .change').onclick = () => ui.profile()
 const conversation = setupVoice({
   ready: () => !!me && !working && !prompt.value.trim(),
-  send: (text) => chat(text, text, true),
+  send: (text, natural, signal) => chat(text, text, true, natural, signal),
+  voiceInfo: () => me,
+  hear: async (wav, locale, signal) =>
+    (await request('hear?locale=' + encodeURIComponent(locale), wav, signal)).json(),
   toast,
-  prefs: assistPrefs,
+  prefs: () => {
+    const { locale } = language.current()
+    const prefs = assistPrefs()
+    if (locale !== 'auto') prefs.speech = browserLocale(locale)
+    return { ...prefs, chatLocale: locale }
+  },
   draft: (text) => {
     prompt.value = text
     resize()
@@ -759,6 +806,7 @@ const conversation = setupVoice({
 })
 async function sync() {
   conversation.stop()
+  language.resetCloud()
   source?.close()
   window.speechSynthesis?.cancel()
   moneyPanel = planner = explore = undefined
