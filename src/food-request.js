@@ -187,6 +187,7 @@ export function parse(message) {
   const { food, exclude, unverified } = exclusions(text)
   text = food
   const filters = constraints(text)
+  if (exclude.length) filters.exclude_allergens = exclude
   const price = /\b(?:cheapest|least expensive|lowest[- ]price[d]?|sabse sast[ai])\b/
   const speed = /\b(?:fastest|quickest|sabse jaldi)\b/
   if (price.test(text) && speed.test(text))
@@ -195,7 +196,6 @@ export function parse(message) {
     filters.sort_by = price.test(text) ? 'price' : 'eta'
     text = text.replace(price, '').replace(speed, '').replace(/\s+/g, ' ').trim()
   }
-  if (exclude.length) filters.exclude_allergens = exclude
   const money =
     text.match(
       /(?:under|below|less than|within|budget(?: of)?|up to|max(?:imum)?|at most|₹|rs\.?)\s*(?:rs\.?|₹)?\s*(\d+)(?!\d|\s*(?:min|people|person))(?:\s*(?:rupees|rupaye)\b)?(?:\s*(?:se kam|ke andar)\b)?/,
