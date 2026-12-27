@@ -14,6 +14,24 @@ try {
     assert.ok((await page.goto(base, { waitUntil: 'domcontentloaded' })).ok())
     await page.waitForSelector('#diet b')
     await page.click('#onboard .accept')
+    // A missing global logout route returns 404. A guest must be denied with 403.
+    const denied = await context.request.post(base + '/api/logout/all', { data: {} })
+    assert.equal(denied.status(), 403)
+    await page.click('#exploreMeals')
+    for (const [name, slug] of [
+      ['Vada Pav', 'vada-pav'],
+      ['Pani Puri', 'pani-puri'],
+      ['Gulab Jamun', 'gulab-jamun'],
+    ]) {
+      await page.fill('#mealSearch', name)
+      const card = page.locator('.meal-card').filter({ has: page.locator('h3', { hasText: name }) }).first()
+      await card.waitFor()
+      const image = card.locator('img[data-dish-photo]')
+      assert.equal(await image.getAttribute('src'), '/dish-images/' + slug + '.webp')
+      await image.evaluate(img => img.decode())
+    }
+    await page.click('#discover [data-close]')
+    console.log('PASS logout guard and dish-specific images', width)
     await page.click('#languageButton')
     await page.click('#browseLanguages')
     assert.equal(await page.locator('[data-locale]').count(), 24)
