@@ -140,3 +140,7 @@ copy on errors or divergent state. Never restore sessions, confirmation tokens,
 client keys or group invitations from an older checkpoint. A future primary
 cutover requires a write freeze, final verification and PostgreSQL-specific
 transaction and concurrency tests.
+
+## 2026-12-28 — Keep incompatible lines visible while denying checkout
+
+Chat warnings cannot invalidate a quote held by another client. Deleting the meal loses group portions and the spending limit. The existing authenticated add_to_cart tool now accepts restrict with expected_revision and exclude_allergens. It unions the rules and invalidates approvals in the same transaction. Never retry a stale write without rereading. Only inspection, removal and tightening can return blocked lines. Both preview and placement strictly validate the current cart. See [demo and verification](cart-safety-spec.md).

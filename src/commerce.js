@@ -17,7 +17,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     const { lines, revision } = db.get('SELECT lines,revision FROM carts WHERE owner=?', owner)
     return { lines: JSON.parse(lines), revision }
   }
-  function bill(profile, lines, cap = Infinity) {
+  function bill(profile, lines, cap = Infinity, conflicts) {
     let total = 0,
       restaurant,
       eta_minutes = 0
@@ -38,7 +38,8 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         'Choose dishes from one restaurant per order.',
       )
       const reason = restriction(dish, profile)
-      check(!reason, 'RESTRICTED', reason)
+      if (reason && conflicts) conflicts.push(dish.name + ' — ' + reason)
+      else check(!reason, 'RESTRICTED', reason)
       check(
         Number.isInteger(quantity) && quantity > 0 && quantity <= 50,
         'QUANTITY',
@@ -66,8 +67,8 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       )
     return { items, restaurant, total, eta_minutes }
   }
-  function quote(profile, lines, revision, cap = Infinity) {
-    const { items, restaurant, total, eta_minutes } = bill(profile, lines, cap)
+  function quote(profile, lines, revision, cap = Infinity, conflicts) {
+    const { items, restaurant, total, eta_minutes } = bill(profile, lines, cap, conflicts)
     let venue = null
     if (restaurant) {
       const { dishes: menu, ...details } = listings(profile, {}, restaurant.id)
@@ -114,17 +115,23 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       allergens: normalize([...profile.allergens, ...rules.allergens]),
     }
   }
-  function checkedQuote(owner, lines, revision, cap, rules) {
+  function checkedQuote(owner, lines, revision, cap, rules, inspect = false) {
+    // Only inspection, tightening restrictions and removal can return blocked lines.
+    const conflicts = inspect ? [] : undefined
+    const snapshot = quote(scoped(owner, rules), lines, revision, cap, conflicts)
     return {
-      ...quote(scoped(owner, rules), lines, revision, cap),
+      ...snapshot,
+      ...(conflicts?.length ? { checkout_blocked: conflicts.join(' ') } : {}),
       request_allergens: rules.allergens,
       request_diet: rules.diet ?? null,
     }
   }
-  function cart(owner) {
+  function readCart(owner, inspect) {
     const { lines, revision } = cartRow(owner)
-    return checkedQuote(owner, lines, revision, capFor(owner), rulesFor(owner))
+    return checkedQuote(owner, lines, revision, capFor(owner), rulesFor(owner), inspect)
   }
+  const cart = owner => readCart(owner, true)
+  const eligibleCart = owner => readCart(owner, false)
   function write(owner, lines) {
     db.run(
       'UPDATE carts SET lines=?,revision=revision+1 WHERE owner=?',
@@ -200,7 +207,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     const { lines, revision } = cartRow(owner)
     check(!args.lines || operation === 'bundle', 'INPUT', 'Use bundle to supply multiple lines.')
     const needsRevision =
-      operation === 'bundle' || operation === 'reset_budget' || operation === 'repeat'
+      ['bundle', 'reset_budget', 'repeat', 'restrict'].includes(operation)
     check(
       revision === expected_revision || (expected_revision === undefined && !needsRevision),
       'STALE',
@@ -216,7 +223,11 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     if (operation !== 'repeat')
       check(!args.order_id, 'INPUT', 'Use order_id only to repeat an order.')
     let next = operation === 'clear' ? [] : lines
-    if (operation === 'bundle') next = bundle(lines, args.lines)
+    if (operation === 'restrict') {
+      check(lines.length, 'EMPTY', 'Add a dish first or update your profile.')
+      check(args.exclude_allergens?.length && !args.diet && args.max_total === undefined,
+        'INPUT', 'Supply only allergen exclusions and the current revision.')
+    } else if (operation === 'bundle') next = bundle(lines, args.lines)
     else if (operation === 'reset_budget') {
       check(
         args.max_total === undefined,
@@ -249,7 +260,9 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     }
     const cap = next.length ? Math.min(args.max_total ?? Infinity, capFor(owner)) : Infinity
     const rules = next.length ? rulesFor(owner, args) : { allergens: [] }
-    const result = checkedQuote(owner, next, revision + 1, cap, rules)
+    check(rules.allergens.length <= 20, 'INPUT', 'Too many cart exclusions.')
+    const result = checkedQuote(owner, next, revision + 1, cap, rules,
+      operation === 'restrict' || operation === 'remove')
     if (next.length)
       db.run('INSERT OR REPLACE INTO cart_rules VALUES(?,?)', owner, JSON.stringify(rules))
     if (Number.isFinite(cap)) db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
@@ -262,7 +275,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     return result
   }
   function preview(owner, { expected_revision } = {}) {
-    const snapshot = cart(owner)
+    const snapshot = eligibleCart(owner)
     check(
       expected_revision === undefined || expected_revision === snapshot.revision,
       'STALE',
@@ -294,7 +307,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       'Missing, changed or expired preview. Preview the cart again.',
       409,
     )
-    const snapshot = cart(owner)
+    const snapshot = eligibleCart(owner)
     check(
       snapshot.revision === review.revision &&
         snapshot.total === review.total &&
@@ -422,7 +435,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         return { revoked: true }
       }
       if (action === 'create') {
-        const current = cart(user)
+        const current = eligibleCart(user)
         check(current.items.length, 'EMPTY', 'Start a cart first.')
         const token = secret()
         db.run(
@@ -451,7 +464,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         'LOCATION',
         'Change your city to ' + host.city + ' to join this group.',
       )
-      const current = cart(owner)
+      const current = eligibleCart(owner)
       const menu = listings(host, {}, venue)
       const remaining_budget = current.budget - current.total
       const portions = db.all(

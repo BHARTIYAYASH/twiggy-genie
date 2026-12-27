@@ -50,6 +50,7 @@ const cart = {
   city: str,
   address: z.string(),
   request_allergens: allergens,
+  checkout_blocked: z.string().optional(),
   request_diet: diet.nullable(),
   profile_budget: int,
   max_total: int.nullable(),
@@ -139,7 +140,8 @@ export const tools = {
         .max(25)
         .optional(),
       operation: z
-        .enum(['bundle', 'add', 'set', 'remove', 'swap', 'clear', 'reset_budget', 'repeat'])
+        .enum(['bundle', 'add', 'set', 'remove', 'swap', 'clear', 'reset_budget', 'repeat', 'restrict'])
+        .describe('Use restrict with expected_revision and exclude_allergens to tighten an existing cart without adding food. If checkout_blocked is present, remove or replace conflicting dishes before review.')
         .optional(),
       order_id: str.optional(),
       replace_dish_id: dish_id.optional(),

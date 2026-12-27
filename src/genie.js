@@ -12,6 +12,7 @@ const yes =
 const ask = (text) => ({ kind: 'clarify', text })
 const refuse = (text) => ({ kind: 'unavailable', text })
 async function review(state, call, cart, lead) {
+  if (cart.checkout_blocked) return blockedCart(state, call, cart)
   const quote = await call('preview_order', { expected_revision: cart.revision })
   return preview(state, quote, lead)
 }
@@ -350,8 +351,47 @@ async function stageMeal(state, call, meal) {
   return review(state, call, updated)
 }
 
+async function blockedCart(state, call, cart) {
+  const warning = 'Checkout blocked. ' + cart.checkout_blocked
+  if (cart.items.length !== 1) return refuse(warning + ' Remove the conflicting items before review.')
+  return replacements(state, call, cart, cart.items[0].quantity, cart.budget, warning,
+    'These replacements fit the listed exclusions. Menu labels cannot rule out cross-contact.')
+}
+
+async function replacements(state, call, cart, quantity, limit, warning, detail) {
+  const [item] = cart.items
+  const result = await call('search_restaurants', {
+    max_price: Math.floor(limit / quantity),
+    sort_by: 'price',
+  })
+  if (!result.restaurants.length) return refuse(warning + ' No replacement fits this budget.')
+  return offer(state, result, {
+    operation: 'swap', replace_dish_id: item.id, quantity, max_total: limit,
+    expected_revision: cart.revision,
+  }, { exclude_allergens: cart.request_allergens, sort_by: 'price' }, {
+    kind: 'unavailable',
+    text: warning + ' ' + detail + ' Which would you like?',
+  })
+}
+
+async function quantityCheck(state, call, cart, item, quantity, limit, readOnly) {
+  const total = cart.total - item.subtotal + quantity * item.price
+  const calculation = quantity + ' × ' + rupees(item.price) +
+    (cart.items.length > 1 ? ' plus ' + rupees(cart.total - item.subtotal) + ' for the other items' : '') +
+    ' would bring your total to ' + rupees(total)
+  if (total > limit) {
+    const warning = calculation + ', ' + rupees(total - limit) + ' over your ' + rupees(limit) +
+      ' cap. Your cart is unchanged.'
+    if (cart.items.length > 1) return refuse(warning + ' Try fewer portions or remove another item.')
+    return replacements(state, call, cart, quantity, limit, warning,
+      'These alternatives fit the budget for ' + quantity + ' portions.')
+  }
+  if (readOnly) return ask(calculation + '. Your cart is unchanged. Should I change the quantity?')
+}
+
 async function turn(message, state, p, call, interpret, voice) {
   const text = message.toLowerCase().trim()
+  const req = parse(message)
   const meal = state.meal
   delete state.meal
   if (meal && (/^(add meal|add both)$/.test(text) || (!voice && yes.test(text))))
@@ -361,6 +401,26 @@ async function turn(message, state, p, call, interpret, voice) {
   delete state.preview
   delete state.second
   delete state.switch
+  // Handle a disclosure before any pending choice, clarification or approval.
+  // Persist against the cart revision, including when no dish was named.
+  let inspected
+  const excluded = req.filters.exclude_allergens
+  if (excluded?.length && !/\b(?:not|never)\s+allergic\b/.test(text)) {
+    inspected = await call('view_cart')
+    if (inspected.items.length) {
+      if (excluded.some(key => !inspected.request_allergens.includes(key)))
+        inspected = await call('add_to_cart', {
+          operation: 'restrict', exclude_allergens: excluded,
+          expected_revision: inspected.revision,
+        })
+      if (inspected.checkout_blocked && !req.swap && !/^(remove|delete)/.test(text))
+        return blockedCart(state, call, inspected)
+      if (!req.unverified && !req.swap && !req.filters.query && !req.filters.cuisine &&
+          !/^(remove|delete|make|set|change|double)\b/.test(text))
+        return ask('This cart now excludes ' + inspected.request_allergens.join(', ') +
+          '. No conflict found on the menu labels. Cross-contact is unknown. Review the cart again before ordering.')
+    }
+  }
   if (offered) {
     const answer = comparison(text, offered)
     if (answer) {
@@ -427,7 +487,7 @@ async function turn(message, state, p, call, interpret, voice) {
       text: order.restaurant + ' · ' + order.status.toLowerCase().replaceAll('_', ' '),
     }
   }
-  const cart = await call('view_cart')
+  const cart = inspected ?? await call('view_cart')
   if (!cart.items.length) delete state.filters
   if (/^clear (?:&|and) switch[.! ]*$/.test(text)) {
     if (!switching || switching.edit.expected_revision !== cart.revision)
@@ -483,7 +543,9 @@ async function turn(message, state, p, call, interpret, voice) {
       return ask('Those choices have changed. What should I look for?')
     return select(state, call, option.dish, offered.edit, offered.filters)
   }
-  if (/\b(?:do not|don['’]t|never|not to|no thanks)\b/.test(text))
+  const negative = /\b(?:do not|don['’]t|never|not to|no thanks)\b/.test(text)
+  const estimate = negative || /\b(?:just checking|how much|would it cost|price only)\b/.test(text)
+  if (negative && !/^(?:make (?:it|that)|double it|set quantity|change quantity)\b/.test(text))
     return ask('I left your cart as it was. What would you like to eat?')
   if (/\bvegan\b/.test(text))
     return refuse('The menus do not verify vegan ingredients. I won’t add this item.')
@@ -515,7 +577,6 @@ async function turn(message, state, p, call, interpret, voice) {
     })
     return review(state, call, updated, 'Your usual is ')
   }
-  const req = parse(message)
   if (req.conflictingRank) return ask('Should I prioritize the lowest price or fastest delivery?')
   const change =
     /^(make (it|that)|change quantity|set quantity|double it|remove|delete|do kar do)/.test(text)
@@ -541,7 +602,9 @@ async function turn(message, state, p, call, interpret, voice) {
     if (!refine(req, hints)) return ask('Which dish or cuisine should I look for?')
     inferred = true
   }
-  const { filters, qty, swap, cap } = req
+  const { filters, qty, cap } = req
+  const swap = req.swap && !/^change quantity\b/.test(text)
+  if (negative && swap) return ask('I left your cart unchanged. Which edit should I check?')
   if (qty !== undefined && (qty < 1 || qty > 50))
     return ask('How many portions would you like, from 1 to 50?')
   if (filters.max_eta_minutes !== undefined && !Number.isSafeInteger(filters.max_eta_minutes))
@@ -567,7 +630,7 @@ async function turn(message, state, p, call, interpret, voice) {
       ? matches[0]
       : !matches.length &&
           implicit &&
-          (swap || (!filters.query && !req.uncertain)) &&
+          (swap || (!filters.query && (!req.uncertain || (change && estimate)))) &&
           cart.items.length === 1
         ? cart.items[0]
         : null
@@ -587,6 +650,10 @@ async function turn(message, state, p, call, interpret, voice) {
     const quantity = qty ?? (text.startsWith('double') ? target.quantity * 2 : undefined)
     if (!remove && !quantity) return ask('How many portions would you like?')
     if (quantity > 50) return ask('How many portions would you like, from 1 to 50?')
+    if (!remove) {
+      const explanation = await quantityCheck(state, call, cart, target, quantity, costLimit, estimate)
+      if (explanation) return explanation
+    }
     const next = await call('add_to_cart', {
       operation: remove ? 'remove' : 'set',
       dish_id: target.id,

@@ -76,9 +76,11 @@ export function safety(data, profile) {
       ? [labels[c.request_diet] + ' requested']
       : []),
     ...new Set(
-      [...profile.allergens, ...(c.request_allergens || [])].map((a) => 'Excludes ' + readable(a)),
+      [...profile.allergens, ...(c.request_allergens || [])].map((a) =>
+        (c.checkout_blocked ? 'Avoid ' : 'Excludes ') + readable(a)),
     ),
   ]
+  if (c.checkout_blocked) parts.push('Checkout blocked')
   if (c.items.length) parts.push(fmt(c.total) + ' of ' + fmt(c.budget), c.eta_minutes + ' min ETA')
   else parts.push(fmt(c.budget) + ' cap')
   box.innerHTML =
