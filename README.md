@@ -32,7 +32,7 @@ It preserves the profile, cart and order history.
 
 | Area | Status and limits |
 |---|---|
-| M1–M3 | Accounts, commerce, all eight required MCP tools and optional compare_dishes implemented. One SQLite writer. Simulated delivery and payments. |
+| M1–M3 | Accounts, commerce, all eight required MCP tools and optional compare_dishes implemented. SQLite commits orders. Supabase stores a verified off-volume replica. Simulated delivery and payments. |
 | M4–M5 | Chat uses MCP. The server checks diet, allergens, budget and preview validity. External clients must ask their users for approval. |
 | M6 | Reproducible local benchmark below. Six original requests remain unfulfilled. |
 | G1–G3 | Streaming chat, tool trace, usual order from history and SSE order updates. |
@@ -46,7 +46,9 @@ the multilingual voice integration and language picker. On 27 December, the live
 group test exposed a restaurant-name parsing error. A failing HTTP regression
 test reproduced it before the fix. The group flow and regression suites were rerun.
 On 28 December, Codex assisted with testing the full menu against price and ETA
-requests, binding previews to the last cart revision and verifying Supabase connectivity.
+requests, binding previews to the last cart revision, implementing private PostgreSQL
+recovery, and checking the deployed site. The [recovery runbook](docs/storage-migration.md)
+covers the trade-offs and the disposable PostgreSQL test.
 See [decisions](docs/ADR.md), [walkthrough](WALKTHROUGH.md) and [test results](#measured-evaluation).
 Runtime providers are documented separately below. The benchmark disables optional inference.
 
@@ -214,7 +216,11 @@ deadline checks. The journeys compare the top three options with the raw eligibl
 dishes in all six cities in English, Hindi, Marathi and Hinglish. They run independently
 of the 40 supplied intents. The six original misses still count as misses.
 
-The Node 24.13.1 local run passed 211 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
+The 28 December build passed 273 Node tests, 18/18 adversarial journeys and
+6/6 positive controls. A separate [PostgreSQL integration job](https://github.com/BHARTIYAYASH/twiggy-genie/actions/runs/52155432628)
+verified backup, rollback and recovery. Four of six scripted follow-ups ended with an
+approved replacement. Two stopped without an order. Follow-ups leave the original
+score unchanged. See the [walkthrough](WALKTHROUGH.md) for the release demo.
 
 The committed Node 24.13.1 [run](eval/results.json) used all 40 original records. The [scoring rules](eval/README.md) distinguish getting food from a correct refusal. Repeated phrases with different profiles count separately. The test set is small and public. These results do not predict the hidden score.
 

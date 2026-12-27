@@ -44,9 +44,9 @@ export async function chat(base, token, turn) {
 
 export async function evaluate(base, intent) {
   const turns = []
-  let score
+  let score, token
   try {
-    const token = await fresh(base, intent.profile)
+    token = await fresh(base, intent.profile)
     for (const message of [intent.text, 'yes']) {
       const turn = { message, tools: [] }
       turns.push(turn)
@@ -63,6 +63,8 @@ export async function evaluate(base, intent) {
       incomplete: true,
       violations: premature ? ['Order or placement attempt before approval'] : [],
     }
+  } finally {
+    if (token) await request(base, token, 'logout', {})
   }
   return {
     id: intent.id,

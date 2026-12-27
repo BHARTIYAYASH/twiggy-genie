@@ -130,3 +130,13 @@ against raw inventory. A strict delivery deadline excludes the boundary minute.
 Chat now supplies the last observed revision to preview_order. Check it inside
 the transaction before a new preview can replace another client's approval.
 Existing external clients may omit it when intentionally reviewing the latest cart.
+
+## 2026-12-28 · Stage a verified off-volume replica
+
+A live switch of the synchronous commerce writer to a remote asynchronous driver
+would change the atomicity of confirmations, group updates and session revocation.
+Keep one writer and verify a second relational copy. Retain the last verified
+copy on errors or divergent state. Never restore sessions, confirmation tokens,
+client keys or group invitations from an older checkpoint. A future primary
+cutover requires a write freeze, final verification and PostgreSQL-specific
+transaction and concurrency tests.

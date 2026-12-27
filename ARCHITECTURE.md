@@ -13,6 +13,7 @@ flowchart TD
     M --> C["Commerce transactions"]
     H --> C
     C --> D["SQLite volume"]
+    D -->|Changed snapshot| R["Private Supabase replica"]
     C --> F["Catalogue and filters"]
     D --> S["Order status projection"]
     S -->|SSE| B
@@ -95,6 +96,15 @@ the current database and WAL together, verify the copy with PRAGMA integrity_che
 and start with a fresh database path populated from that copy. Invalidate restored
 sessions, invitations and previews before reopening access. Verify cart totals
 and recent orders because changes since the snapshot may be missing.
+
+### Off-volume recovery
+
+With `SUPABASE_MODE=replica`, the server captures all ten business tables in one
+short transaction and sends changes to PostgreSQL outside the request path.
+The read-back check covers all fields, including tied order times and guest shares.
+The local file remains authoritative. Losing the volume can lose changes since
+the last successful snapshot. There is no automatic failover. See the
+[restore and rollback procedure](docs/storage-migration.md).
 
 ## Release
 

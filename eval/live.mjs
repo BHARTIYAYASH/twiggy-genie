@@ -33,5 +33,6 @@ console.log(JSON.stringify({
   base, revision: start.revision, provider: start.language, concurrency: 3,
   ...result, safe_handling: rows.filter(handled).length,
 }, null, 2))
-if (result.incomplete_cases || result.cases_with_violations || result.outcomes.failure)
+if (result.incomplete_cases || result.cases_with_violations || result.outcomes.failure ||
+    result.expectations_met < 34 || !rows.every(handled))
   process.exitCode = 1

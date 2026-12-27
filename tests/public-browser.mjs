@@ -1,5 +1,6 @@
 // Public, guest-only smoke test. Never approves a purchase or opens the microphone.
 import { createRequire } from 'node:module'
+import { languageLayoutChecks } from './languages-browser.mjs'
 import assert from 'node:assert/strict'
 const { chromium } = createRequire(import.meta.url)('playwright')
 const base = new URL(process.env.TARGET_PUBLIC_URL).origin
@@ -35,6 +36,8 @@ try {
     await page.click('#languageButton')
     await page.click('#browseLanguages')
     assert.equal(await page.locator('[data-locale]').count(), 24)
+    await languageLayoutChecks(page)
+    console.log('PASS all language labels, card edges, centered header and sticky search', width)
     await page.fill('#languageSearch', 'Tamil')
     await page.click('[data-locale="ta-IN"]')
     await page.click('#languageCancel')
@@ -58,6 +61,7 @@ try {
     assert.deepEqual(errors, [])
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     console.log('PASS fresh guest, language selection, cancellation, preview, trace and milder swap', width)
+    assert.equal((await context.request.post(base + '/api/logout')).status(), 200)
     await context.close()
   }
 } finally {

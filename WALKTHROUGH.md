@@ -20,7 +20,11 @@
 5. Explain a real miss. Single portions, quantity corrections and casual cravings stalled before menu lookup in 36 scripts. Fixing their grammar lifted 204/240 to 240/240 over 324 turns. We reused these scripts during development. The original benchmark stayed at 34/40 with six inventory gaps and zero observed constraint violations.
 6. Switch from speech to typing and explain the regression test for keeping the latest budget, quantity and peanut exclusion. The typed suite covers English, Hindi, Marathi and Hinglish. For actual speech, open **Mic → Test my microphone** and compare a consenting speaker's transcript with the prompt. A virtual microphone with mocked transcription checks the interface only. Real recognition accuracy remains unmeasured.
 
-This is simulated commerce with a single persistent SQLite volume. Hosted speech depends on provider availability and credit. To roll back, clear demo carts before restoring the previous Railway GENIE_COMMIT and verify health and standard ordering on the same volume.
+SQLite commits simulated orders on a persistent Railway volume. A private Supabase
+replica protects against volume loss up to the last verified checkpoint. Show
+`/health` to explain which revision is running and when the replica was verified.
+Hosted speech depends on provider availability and credit. To roll back the
+application, restore the previous Railway GENIE_COMMIT on the same volume.
 
 ## Talk naturally
 

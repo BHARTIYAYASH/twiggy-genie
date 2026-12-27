@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 
-async function languageLayoutChecks(page) {
+export async function languageLayoutChecks(page) {
   const browser = page.locator('#languageBrowser')
   const list = page.locator('#languageList')
   const alignment = await list.evaluate((element) => {
@@ -16,7 +16,9 @@ async function languageLayoutChecks(page) {
         [...button.querySelectorAll('strong, small')].some((label) => {
           const bounds = label.getBoundingClientRect()
           const card = cards[index]
-          return bounds.top < card.top + 6 || bounds.bottom > card.bottom - 6
+          return bounds.top < card.top + 6 || bounds.bottom > card.bottom - 6 ||
+            bounds.left < card.left + 6 || bounds.right > card.right - 6 ||
+            label.scrollWidth > label.clientWidth + 1
         }),
       ).map((button) => button.dataset.locale),
       columns: cards.filter((card) => card.top === cards[0].top).length,
