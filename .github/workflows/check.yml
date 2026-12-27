@@ -40,6 +40,7 @@ jobs:
       - run: npm test
       - run: npm run eval
       - run: npm run adversarial
+      - run: npm run cart-changes
       - run: npm run conversations -- --strict
       - run: npm run controls
       - run: npm run followups
