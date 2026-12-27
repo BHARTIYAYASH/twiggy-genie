@@ -62,3 +62,20 @@ test('missing, oversized or invalid sources never replace a good copy or reject 
   assert.equal(amount(copy), 300)
   assert.equal((await readdir(dir)).length, 2)
 })
+
+test('the HTTP server starts recovery on its own database and stops it on close', async (t) => {
+  const { app } = await import('../src/server.js')
+  const { once } = await import('node:events')
+  const { path } = await fixture(t)
+  const events = []
+  const server = app({
+    path,
+    recovery(file) {
+      events.push(['start', file])
+      return () => events.push(['stop', file])
+    },
+  }).listen(0, '127.0.0.1')
+  await once(server, 'listening')
+  await new Promise(resolve => server.close(resolve))
+  assert.deepEqual(events, [['start', path], ['stop', path]])
+})
