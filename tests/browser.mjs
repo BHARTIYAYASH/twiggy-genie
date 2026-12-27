@@ -97,7 +97,7 @@ try {
     const { discoverChecks } = await import('./discover-browser.mjs')
     const { moneyChecks } = await import('./money-browser.mjs')
     const { languageChecks } = await import('./languages-browser.mjs')
-    for (const task of [languageChecks, planChecks, discoverChecks, moneyChecks]) {
+    for (const task of [cartSafetyChecks, languageChecks, planChecks, discoverChecks, moneyChecks]) {
       const fresh = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
       fresh.on('pageerror', (e) => errors.push(e.message))
       fresh.on('response', (r) => {
@@ -119,6 +119,25 @@ try {
   await browser?.close()
   server.closeAllConnections()
   server.close()
+}
+
+async function cartSafetyChecks(page) {
+  const say = async text => {
+    await page.fill('#prompt', text)
+    await page.click('#send')
+    await page.waitForSelector('#messages .entry:last-child .reply:not(:empty)')
+    await page.waitForSelector('#send:enabled')
+  }
+  await say('order spicy paneer under ₹300')
+  await page.waitForSelector('.quote .primary')
+  if (await page.isVisible('#drawer[open] .close')) await page.click('#drawer[open] .close')
+  await say('Actually I am allergic to dairy. Is my current cart safe?')
+  await page.waitForSelector('#messages .entry:last-child .reply:has-text("Checkout blocked")')
+  assert.equal(await page.locator('.quote .primary:enabled').count(), 0)
+  if (!(await page.isVisible('#review'))) await page.click('#bag')
+  await page.waitForSelector('#review:disabled')
+  assert.match(await page.innerText('#panel .pay'), /dairy/i)
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
 }
 
 async function planChecks(page) {
