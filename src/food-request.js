@@ -171,8 +171,8 @@ function constraints(text) {
   if (/\b(mild|less spicy|not spicy|kam (teekha|mirch|spicy)|light|halka)\b/.test(text))
     f.max_spice = 2
   else if (/\b(spicy|hot|teekha|tikha|chatpata|teekhi|teekhe|mirchi)\b/.test(text)) f.min_spice = 4
-  const time = text.match(/(\d+)\s*(?:minutes?|mins?)\b/)
-  if (time) f.max_eta_minutes = Number(time[1])
+  const time = text.match(/(?:(under|below|less than)\s+)?(\d+)\s*(?:minutes?|mins?)\b/)
+  if (time) f.max_eta_minutes = Number(time[2]) - (time[1] ? 1 : 0)
   return f
 }
 
@@ -187,6 +187,14 @@ export function parse(message) {
   const { food, exclude, unverified } = exclusions(text)
   text = food
   const filters = constraints(text)
+  const price = /\b(?:cheapest|least expensive|lowest[- ]price[d]?|sabse sast[ai])\b/
+  const speed = /\b(?:fastest|quickest|sabse jaldi)\b/
+  if (price.test(text) && speed.test(text))
+    return { filters, conflictingRank: true, uncertain: true, unverified }
+  if (price.test(text) || speed.test(text)) {
+    filters.sort_by = price.test(text) ? 'price' : 'eta'
+    text = text.replace(price, '').replace(speed, '').replace(/\s+/g, ' ').trim()
+  }
   if (exclude.length) filters.exclude_allergens = exclude
   const money =
     text.match(

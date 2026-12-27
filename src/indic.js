@@ -174,6 +174,8 @@ function food(text) {
   if (limits.length > 1) return null
   text = text
     .replace(/(?:कम तीखा|कमी तिखट|कम मिर्च|बिना मिर्च|तिखट नको|kam tikhat|kam teekha)/g, ' mild ')
+    .replace(/सबसे सस्ता|सबसे सस्ती|सर्वात स्वस्त|सगळ्यात स्वस्त/g, ' cheapest ')
+    .replace(/सबसे जल्दी|सर्वात लवकर|सगळ्यात लवकर/g, ' fastest ')
     .replace(/दोपहर का खाना|दुपारचे जेवण|दुपारचं जेवण/g, ' lunch ')
     .replace(/रात का खाना|रात्रीचे जेवण|रात्रीचं जेवण/g, ' dinner ')
     .replace(/(?:की एलर्जी है|से एलर्जी है|ची अ‍?ॅलर्जी आहे|अ‍?ॅलर्जी आहे)/g, ' allergy ')

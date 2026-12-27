@@ -6,7 +6,7 @@ import { cities } from '../src/db.js'
 const restaurants = new Map(venues.map((r) => [r.id, r]))
 
 // Recompute the city-centre estimate from raw coordinates, independently of the search tool.
-function eta(dish, restaurant, city) {
+export function eta(dish, restaurant, city) {
   const [lat, lng] = cities[city]
   const rad = Math.PI / 180
   const a =

@@ -198,12 +198,12 @@ export function app({
       }
       if (post && ['/api/signup', '/api/login'].includes(path)) {
         limit('auth' + ip, 18)
-        check(hashing < 2, 'BUSY', 'Try again in a few seconds.', 429)
         const body = await bodyOf(req)
         const register = path === '/api/signup'
         const { email, password, profile } = (
           register ? auth.extend({ profile: profileSchema }) : auth
         ).parse(body)
+        check(hashing < 2, 'BUSY', 'Try again in a few seconds.', 429)
         hashing++
         try {
           cookie(
@@ -509,6 +509,8 @@ export function app({
                 voice,
               )
             : null
+          revalidate()
+          check(conversations.get(key) === state, 'STALE', 'This conversation has closed.')
           const text =
             speechResult?.text ??
             (answer.draft

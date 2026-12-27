@@ -1,5 +1,16 @@
 # Five-minute walkthrough
 
+## Two quick checks for the judges
+
+- Use a fresh vegetarian profile in Pune with a ₹400 budget and no exclusions.
+  Ask “Order noodles and rice under ₹400”. The quote is ₹368. The old search
+  discarded a cheaper dish before combining menus and missed this meal. Pause
+  here to show the two lines, budget and tool trace before giving consent.
+- In a new chat try “सर्वात स्वस्त शाकाहारी जेवण दाखवा” or “Show the fastest
+  vegetarian meal”. Explain how price or ETA sorting happens before truncation.
+  Pick option 1. The selection opens a preview. An edit from a second device
+  invalidates the old approval, and a new review is required.
+
 ## Show the decision before checkout
 
 1. Start with a vegetarian Pune profile, a ₹500 cap and a peanut exclusion. Ask for burger and pizza. Show the menu searches and the unavailable result. The standard inventory still has 120 restaurants and 3,000 dishes. No substitute goes in the cart automatically.

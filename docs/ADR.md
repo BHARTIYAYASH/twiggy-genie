@@ -118,3 +118,15 @@ A private destination must match the configured Supabase project and complete
 verified TLS before any data moves. A read-only preflight runs asynchronously
 when SUPABASE_MODE=check and reports only status and error codes. An unavailable
 destination leaves SQLite active. See the [acceptance criteria](storage-migration.md).
+
+## 2026-12-28 · Rank eligible dishes before limiting results
+
+Search keeps three matches per kitchen. Sorting by rating first lost affordable
+combinations. Honor explicit price or ETA requests across the full eligible menu
+and use price for bundles of up to three distinct items. A complete combination
+can block at most two cheaper choices per term. Verify all three displayed values
+against raw inventory. A strict delivery deadline excludes the boundary minute.
+
+Chat now supplies the last observed revision to preview_order. Check it inside
+the transaction before a new preview can replace another client's approval.
+Existing external clients may omit it when intentionally reviewing the latest cart.

@@ -11,6 +11,10 @@ const yes =
   /^(yes( please)?|yes[, ]+place (the )?order|confirm|place (it|order|the order)|haan( ji)?|ha|han|हाँ|जी हाँ)[. !]*$/i
 const ask = (text) => ({ kind: 'clarify', text })
 const refuse = (text) => ({ kind: 'unavailable', text })
+async function review(state, call, cart, lead) {
+  const quote = await call('preview_order', { expected_revision: cart.revision })
+  return preview(state, quote, lead)
+}
 function preview(state, p, lead = '') {
   state.preview = {
     revision: p.revision,
@@ -40,7 +44,7 @@ function preview(state, p, lead = '') {
   }
 }
 
-function ranked(result, replacing) {
+function ranked(result, replacing, sortBy) {
   const original = replacing?.name.split(' (')[0]
   return result.restaurants
     .flatMap(({ matches, ...restaurant }) =>
@@ -52,7 +56,11 @@ function ranked(result, replacing) {
       })),
     )
     .filter(({ dish }) => dish.id !== replacing?.id)
-    .sort((a, b) => Number(b.sameDish) - Number(a.sameDish) || b.score - a.score)
+    .sort((a, b) =>
+      (sortBy === 'price' ? a.dish.price - b.dish.price :
+        sortBy === 'eta' ? a.dish.eta_minutes - b.dish.eta_minutes : 0) ||
+      Number(b.sameDish) - Number(a.sameDish) || b.score - a.score,
+    )
 }
 
 const inspiration = [
@@ -129,7 +137,7 @@ export function ideas(profile, lastOrder, hour) {
 
 function offer(state, result, edit, filters, response) {
   const previous = dishes.get(edit.replace_dish_id)
-  const options = ranked(result, previous)
+  const options = ranked(result, previous, filters?.sort_by)
     .slice(0, 3)
     .map(({ dish, restaurant }) => ({ id: dish.id, dish, restaurant, quantity: edit.quantity }))
   if (!options.length) return response
@@ -149,7 +157,7 @@ async function currentPrice(call, dish) {
 
 // Read one menu before speaking a concrete quote. Recheck on explicit selection.
 async function alternativeOffer(state, call, result, edit, filters, response) {
-  const [first] = ranked(result, dishes.get(edit.replace_dish_id))
+  const [first] = ranked(result, dishes.get(edit.replace_dish_id), filters?.sort_by)
   if (!first || !(await currentPrice(call, first.dish))) {
     response.text += ' What other dish would you like?'
     return response
@@ -174,14 +182,14 @@ async function alternativeOffer(state, call, result, edit, filters, response) {
 async function select(state, call, dish, edit, filters) {
   if (!(await currentPrice(call, dish)))
     return refuse('That dish is no longer available at this price. Try a different restaurant?')
-  await call('add_to_cart', {
+  const updated = await call('add_to_cart', {
     ...edit,
     diet: filters?.diet,
     exclude_allergens: filters?.exclude_allergens,
     dish_id: dish.id,
   })
   state.filters = filters
-  return preview(state, await call('preview_order'))
+  return review(state, call, updated)
 }
 
 const resetAction = { label: 'Reset chat cap', message: 'Reset budget' }
@@ -337,9 +345,9 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
 }
 
 async function stageMeal(state, call, meal) {
-  await call('add_to_cart', meal.args)
+  const updated = await call('add_to_cart', meal.args)
   state.filters = meal.filters
-  return preview(state, await call('preview_order'))
+  return review(state, call, updated)
 }
 
 async function turn(message, state, p, call, interpret, voice) {
@@ -459,7 +467,7 @@ async function turn(message, state, p, call, interpret, voice) {
     )
   ) {
     if (!cart.items.length) return ask('Your cart is empty. What would you like to eat?')
-    return preview(state, await call('preview_order'))
+    return review(state, call, cart)
   }
   if (/^(review|preview|refresh preview|check ?out|show (my )?cart|cart)\b/.test(text))
     return ask(
@@ -499,15 +507,16 @@ async function turn(message, state, p, call, interpret, voice) {
       return refuse(
         'Your last order is unavailable with today’s menu and current preferences. Which dish should I check?',
       )
-    await call('add_to_cart', {
+    const updated = await call('add_to_cart', {
       operation: 'repeat',
       order_id: last.order_id,
       expected_revision: cart.revision,
       max_total: cart.budget < p.budget ? cart.budget : undefined,
     })
-    return preview(state, await call('preview_order'), 'Your usual is ')
+    return review(state, call, updated, 'Your usual is ')
   }
   const req = parse(message)
+  if (req.conflictingRank) return ask('Should I prioritize the lowest price or fastest delivery?')
   const change =
     /^(make (it|that)|change quantity|set quantity|double it|remove|delete|do kar do)/.test(text)
   if (req.unverified)
@@ -517,7 +526,14 @@ async function turn(message, state, p, call, interpret, voice) {
   const bundle = req.multiple && !req.swap && !change ? listedFoods(text) : []
   const group = bundle.length ? mealRequest(text, bundle) : null
   if (bundle.length && !group) return ask('Which dish should I check first?')
-  if (group) Object.assign(req, group.request)
+  if (group) {
+    Object.assign(req, group.request)
+    if (req.filters.sort_by === 'eta')
+      return ask('For a combined meal, how many minutes do you have for delivery?')
+    // At most three distinct dishes per kitchen. Each term can lose at most
+    // two cheaper choices to the other terms in a complete combination.
+    req.filters.sort_by = 'price'
+  }
   let inferred = false
   if (req.uncertain && req.swap) return ask('Which dish would you like to swap in?')
   if (req.uncertain && !req.swap && !change) {
@@ -581,7 +597,7 @@ async function turn(message, state, p, call, interpret, voice) {
       exclude_allergens: filters.exclude_allergens,
     })
     if (!next.items.length) return { kind: 'cleared', text: 'Removed. Your cart is empty.' }
-    return preview(state, await call('preview_order'))
+    return review(state, call, next)
   }
   if (swap && !target) return ask('Which dish should I swap?')
   if (
@@ -599,7 +615,8 @@ async function turn(message, state, p, call, interpret, voice) {
     )
   )
     return ask('What would you like to eat, a dosa, paneer or something else?')
-  const query = { ...state.filters, ...filters }
+  if (filters.max_eta_minutes < 1) return refuse('No delivery can meet that deadline.')
+  const query = { ...state.filters, ...filters, sort_by: filters.sort_by }
   const diets = ['jain', 'veg', 'eggetarian', 'nonveg']
   query.diet = diets.find((d) => d === state.filters?.diet || d === filters.diet)
   if (state.filters?.exclude_allergens || filters.exclude_allergens)
@@ -625,7 +642,7 @@ async function turn(message, state, p, call, interpret, voice) {
   const quantity = qty ?? (swap ? target.quantity : 1)
   const left = costLimit - cart.total + (swap ? target.subtotal : 0)
   const { diet, exclude_allergens, min_spice, max_spice, max_eta_minutes } = query
-  const nextFilters = { diet, exclude_allergens, min_spice, max_spice, max_eta_minutes }
+  const nextFilters = { diet, exclude_allergens, min_spice, max_spice, max_eta_minutes, sort_by: filters.sort_by }
   const edit = {
     operation: swap ? 'swap' : 'add',
     replace_dish_id: swap ? target.id : undefined,
@@ -733,7 +750,7 @@ async function turn(message, state, p, call, interpret, voice) {
     }
     return alternativeOffer(state, call, alternatives, edit, nextFilters, reply)
   }
-  const [chosen] = ranked(result, swap ? target : undefined)
+  const [chosen] = ranked(result, swap ? target : undefined, query.sort_by)
   if (!chosen) {
     if (keepFood)
       return ask("I couldn't find a milder " + keepFood + " that fits. Which other dish should I try?")

@@ -261,8 +261,14 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     write(owner, next)
     return result
   }
-  function preview(owner) {
+  function preview(owner, { expected_revision } = {}) {
     const snapshot = cart(owner)
+    check(
+      expected_revision === undefined || expected_revision === snapshot.revision,
+      'STALE',
+      'Your cart changed. Review it again.',
+      409,
+    )
     check(snapshot.items.length, 'EMPTY', 'Add something first.')
     const confirmation_id = secret(),
       expires = now() + reviewMs

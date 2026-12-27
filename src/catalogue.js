@@ -90,7 +90,12 @@ function eligible(p, f = {}, menuId) {
       if (eta_minutes > (f.max_eta_minutes ?? Infinity)) continue
       items.push({ ...d, eta_minutes })
     }
-    items.sort((a, b) => b.rating - a.rating || a.price - b.price || a.eta_minutes - b.eta_minutes)
+    // Rank the full eligible menu before limiting the MCP payload to three dishes.
+    items.sort((a, b) =>
+      (f.sort_by === 'price' ? a.price - b.price :
+        f.sort_by === 'eta' ? a.eta_minutes - b.eta_minutes : 0) ||
+      b.rating - a.rating || a.price - b.price || a.eta_minutes - b.eta_minutes,
+    )
     if (items.length || menuId)
       hits.push({
         ...r,
@@ -100,7 +105,11 @@ function eligible(p, f = {}, menuId) {
         dishes: items,
       })
   }
-  hits.sort((a, b) => b.rating - a.rating || a.eta_minutes - b.eta_minutes)
+  hits.sort((a, b) =>
+    (f.sort_by === 'price' ? a.min_price - b.min_price :
+      f.sort_by === 'eta' ? a.eta_minutes - b.eta_minutes : 0) ||
+    b.rating - a.rating || a.eta_minutes - b.eta_minutes,
+  )
   if (menuId) {
     check(hits.length, 'LOCATION', 'This restaurant does not deliver to your profile city.', 404)
     return hits[0]

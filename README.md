@@ -45,6 +45,8 @@ test generation, debugging, documentation and deployment. AI assistance included
 the multilingual voice integration and language picker. On 27 December, the live
 group test exposed a restaurant-name parsing error. A failing HTTP regression
 test reproduced it before the fix. The group flow and regression suites were rerun.
+On 28 December, Codex assisted with testing the full menu against price and ETA
+requests, binding previews to the last cart revision and verifying Supabase connectivity.
 See [decisions](docs/ADR.md), [walkthrough](WALKTHROUGH.md) and [test results](#measured-evaluation).
 Runtime providers are documented separately below. The benchmark disables optional inference.
 
@@ -205,6 +207,12 @@ inference can consume quota. Its cost is reported as unknown. Both commands leav
 the committed local report unchanged.
 
 ### Reproducible local results
+
+Run `node --test --test-isolation=none eval/ranking.test.js tests/quote.test.js` for
+48 additional search and selection journeys plus cart concurrency, bundle and
+deadline checks. The journeys compare the top three options with the raw eligible
+dishes in all six cities in English, Hindi, Marathi and Hinglish. They run independently
+of the 40 supplied intents. The six original misses still count as misses.
 
 The Node 24.13.1 local run passed 211 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
 
