@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="542" viewBox="0 0 900 542" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">A friend adds to the host’s cart</title>
+  <desc id="desc">A guest uses a 15-minute link. The service checks restrictions and cumulative spend for both accounts. The guest can contribute portions but only the host checks out.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="540" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">A friend adds to the host’s cart</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="28" y="74" width="238" height="72" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="147" y="106" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Host</text>
+  <text x="147" y="132" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Owns the cart</text>
+  <path d="M147 147 L147 441" stroke="#97b7aa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7"/>
+  <rect x="331" y="74" width="238" height="72" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="450" y="106" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">Commerce</text>
+  <text x="450" y="132" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Checks both accounts</text>
+  <path d="M450 147 L450 441" stroke="#97b7aa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7"/>
+  <rect x="634" y="74" width="238" height="72" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="753" y="106" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Guest</text>
+  <text x="753" y="132" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Adds portions</text>
+  <path d="M753 147 L753 441" stroke="#97b7aa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7"/>
+  <text x="298.5" y="182" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Create invite</text>
+  <circle cx="147" cy="192" r="4" fill="#53776a"/>
+  <path d="M147 192 L446 192" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="298.5" y="225" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">15-minute link</text>
+  <circle cx="450" cy="235" r="4" fill="#53776a"/>
+  <path d="M450 235 L151 235" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+  <text x="450" y="268" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Share the link</text>
+  <circle cx="147" cy="278" r="4" fill="#53776a"/>
+  <path d="M147 278 L749 278" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+  <text x="601.5" y="311" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Request menu</text>
+  <circle cx="753" cy="321" r="4" fill="#53776a"/>
+  <path d="M753 321 L454 321" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="601.5" y="354" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Eligible dishes and limits</text>
+  <circle cx="450" cy="364" r="4" fill="#53776a"/>
+  <path d="M450 364 L749 364" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+  <text x="601.5" y="397" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Add portions</text>
+  <circle cx="753" cy="407" r="4" fill="#53776a"/>
+  <path d="M753 407 L454 407" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="28" y="446" width="406" height="70" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="231" y="477" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Accepted</text>
+  <text x="231" y="503" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Update the ledger. Host reviews again.</text>
+  <rect x="466" y="446" width="406" height="70" rx="13" fill="#fff0e9" stroke="#e9bba7" stroke-width="1.5"/>
+  <text x="669" y="477" text-anchor="middle" font-size="20" font-weight="700" fill="#872f16">Rejected</text>
+  <text x="669" y="503" text-anchor="middle" font-size="17" font-weight="500" fill="#84351e">Expired invite or failed check. No edit.</text>
+</svg>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="496" viewBox="0 0 900 496" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">When can an order be placed?</title>
+  <desc id="desc">A preview binds the current cart to one five-minute approval. Totals above ₹2,000 need a second approval. Changes or expiry block the order.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="494" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">When can an order be placed?</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="28" y="74" width="244" height="76" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="150" y="108" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">Review current cart</text>
+  <text x="150" y="134" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">Send expected revision</text>
+  <rect x="328" y="74" width="244" height="76" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="450" y="108" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Create preview</text>
+  <text x="450" y="134" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Valid for five minutes</text>
+  <rect x="628" y="74" width="244" height="76" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="750" y="108" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">First approval</text>
+  <text x="750" y="134" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">Check bill and expiry</text>
+  <path d="M272 112 L324 112" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M572 112 L624 112" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="28" y="224" width="244" height="81" rx="13" fill="#fff0e9" stroke="#e9bba7" stroke-width="1.5"/>
+  <text x="150" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="#872f16">Revision changed</text>
+  <text x="150" y="286" text-anchor="middle" font-size="17" font-weight="500" fill="#84351e">Reject stale request</text>
+  <path d="M150 150 L150 220" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="328" y="224" width="244" height="81" rx="13" fill="#fff0e9" stroke="#e9bba7" stroke-width="1.5"/>
+  <text x="450" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="#872f16">Edited or expired</text>
+  <text x="450" y="286" text-anchor="middle" font-size="17" font-weight="500" fill="#84351e">New preview required</text>
+  <path d="M450 150 L450 220" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="628" y="224" width="244" height="81" rx="13" fill="#fff5d7" stroke="#dfc47b" stroke-width="1.5"/>
+  <text x="750" y="260" text-anchor="middle" font-size="20" font-weight="700" fill="#6c4b00">Total above ₹2,000?</text>
+  <text x="750" y="286" text-anchor="middle" font-size="17" font-weight="500" fill="#704f0a">Server checks amount</text>
+  <path d="M750 150 L750 220" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="628" y="386" width="244" height="82" rx="13" fill="#fff5d7" stroke="#dfc47b" stroke-width="1.5"/>
+  <text x="750" y="423" text-anchor="middle" font-size="20" font-weight="700" fill="#6c4b00">Second approval</text>
+  <text x="750" y="449" text-anchor="middle" font-size="17" font-weight="500" fill="#704f0a">Same ID and fresh yes</text>
+  <rect x="328" y="386" width="244" height="82" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="450" y="423" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">Place order</text>
+  <text x="450" y="449" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Consume the preview</text>
+  <rect x="28" y="386" width="244" height="82" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="150" y="423" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Clear the cart</text>
+  <text x="150" y="449" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">In the same transaction</text>
+  <path d="M671 305 L671 345 L450 345 L450 382" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="548" y="336" text-anchor="middle" font-size="16" font-weight="650" fill="#53776a">No</text>
+  <path d="M810 305 L810 382" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="838" y="351" text-anchor="middle" font-size="16" font-weight="650" fill="#53776a">Yes</text>
+  <path d="M628 427 L576 427" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M328 427 L276 427" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+</svg>

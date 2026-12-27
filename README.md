@@ -17,7 +17,12 @@
 
 Genie and external assistants use the same nine authenticated tools. The planner can suggest a meal. The commerce service checks the account, restaurant, diet, allergens, quantities and total on every cart edit and again at checkout.
 
-```mermaid
+![Web chat and voice go through the planner. External assistants and Genie share nine authenticated MCP tools, one commerce service and a SQLite cart. Supabase stores a verified copy.](docs/diagrams/overview.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 flowchart TD
     Web["Web chat or voice"] --> Planner["Genie planner"]
     Planner --> MCP["Authenticated MCP tools"]
@@ -28,13 +33,20 @@ flowchart TD
     Store -.->|Verified snapshots| Copy[("Supabase PostgreSQL")]
 ```
 
+</details>
+
 SQLite commits each order. The service copies changed data to a private Supabase schema in the background. An unavailable replica leaves checkout running. The [architecture guide](ARCHITECTURE.md) covers [account data](ARCHITECTURE.md#data-model), [shared carts](ARCHITECTURE.md#shared-carts), [checkout rules](ARCHITECTURE.md#checkout-approval) and [recovery](ARCHITECTURE.md#off-volume-recovery).
 
 ### A Pune order, step by step
 
 Start with a fresh vegetarian guest in Pune and no exclusions. Try **“Order noodles and rice under ₹400.”** The standard menu has Veg Hakka Noodles (Combo) and Schezwan Fried Rice at Grill Cafe 59 for ₹184 each.
 
-```mermaid
+![Two searches find noodles and rice for ₹184 each. The cart is updated as a bundle, then previewed. An explicit yes authorizes one simulated order.](docs/diagrams/pune-order.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 sequenceDiagram
     participant D as Diner
     participant G as Genie
@@ -51,6 +63,8 @@ sequenceDiagram
     M-->>G: Order placed, cart cleared
     G-->>D: Receipt and delivery updates
 ```
+
+</details>
 
 **Try an edit.** Before saying yes, type “remove rice”. Genie shows a new ₹184 preview for the noodles. The ₹368 preview becomes invalid. A preview lasts five minutes, and totals above ₹2,000 require two approvals. [See the regression tests](tests/quote.test.js).
 

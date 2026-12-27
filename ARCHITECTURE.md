@@ -8,7 +8,12 @@ The planner proposes a meal. The commerce service recalculates the bill, checks 
 
 The web client uses a session cookie. For chat, the server opens an MCP SDK client on the same host and supplies the current session as a bearer. An external assistant calls the same Streamable HTTP endpoint directly.
 
-```mermaid
+![Chat makes a loopback MCP call. External MCP and HTTP tool requests pass through owner checks before commerce reads the catalogue and commits to SQLite. SSE publishes changes.](docs/diagrams/system.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 flowchart TD
     Web["Web client"] -->|POST /api/chat| Plan["Planner and SDK client"]
     Web -->|Cart tools| API["HTTP tool routes"]
@@ -22,6 +27,8 @@ flowchart TD
     DB --> Stream["Order and cart updates via SSE"]
     DB -.-> Copy[("Private Supabase replica")]
 ```
+
+</details>
 
 | Component | Contract |
 |---|---|
@@ -50,7 +57,12 @@ Both HTTP and MCP use the [tool orchestrator](src/protocol.js). It validates inp
 
 These are the ten business tables in [the SQLite schema](src/db.js). A user owns one cart and can have several sessions. A group contribution links the guest to the host's cart. The same user may host one cart and contribute to another.
 
-```mermaid
+![One account owns one cart. Sessions and cart rules belong to the account or its cart. Client keys reference sessions. Guest contributions reference the guest and the host cart.](docs/diagrams/data-model.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 erDiagram
     users ||--o{ sessions : opens
     users ||--o| client_keys : links
@@ -64,6 +76,8 @@ erDiagram
     carts ||--o{ group_portions : contains
     users ||--o{ group_portions : contributes
 ```
+
+</details>
 
 | Stored state | What must stay true |
 |---|---|
@@ -90,7 +104,12 @@ connections use their socket peer.
 
 Every tool resolves the owner before dispatch. There is no owner argument. A profile change invalidates the current preview and clears an incompatible cart. Any cart write invalidates the previous approval, even if the total stays the same.
 
-```mermaid
+![A preview binds the current cart to one five-minute approval. Totals above ₹2,000 need a second approval. Changes or expiry block the order.](docs/diagrams/approval.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 flowchart TD
     Cart["Cart with items"] --> Review["Request a preview"]
     Review -->|Revision changed| Stale["Reject stale request"]
@@ -103,6 +122,8 @@ flowchart TD
     Again -->|Edited or expired| Invalid
 ```
 
+</details>
+
 - **Before preview.** Chat supplies `expected_revision` from the cart it just saw. A conflicting edit returns `STALE` before replacing any newer preview. External callers may omit the revision to review the latest cart.
 - **At placement.** A `BEGIN IMMEDIATE` transaction checks the owner, confirmation digest, expiry, revision and recomputed total. It inserts the order, empties the cart and consumes the preview together. Two concurrent attempts cannot both succeed.
 - **Above ₹2,000.** The first call persists a challenge and returns `SECOND_CONFIRMATION`, even if it already supplied the high-value flag. After a second approval, the client sends the same ID and `confirm_high_value: true`.
@@ -114,7 +135,12 @@ See the [₹368 trace](README.md#a-pune-order-step-by-step), [concurrent edit te
 
 The host creates a 15-minute invitation for one restaurant. The browser reads the token from the URL fragment and sends it in the request body. A guest can inspect eligible dishes and add portions. The host retains checkout authority.
 
-```mermaid
+![A guest uses a 15-minute link. The service checks restrictions and cumulative spend for both accounts. The guest can contribute portions but only the host checks out.](docs/diagrams/groups.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 sequenceDiagram
     participant H as Host
     participant C as Commerce
@@ -133,6 +159,8 @@ sequenceDiagram
     end
 ```
 
+</details>
+
 The guest must be in the host's city. Menu and add both check the two profiles' dietary restrictions. The guest can spend up to the smaller of two amounts, their own remaining budget and the host cart's remaining allowance. The guest response excludes the host's address and order history.
 
 Each guest's spending is the sum of their portions at catalogue prices, across all dishes in this cart. Reducing a dish releases the newest contributions to that dish first. Emptying the cart or checking out clears the ledger.
@@ -143,7 +171,12 @@ Changing venue, emptying the cart, editing the host profile or checking out revo
 
 The planner separates finding food from authorizing a purchase. It tries local commands and food rules first. Optional models can supply constrained suggestions. The server alone holds the credential and decides which tools may run.
 
-```mermaid
+![Local rules parse typed and transcribed messages. Optional model responses are validated. Confirmation is checked against the original input and the current preview.](docs/diagrams/language.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 flowchart TD
     Typed["Typed message"] --> Parse["Local rules and conversation state"]
     Audio["Voice recording"] -->|Sarvam transcription| Parse
@@ -156,6 +189,8 @@ flowchart TD
     Verify -->|Mismatch| Ask
     Plan --> Tools["Authenticated tools"]
 ```
+
+</details>
 
 The browser generates an independent conversation ID on load and on Home. The server keys conversation state by the session digest and that ID. An explicit reset deletes only the matching stored preview. A new page cannot approve a previous page's quote. An opaque session and profile fingerprint detects stale browser writes. SQLite retains price and dietary restrictions on the cart across conversations, quantity edits, group invites and generic MCP clients. A profile change can invalidate the cart. Emptying it removes these additional restrictions.
 
@@ -179,7 +214,12 @@ The Qwen worker retrieves up to four plausible food families from curated text, 
 
 ## Simulation and operating limits
 
-```mermaid
+![At default speed an accepted order enters preparation after 30 seconds and is delivered at 60 seconds. Cancellation is allowed only in the first two stages.](docs/diagrams/delivery.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 stateDiagram-v2
     [*] --> PLACED
     PLACED --> ACCEPTED : 15 seconds
@@ -191,6 +231,8 @@ stateDiagram-v2
     DELIVERED --> [*]
     CANCELLED --> [*]
 ```
+
+</details>
 
 The labels show **elapsed time since placement** at the default `STEP_MS=15000`. Status is derived from the saved timestamps, so a restart preserves progress. Cancellation is final and allowed only before preparation. The displayed food ETA comes from menu prep and travel time. The delivery simulator runs on a separate clock.
 
@@ -218,7 +260,12 @@ and recent orders because changes since the snapshot may be missing.
 
 ### Off-volume recovery
 
-```mermaid
+![A daily local copy protects against file damage. A separate task writes changed data to Supabase, verifies every row and retains the previous checkpoint on failure. Restore is manual.](docs/diagrams/recovery.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 flowchart TD
     Live[("Railway SQLite")] -->|Daily worker| Local["Local integrity-checked copy"]
     Live -->|Capture ten tables| Snap{"Data changed?"}
@@ -229,13 +276,20 @@ flowchart TD
     Save -.->|Manual restore| Fresh[("New SQLite file")]
 ```
 
+</details>
+
 With `SUPABASE_MODE=replica`, the [checkpoint task](src/checkpoint.js) checks at startup and five minutes after each run. It captures every business table in one local transaction, then releases the SQLite lock before connecting to PostgreSQL. It verifies the source identity, generation and prior checksum before replacing a checkpoint. The read-back check includes row order, tied timestamps and guest shares.
 
 The live service continues using SQLite if a copy fails. [Health](https://genie-production-b729e88c.up.railway.app/health) reports the running commit and storage status separately. There is **no automatic failover**. Recovery can lose changes since the last verified snapshot. The [offline restore](src/restore.js) requires a new path and omits sessions, linked keys, invitations and previews. See [recovery instructions](docs/storage-migration.md) and the [PostgreSQL rollback test](tests/postgres.integration.mjs).
 
 ## Release
 
-```mermaid
+![GitHub checks code and clients. A reviewed SHA is pinned on Railway and the release is checked on the production URL.](docs/diagrams/release.svg)
+
+<details>
+<summary>View Mermaid source</summary>
+
+```text
 flowchart TD
     Push["Push to GitHub"] --> Verify["Tests, evaluations and PostgreSQL recovery"]
     Push --> Client["MCP Inspector and browser tests"]
@@ -245,6 +299,8 @@ flowchart TD
     Rail --> Health["Verify revision and storage status"]
     Health -->|Run public checks| Live["Browsers, MCP and 40 supplied cases"]
 ```
+
+</details>
 
 The [automated tests](.github/workflows/check.yml) and [client checks](.github/workflows/clients.yml) exercise the checked-out commit on the runner. The [public workflow](.github/workflows/live.yml) checks the deployed URL. It runs on manual dispatch or changes to its workflow or public browser script on `main`. Check the revision in its log before attributing results to a commit. Pushing documentation alone leaves the running release unchanged.
 
