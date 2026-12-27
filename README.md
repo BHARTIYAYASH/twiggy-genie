@@ -175,6 +175,19 @@ Use **Mic → Test my microphone** to compare a [spoken sample](docs/microphone-
 
 ### Verify the deployed service
 
+The Railway run on 27 December at [6a34fac3123d](https://github.com/BHARTIYAYASH/twiggy-genie/commit/6a34fac3123dc06357897f2232b100100dc4a717)
+completed all 40 original cases with Gemini configured. It matched the local
+outcomes below, including the same six unavailable requests and zero observed
+violations. At concurrency three, mean latency was 499.25 ms, median 413 ms and
+p95 819 ms. Hosted provider cost was not measured. All 15 independent MCP
+checks passed on that revision. [Run the public browser and Inspector checks](https://github.com/BHARTIYAYASH/twiggy-genie/actions/workflows/live.yml)
+from the Actions tab. These checks use fresh guests and never approve checkout.
+
+The live synthetic Marathi speech test transcribed a request for two dosas,
+selected a ₹544 preview and verified spoken amount and challenge before a simulated
+order. This checks one language and synthetic audio. It does not measure human
+microphone accuracy or imply equal speech output support across languages.
+
 After installing dependencies, run these checks from the repository root against a
 deployment you control. They create disposable profiles and simulated orders.
 
