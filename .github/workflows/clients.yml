@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   clients:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -27,8 +27,8 @@ jobs:
           echo "::add-mask::$token"
           npx --yes @modelcontextprotocol/inspector@2.21.0 --cli "$base/mcp" --transport http --header "Authorization: Bearer $token" --method tools/call --tool-name view_cart > "$RUNNER_TEMP/cart.json"
           jq -e '.structuredContent.total == 0 and .structuredContent.budget == 500' "$RUNNER_TEMP/cart.json"
-      - name: Install test-only browser
+      - name: Test with the runner's Chrome
         run: |
           npm install --ignore-scripts --no-save --package-lock=false playwright@1.57.0
-          npx playwright install chromium --with-deps
-      - run: npm run browser
+          export CHROME_PATH="$(command -v google-chrome)"
+          npm run browser
