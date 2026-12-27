@@ -97,6 +97,7 @@ export function app({
   maxStreams = 8,
   opsToken = process.env.GENIE_OPS_TOKEN,
   storageStatus,
+  checkpoint,
   railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN,
   recovery = process.env.NODE_ENV === 'production' && path.startsWith('/data/') ? startRecovery : null,
 } = {}) {
@@ -109,6 +110,7 @@ export function app({
     metrics = telemetry(opsToken),
     live = subscriptions(db, service, maxStreams)
   const stopRecovery = recovery?.(path)
+  const stopCheckpoint = checkpoint?.(db)
   function clearThread(key) {
     const state = conversations.get(key)
     if (state?.preview?.id)
@@ -570,6 +572,7 @@ export function app({
     }
   })
   server.on('close', () => {
+    stopCheckpoint?.()
     stopRecovery?.()
     live.stop()
     interpret?.close?.()
@@ -582,14 +585,18 @@ export function app({
   return server
 }
 if (import.meta.main) {
-  let storage
-  if (process.env.SUPABASE_MODE === 'check') {
+  let storage, checkpoint
+  if (process.env.SUPABASE_MODE === 'replica') {
+    const { startCheckpoint } = await import('./checkpoint.js')
+    storage = { status: 'checking', mode: 'replica' }
+    checkpoint = db => startCheckpoint(db, result => { storage = result })
+  } else if (process.env.SUPABASE_MODE === 'check') {
     const { checkDatabase } = await import('./supabase.js')
     storage = { status: 'checking' }
     checkDatabase(process.env).then(result => { storage = result })
   }
   const port = Number(process.env.PORT || 3000)
-  const instance = app({ storageStatus: () => storage }).listen(port, process.env.HOST || '127.0.0.1', () =>
+  const instance = app({ checkpoint, storageStatus: () => storage }).listen(port, process.env.HOST || '127.0.0.1', () =>
     console.log('Genie listening on port ' + port),
   )
   process.once('SIGTERM', () => {
