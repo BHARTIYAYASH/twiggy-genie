@@ -6,6 +6,15 @@ import { once } from 'node:events'
 import { app } from '../src/server.js'
 import { fresh } from './client.js'
 
+test('a dish word inside a restaurant name stays part of the venue in web chat', async (t) => {
+  const say = await agent(t)
+  const preview = await say('order a vegetarian dosa from Chaat Hub 1, no peanuts')
+  assert.equal(preview.kind, 'preview', preview.text)
+  assert.equal(preview.cart.restaurant, 'Chaat Hub 1')
+  assert.deepEqual(preview.cart.request_allergens, ['peanut'])
+  assert.equal(preview.orders.length, 0)
+})
+
 test('Tamil spoken menu to tracking uses real offers, edits, native numerals and exact approvals', async (t) => {
   const send = await agent(t)
   const say = (message) => send(message, { locale: 'ta-IN', voice: true })

@@ -13,11 +13,41 @@ Order from a six-city catalogue by chat or from any client that supports MCP Str
 
 [Start here if you are new to the project](docs/first-walkthrough.md) · [Jury evidence](docs/100X.md) · [Decisions](docs/ADR.md) · [Language spec](docs/model-spec.md)
 
-Genie uses an official MCP SDK client and a hybrid language planner. A local Qwen model helps classify unfamiliar food descriptions on the demo. The model may suggest search filters. It cannot issue a tool call or grant checkout consent. The UI shows live tool progress, the safety checks, an expiring preview and the delivery simulator. Always review the dish and total. Allergen checks rely on catalogue labels and cannot rule out cross-contact.
+Genie uses an official MCP SDK client and a hybrid language planner. The demo uses Gemini for unfamiliar food descriptions. Qwen is an optional local alternative. The model may suggest search filters. It cannot issue a tool call or grant checkout consent. The UI shows live tool progress, the safety checks, an expiring preview and the delivery simulator. Always review the dish and total. Allergen checks rely on catalogue labels and cannot rule out cross-contact.
+
+## Test login and feature status
+
+Guest access works without a password. For a persistent test login, open the account icon,
+select **Sign in** then **Create an account**. Use a unique fictional email such as
+`judge-<unique-id>@example.com` and choose a private password of 10–128 characters.
+Add an item after registration, sign out, then sign back in with those credentials.
+Check the saved profile and cart. Each reviewer creates a separate account to avoid
+shared orders or exposed passwords. For automated testing use the [token endpoint](#get-a-test-bearer).
+
+| Area | Status and limits |
+|---|---|
+| M1–M3 | Accounts, commerce, all eight required MCP tools and optional compare_dishes implemented. One SQLite writer. Simulated delivery and payments. |
+| M4–M5 | Chat uses MCP. The server checks diet, allergens, budget and preview validity. External clients must ask their users for approval. |
+| M6 | Reproducible local benchmark below. Six original requests remain unfulfilled. |
+| G1–G3 | Streaming chat, tool trace, usual order from history and SSE order updates. |
+| Bonus | Group invites, Hinglish and voice ordering. Speech depends on provider quota, microphone permission and language coverage. |
+
+## AI usage log
+
+During the December build, OpenAI Codex assisted with design, implementation,
+test generation, debugging, documentation and deployment. AI assistance included
+the multilingual voice integration and language picker. On 27 December, the live
+group test exposed a restaurant-name parsing error. A failing HTTP regression
+test reproduced it before the fix. The group flow and regression suites were rerun.
+See [decisions](docs/ADR.md), [walkthrough](WALKTHROUGH.md) and [test results](#measured-evaluation).
+Runtime providers are documented separately below. The benchmark disables optional inference.
 
 ## Run locally
 
 Use Node.js 24.13 or newer with npm. The SQLite API on Node 24 can print an experimental warning.
+
+For optional configuration, copy [.env.example](.env.example) to `.env` before starting.
+Keep local credentials private. No provider key is required for the basic ordering flow.
 
 ```sh
 npm ci --ignore-scripts
@@ -40,8 +70,8 @@ local food requests and the other languages retain fixed ordering phrases.
 
 For optional Sarvam translation, set `SARVAM_API_KEY` in the ignored local `.env` or the
 service environment. Restart Genie. Run `npm run sarvam` for one live Marathi-to-English
-SDK request using `sarvam-translate:v1`. This uses provider credits. In chat, enable the
-Sarvam checkbox to translate unfamiliar requests and guidance. Check the English draft
+SDK request using `sarvam-translate:v1`. This uses provider credits. In Chat language, select
+an Indian language, choose **Review translations** and save. Check the English draft
 before sending it. Keep contact details, addresses and sensitive information out of chat.
 The consent setting resets on reload. Remove the key and restart to disable cloud translation
 and speech. Set SARVAM_DAILY_CALLS=0 to disable conversations while keeping draft translation.
@@ -137,7 +167,7 @@ Use **Mic → Test my microphone** to compare a [spoken sample](docs/microphone-
 
 ## Measured evaluation
 
-The Node 24.13.1 local run passed 203 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
+The Node 24.13.1 local run passed 204 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
 
 The committed Node 24.13.1 [run](eval/results.json) used all 40 original records. The [scoring rules](eval/README.md) distinguish getting food from a correct refusal. Repeated phrases with different profiles count separately. The test set is small and public. These results do not predict the hidden score.
 
@@ -163,7 +193,7 @@ Cases 5 and 6 cannot exercise their intended checks. Pune has no paneer biryani 
 
 Run `npm run controls` to exercise [six positive controls](eval/controls-results.json) on real menus with [explicitly changed inputs](docs/availability.md). All six passed separately. The ₹3,430 group order required two approvals. The real injected venue returned a peanut-compatible dish. The original 40 prompts, profiles, catalogue and scorer are unchanged.
 
-The agent made 177 calls across 40 original cases, up from 162. The 15 extra menu reads check a fallback price before speaking it. Selection still rechecks availability. There is no score for generating traffic.
+The committed trace records 178 tool calls across 40 original cases, averaging 4.45. Menu reads verify fallback prices. Selection rechecks availability.
 
 ### Same-profile follow-ups
 

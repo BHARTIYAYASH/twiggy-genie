@@ -15,6 +15,10 @@ export function spokenFood(message) {
     listedFoods(message.toLowerCase()).length < 2
   )
     return null
+  // A dish term can belong to the restaurant name. Let the venue-aware
+  // parser handle these requests before moving any words or quantities.
+  const request = parse(message)
+  if (request.filters.restaurant_id || request.missing) return null
   const normalized = message
     .normalize('NFD')
     .toLowerCase()

@@ -68,3 +68,11 @@ Keep all eight required tool names. Add a ninth optional read, compare_dishes, f
 ## Gemini fallback after the pilot
 
 Use Gemini only for uncertain typed food descriptions. A clear request used zero model calls and two ambiguous descriptions produced valid options in live API checks. Neither translated prices nor model output can approve checkout. Use an unbilled project. Enforce a per-process UTC daily cap, stop on authorization or quota rejection and ask for clarification when inference fails. Remove GEMINI_API_KEY to restore the prior local provider. The existing Sarvam conversation path handles voice separately.
+
+## Preserve restaurant names in chat
+
+The speech normalizer can treat a word inside a venue name as another food.
+Route named requests through the existing venue-aware parser instead of maintaining a
+second list of exceptions. An explicit dosa order from Chaat Hub 1 must preview R001
+with the peanut exclusion intact and no order placed. Keep unknown numbered venues
+intact for clarification. No changes to checkout, catalogue data or the scorer.
