@@ -1,3 +1,4 @@
+import { comparison, optionIndex, spokenApproval, quoteQuestion, revisit } from './dialogue.js'
 import { Problem, normalize } from './db.js'
 import { dishes, restaurants, restriction, listings } from './catalogue.js'
 import { keywords, parse, refine } from './food-request.js'
@@ -8,7 +9,12 @@ const yes =
 const ask = (text) => ({ kind: 'clarify', text })
 const refuse = (text) => ({ kind: 'unavailable', text })
 function preview(state, p, lead = '') {
-  state.preview = { id: p.confirmation_id, expires_at: p.expires_at, total: p.total }
+  state.preview = {
+    revision: p.revision,
+    id: p.confirmation_id,
+    expires_at: p.expires_at,
+    total: p.total,
+  }
   const lines = p.items.map((i) => i.quantity + ' × ' + i.name).join(', ')
   const warning = p.requires_double_confirmation ? ' Above ₹2,000, I’ll ask twice.' : ''
   return {
@@ -126,13 +132,13 @@ function offer(state, result, edit, filters, response) {
     .slice(0, 3)
     .map(({ dish, restaurant }) => ({ id: dish.id, dish, restaurant, quantity: edit.quantity }))
   if (!options.length) return response
-  state.offered = { options, edit, filters }
-  return {
-    ...response,
+  const summary = {
     options,
     match_count: result.restaurants.reduce((n, r) => n + r.match_count, 0),
     min_price: Math.min(...result.restaurants.map((r) => r.min_price)),
   }
+  state.offered = { ...summary, edit, filters }
+  return { ...response, ...summary }
 }
 
 async function currentPrice(call, dish) {
@@ -288,14 +294,31 @@ async function unavailable(state, call, p, cart, query, edit, filters, req, left
   return response
 }
 
-async function turn(message, state, p, call, interpret) {
+async function turn(message, state, p, call, interpret, voice) {
   const text = message.toLowerCase().trim()
   const { offered, preview: pending, second, switch: switching } = state
   delete state.offered
   delete state.preview
   delete state.second
   delete state.switch
-  if (yes.test(text)) {
+  if (offered) {
+    const answer = comparison(text, offered)
+    if (answer) {
+      const current = await call('view_cart')
+      if (current.revision !== offered.edit.expected_revision)
+        return ask('Your cart changed. What should I look for now?')
+      state.offered = offered
+      return answer
+    }
+  }
+  if (voice && /^(?:please )?cancel (?:my |the )?(?:last )?order\b/.test(text))
+    return ask('To cancel a placed order, use the Orders panel. Would you like its status?')
+  const approval = voice ? spokenApproval(text, pending, second) : yes.test(text)
+  if (voice && !approval && (yes.test(text) || /^yes,? (?:place|confirm)\b/.test(text))) {
+    return revisit(state, pending, second, call, true)
+  }
+  if (quoteQuestion.test(text)) return revisit(state, pending, second, call, false)
+  if (approval) {
     if (!pending)
       return ask('I need to show you a current preview first. What would you like to review?')
     try {
@@ -383,12 +406,7 @@ async function turn(message, state, p, call, interpret) {
   if (/^(review|preview|refresh preview|check ?out|show (my )?cart|cart)\b/.test(text))
     return ask('Please make any changes first, then ask to review your cart. Which item should I check?')
   const selection = text.match(/^(?:choose|select|pick) (d\d{4})$/i)
-  const number = text.match(/^(?:choose |select |pick )?option ([1-3])$/)
-  const ordinal = number
-    ? Number(number[1]) - 1
-    : ['first', 'second', 'third'].findIndex((word) =>
-        new RegExp('^(?:the )?' + word + '(?: one)?$').test(text),
-      )
+  const ordinal = optionIndex(text)
   if (selection || ordinal >= 0) {
     const option = selection
       ? offered?.options.find((o) => o.id === selection[1].toUpperCase())
@@ -581,9 +599,9 @@ async function turn(message, state, p, call, interpret) {
   return select(state, call, chosen.dish, edit, nextFilters)
 }
 
-export async function respond(message, state, profile, call, interpret) {
+export async function respond(message, state, profile, call, interpret, voice = false) {
   try {
-    return await turn(message, state, profile, call, interpret)
+    return await turn(message, state, profile, call, interpret, voice)
   } catch (error) {
     if (!(error instanceof Problem)) throw error
     if (error.code === 'CONFIRMATION' || error.code === 'STALE')

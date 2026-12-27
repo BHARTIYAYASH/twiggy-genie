@@ -1513,3 +1513,46 @@ body:has(dialog[open]) {
     aspect-ratio: 2;
   }
 }
+
+#speechMenu p {
+  margin: 14px 0;
+}
+#speechMenu .talkNote {
+  font-size: 14px;
+  color: var(--muted);
+}
+#speechMenu > button {
+  width: 100%;
+  margin-top: 8px;
+}
+#talkBar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--forest);
+  color: white;
+  border-radius: 18px;
+  padding: 8px 10px 8px 18px;
+  margin-bottom: 8px;
+}
+#talkBar .pulse {
+  width: 10px;
+  height: 10px;
+  background: white;
+  border-radius: 50%;
+  flex: none;
+}
+#talkBar[data-mode="listening"] .pulse {
+  background: var(--lime);
+  box-shadow: 0 0 0 5px #cafa8826;
+}
+#talkHint {
+  display: block;
+  font-size: 13px;
+  line-height: 1.4;
+}
+#talkStop {
+  color: var(--forest);
+  background: white;
+  margin-left: auto;
+}

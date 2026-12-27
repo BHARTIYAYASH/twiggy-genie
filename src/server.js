@@ -23,6 +23,7 @@ const staticFiles = new Map(
     '/shortcuts.js': 'text/javascript',
     '/shortcuts.css': 'text/css',
     '/app.js': 'text/javascript',
+    '/voice.js': 'text/javascript',
     '/app.css': 'text/css',
     '/cards.js': 'text/javascript',
     '/settings.js': 'text/javascript',
@@ -299,8 +300,8 @@ export function app({
       if (get && path === '/api/events') return live.open(owner, token, res, stream, sessionTag)
       if (post && path === '/api/chat') {
         limit('chat' + owner, 60)
-        const { message } = z
-          .strictObject({ message: z.string().trim().min(1).max(1000) })
+        const { message, voice } = z
+          .strictObject({ message: z.string().trim().min(1).max(1000), voice: z.boolean().optional() })
           .parse(await bodyOf(req))
         check(!busy.has(owner), 'BUSY', 'Wait for the current reply.', 409)
         const key = conversationKey()
@@ -336,6 +337,7 @@ export function app({
                       })
                     }
                   : undefined,
+                voice,
               ),
           )
           // Tool events and model progress arrive while work is in flight.

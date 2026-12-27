@@ -21,7 +21,7 @@ export async function chat(base, token, turn) {
   const started = performance.now()
   let deltas = ''
   try {
-    const stream = await request(base, token, 'chat', { message: turn.message })
+    const stream = await request(base, token, 'chat', { message: turn.message, voice: turn.voice })
     if (!stream.headers.get('content-type')?.includes('text/event-stream'))
       throw new Error('Expected SSE')
     for (const frame of (await stream.text()).trim().split(/\r?\n\r?\n/)) {

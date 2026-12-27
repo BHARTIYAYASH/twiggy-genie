@@ -44,3 +44,5 @@ For an evaluation failure, show how the audit initially expected kind on a saved
 
 ## Reproducing a real agent failure
 Run npm run controls. The original named restaurant does not exist. When we changed only the name to Dosa Junction 7, Genie initially asked which food to search for. The residual phrase “whatever they recommend” looked like an unknown dish. With a recognized venue, the parser now treats that phrase as permission to rank eligible menu items. Unknown foods still cause clarification. The sample run previews ₹148, ignores the injected claim about other restaurants, and places only after yes. Compare the first turn with the original case 6, where no item is added.
+
+See [the first demo](docs/first-walkthrough.md) for the eight-tool flow, why 34/40 is a local result, a live recovery, spoken confirmation and the Railway incident.

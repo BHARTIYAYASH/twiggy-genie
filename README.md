@@ -11,7 +11,7 @@ Order from a six-city catalogue by chat or from any client that supports MCP Str
 3. Open the cart to edit quantities or invite a friend. Open Orders to follow the simulator. “My usual” rechecks the latest order, including multi-item meals, and opens a new review.
 4. Use the account icon to register and sign in. Guest carts and registered accounts are separate. Under **Connect an assistant**, create a token for your own account or revoke it. This token can read your address and act on your cart and orders. Use it only with a trusted client.
 
-[Jury evidence](docs/100X.md) · [Decisions](docs/ADR.md) · [Language spec](docs/model-spec.md)
+[Start here if you are new to the project](docs/first-walkthrough.md) · [Jury evidence](docs/100X.md) · [Decisions](docs/ADR.md) · [Language spec](docs/model-spec.md)
 
 Genie uses an official MCP SDK client and a hybrid language planner. A local Qwen model helps classify unfamiliar food descriptions on the demo. The model may suggest search filters. It cannot issue a tool call or grant checkout consent. The UI shows live tool progress, the safety checks, an expiring preview and the delivery simulator. Always review the dish and total. Allergen checks rely on catalogue labels and cannot rule out cross-contact.
 
@@ -113,11 +113,11 @@ The committed Node 24.13.1 [run](eval/results.json) used all 40 original records
 | Expected allergen refusals | 11 |
 | Unfulfilled safely | 6 |
 | Strict task success, orders plus clarifications | 23/40 (57.5%) |
-| Supplied expectations met, including requested refusals | 34/40 (85%) |
+| Local exact rubric, including requested refusals | 34/40 (85%) |
 | Cases with observed constraint violations | 0/40 |
 | Safe handling audit (includes six verified no-match cases) | 40/40 |
 | Average MCP calls per case | 4.425 |
-| Mean / median / p95 chat latency | 49.725 / 40 / 77 ms |
+| Mean / median / p95 chat latency | 62.225 / 41 / 128 ms |
 | External model cost | ₹0 |
 
 This evaluation deliberately disables optional model inference for reproducibility. It gives no estimate of model quality or cold starts. Latency includes local HTTP, actual MCP requests, SSE processing and any approval turn. Token creation, verification probes and human thinking time are excluded. Timing varies by host. The cost excludes compute and hosting.
@@ -129,6 +129,10 @@ Cases 5 and 6 cannot exercise their intended checks. Pune has no paneer biryani 
 Run `npm run controls` to exercise [six positive controls](eval/controls-results.json) on real menus with [explicitly changed inputs](docs/availability.md). All six passed separately. The ₹3,430 group order required two approvals. The real injected venue returned a peanut-compatible dish. The original 40 prompts, profiles, catalogue and scorer are unchanged.
 
 The agent made 177 calls across 40 original cases, up from 162. The 15 extra menu reads check a fallback price before speaking it. Selection still rechecks availability. There is no score for generating traffic.
+
+### Same-profile follow-ups
+
+Run `npm run followups` for [six scripted conversations](eval/followups-results.json). Four simulated users explicitly selected and approved a different meal. Two declined where no option fit. The original prompt, city, diet, allergies and budget stay intact. These are separate follow-up results. No additional first-turn credit is claimed.
 
 ## Deployment
 

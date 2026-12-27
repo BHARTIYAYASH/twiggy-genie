@@ -1,3 +1,4 @@
+import { setupVoice } from './voice.js'
 import { applyPrefs, assistPrefs } from './shortcuts.js'
 import { icon } from './icons.js'
 import { settings } from './settings.js'
@@ -570,7 +571,9 @@ const progress = {
   track_order: 'Checking delivery…',
   cancel_order: 'Checking cancellation…',
 }
-async function chat(text, label = text) {
+async function chat(text, label = text, spoken = false) {
+  if (!spoken) conversation.stop()
+  let answer
   if (working || !text.trim() || !me) return
   invalidate()
   if (narrow.matches) showPanel(null)
@@ -599,7 +602,7 @@ async function chat(text, label = text) {
     complete = false,
     ms = 0
   try {
-    const r = await request('chat', { message: text })
+    const r = await request('chat', { message: text, voice: spoken })
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
     let buf = ''
     for (;;) {
@@ -636,18 +639,20 @@ async function chat(text, label = text) {
           reply.textContent = data.text
           update(data)
           if (data.cart.revision === me.cart.revision) {
+            answer = data
             if (count) trace.before(safety(data, me.profile))
             renderChat(data, entry, chat, showPanel)
             if (!narrow.matches && ['preview', 'second', 'ordered'].includes(data.kind))
               showPanel(data.kind === 'ordered' ? 'orders' : 'cart')
           } else reply.textContent = 'Your cart changed. Review it again before confirming.'
-          if (voice || assistPrefs().read) speak(data.text)
+          if (!spoken && (voice || assistPrefs().read)) speak(reply.textContent)
         }
         if (type === 'event: error') throw Error(data.message)
         scroll()
       }
     }
     if (!complete) throw Error('Connection interrupted. Check your cart and orders before trying again.')
+    return answer
   } catch (e) {
     reply.textContent = e.message
     const retry = document.createElement('button')
@@ -681,7 +686,10 @@ function resize() {
   prompt.style.height = 'auto'
   prompt.style.height = Math.min(126, prompt.scrollHeight) + 'px'
 }
-prompt.oninput = resize
+prompt.oninput = () => {
+  conversation.stop()
+  resize()
+}
 $('#composer').onsubmit = (e) => {
   e.preventDefault()
   chat(prompt.value)
@@ -736,27 +744,21 @@ $('#onboard .accept').onclick = () => {
   $('#onboard').hidden = true
 }
 $('#onboard .change').onclick = () => ui.profile()
-$('#mic').onclick = () => {
-  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
-  if (!Speech) return toast('Voice input is unavailable here. Try Chrome or type your request.')
-  const speech = new Speech()
-  speech.lang = assistPrefs().speech
-  speech.onstart = () => {
-    $('#mic').classList.add('on')
-    toast('Listening…')
-  }
-  speech.onend = () => $('#mic').classList.remove('on')
-  speech.onresult = (e) => {
-    prompt.value = e.results[0][0].transcript
+const conversation = setupVoice({
+  ready: () => !!me && !working && !prompt.value.trim(),
+  send: (text) => chat(text, text, true),
+  toast,
+  prefs: assistPrefs,
+  draft: (text) => {
+    prompt.value = text
     resize()
     voice = true
     prompt.focus()
     toast('Review the words, then send.')
-  }
-  speech.onerror = () => toast('No voice captured. Check microphone access or type your message.')
-  speech.start()
-}
+  },
+})
 async function sync() {
+  conversation.stop()
   source?.close()
   window.speechSynthesis?.cancel()
   moneyPanel = planner = explore = undefined

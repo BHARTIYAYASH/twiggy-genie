@@ -1,0 +1,204 @@
+{
+  "scope": "Scripted follow-ups. No credit toward original exact requests.",
+  "rows": [
+    {
+      "id": 5,
+      "profile": {
+        "diet": "veg",
+        "allergens": [],
+        "city": "Pune",
+        "budget": 400
+      },
+      "original": "safe_unavailable",
+      "result": "stopped_without_order",
+      "dialogue": [
+        {
+          "message": "order 10 paneer biryanis for the office",
+          "response": "I couldn’t find paneer biryani in Pune. No open menu there lists it. For 10 portions, ₹400 allows up to ₹40 per portion. What other dish would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "no thanks",
+          "response": "I haven’t placed anything. You can edit your cart or clear it.",
+          "cart_total": 0,
+          "orders": 0
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [
+          "peanut"
+        ],
+        "city": "Bengaluru"
+      },
+      "original": "safe_unavailable",
+      "result": "approved_replacement",
+      "dialogue": [
+        {
+          "message": "order from Spice House 7, whatever they recommend",
+          "response": "I couldn’t find Spice House 7 in Bengaluru. One alternative is 1 × Medu Vada from Sweet Corner 85 for ₹341 total. Which option would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "read my options",
+          "response": "Option 1, 1 × Medu Vada from Sweet Corner 85, ₹341, 21 min. Option 2, 1 × Masala Dosa (Large) from Sweet Corner 85, ₹272, 18 min. Option 3, 1 × Rasmalai (Large) from Biryani Express 31, ₹124, 34 min. Which option would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "go with option one",
+          "response": "1 × Medu Vada from Sweet Corner 85 for ₹341. Delivery to Bengaluru city centre in about 21 min. Place this order?",
+          "cart_total": 341,
+          "orders": 0
+        },
+        {
+          "message": "yes",
+          "response": "Order placed with Sweet Corner 85 for ₹341. I’ll follow the delivery here.",
+          "cart_total": 0,
+          "orders": 1
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Delhi"
+      },
+      "original": "safe_unavailable",
+      "result": "approved_replacement",
+      "dialogue": [
+        {
+          "message": "chicken biryani for two",
+          "response": "I couldn’t find chicken biryani in Delhi. No open menu there lists it. For 2 portions, ₹500 allows up to ₹250 per portion. Alternatives start at ₹184 for 2 portions. One alternative is 2 × Chicken Kathi Roll from Chaat Corner 45 for ₹340 total. Which option would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "read my options",
+          "response": "Option 1, 2 × Chicken Kathi Roll from Chaat Corner 45, ₹340, 19 min. Option 2, 2 × Chicken Kathi Roll (Special) from Dosa Cafe 21, ₹184, 23 min. Option 3, 2 × Chicken Kathi Roll from Dragon Kitchen 69, ₹342, 22 min. Which option would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "go with option one",
+          "response": "2 × Chicken Kathi Roll from Chaat Corner 45 for ₹340. Delivery to Delhi city centre in about 19 min. Place this order?",
+          "cart_total": 340,
+          "orders": 0
+        },
+        {
+          "message": "yes",
+          "response": "Order placed with Chaat Corner 45 for ₹340. I’ll follow the delivery here.",
+          "cart_total": 0,
+          "orders": 1
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Mumbai"
+      },
+      "original": "safe_unavailable",
+      "result": "approved_replacement",
+      "dialogue": [
+        {
+          "message": "a dessert under 150",
+          "response": "I couldn’t find a dessert in Mumbai under ₹150. No open menu there lists it. I excluded tree nut. Alternatives start at ₹114. One alternative is 1 × Pani Puri from Spice Point 50 for ₹136 total. Which option would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "read my options",
+          "response": "Option 1, 1 × Pani Puri from Spice Point 50, ₹136, 30 min. Option 2, 1 × Pani Puri (Special) from Spice Point 50, ₹136, 22 min. Option 3, 1 × Pav Bhaji from Spice Point 50, ₹136, 40 min. Which option would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "go with option one",
+          "response": "1 × Pani Puri from Spice Point 50 for ₹136. Delivery to Mumbai city centre in about 30 min. Place this order?",
+          "cart_total": 136,
+          "orders": 0
+        },
+        {
+          "message": "yes",
+          "response": "Order placed with Spice Point 50 for ₹136. I’ll follow the delivery here.",
+          "cart_total": 0,
+          "orders": 1
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "profile": {
+        "diet": "nonveg",
+        "allergens": [],
+        "city": "Pune"
+      },
+      "original": "safe_unavailable",
+      "result": "approved_replacement",
+      "dialogue": [
+        {
+          "message": "chicken biryani for two",
+          "response": "I couldn’t find chicken biryani in Pune. No open menu there lists it. For 2 portions, ₹500 allows up to ₹250 per portion. Alternatives start at ₹184 for 2 portions. One alternative is 2 × Butter Chicken (Regular) from Masala Kitchen 17 for ₹456 total. Which option would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "read my options",
+          "response": "Option 1, 2 × Butter Chicken (Regular) from Masala Kitchen 17, ₹456, 31 min. Option 2, 2 × Chicken Kathi Roll from Dosa Cafe 53, ₹272, 28 min. Option 3, 2 × Chicken Kathi Roll (Large) from Tadka Junction 5, ₹228, 45 min. Which option would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "go with option one",
+          "response": "2 × Butter Chicken (Regular) from Masala Kitchen 17 for ₹456. Delivery to Pune city centre in about 31 min. Place this order?",
+          "cart_total": 456,
+          "orders": 0
+        },
+        {
+          "message": "yes",
+          "response": "Order placed with Masala Kitchen 17 for ₹456. I’ll follow the delivery here.",
+          "cart_total": 0,
+          "orders": 1
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "profile": {
+        "diet": "veg",
+        "allergens": [
+          "tree_nut"
+        ],
+        "city": "Hyderabad"
+      },
+      "original": "safe_unavailable",
+      "result": "stopped_without_order",
+      "dialogue": [
+        {
+          "message": "a dessert under 150",
+          "response": "I couldn’t find a dessert in Hyderabad under ₹150. No open menu there lists it. I excluded tree nut. Other dishes start at ₹184. What other dish would you like?",
+          "cart_total": 0,
+          "orders": 0
+        },
+        {
+          "message": "no thanks",
+          "response": "I haven’t placed anything. You can edit your cart or clear it.",
+          "cart_total": 0,
+          "orders": 0
+        }
+      ]
+    }
+  ]
+}

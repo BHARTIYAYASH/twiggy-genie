@@ -57,6 +57,11 @@
         ></div>
         <div id="pref-strip"></div>
         <div id="dock">
+          <div id="talkBar" hidden>
+            <span class="pulse" aria-hidden="true"></span>
+            <div role="status"><strong id="talkStatus"></strong><span id="talkHint"></span></div>
+            <button id="talkStop" type="button">Stop</button>
+          </div>
           <form id="composer">
             <textarea
               id="prompt"
@@ -79,7 +84,13 @@
                 aria-label="Food preferences"
               ></button>
               <div class="spacer"></div>
-              <button type="button" id="mic" title="Voice input" aria-label="Voice input">
+              <button
+                type="button"
+                id="mic"
+                aria-haspopup="dialog"
+                title="Voice input"
+                aria-label="Voice input"
+              >
                 <i data-icon="mic"></i>
               </button>
               <button id="send" aria-label="Send message" disabled><i data-icon="up"></i></button>
@@ -115,6 +126,25 @@
       <aside id="panel" aria-labelledby="panel-title" hidden></aside>
     </main>
     <dialog id="drawer" aria-labelledby="panel-title"></dialog>
+    <dialog id="speechMenu" aria-labelledby="talkTitle">
+      <div class="between">
+        <h2 id="talkTitle">Talk to Genie</h2>
+        <button class="close" id="talkClose" aria-label="Close voice settings">×</button>
+      </div>
+      <p>
+        Speak one turn at a time. Genie sends each phrase, reads the reply aloud and listens again. To
+        order, say the confirmation with the exact total.
+      </p>
+      <p class="talkNote">
+        Your browser may send audio to its speech provider. Genie receives the transcript. Say “stop
+        listening” or tap Stop to end.
+      </p>
+      <p id="voiceUnavailable" hidden>
+        Speech recognition is unavailable in this browser. Use the chat box to continue.
+      </p>
+      <button class="primary" id="talkStart">Start conversation</button>
+      <button class="secondary" id="talkDraft">Dictate a draft instead</button>
+    </dialog>
     <dialog id="confirm" aria-labelledby="question">
       <h2 id="question"></h2>
       <p></p>

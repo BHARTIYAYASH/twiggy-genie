@@ -21,6 +21,16 @@ try {
     [320, 720],
     [768, 900],
   ]) {
+    if ([390, 1440].includes(width)) {
+      const { voiceChecks } = await import('./voice-browser.mjs')
+      const voicePage = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
+      voicePage.setDefaultTimeout(10000)
+      try {
+        await voiceChecks(voicePage, base)
+      } finally {
+        await voicePage.close()
+      }
+    }
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' })
     const errors = []
     page.on('pageerror', (e) => errors.push(e.message))
