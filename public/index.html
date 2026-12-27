@@ -135,36 +135,45 @@
     </main>
     <dialog id="drawer" aria-labelledby="panel-title"></dialog>
     <dialog id="languagePicker" aria-labelledby="languageTitle">
-      <div class="between">
+      <div class="languageHead">
+        <button id="languageBack" class="close" aria-label="Back" hidden><span data-icon="down"></span></button>
         <h2 id="languageTitle">Chat language</h2>
-        <button class="close" id="languageClose" aria-label="Close language menu">×</button>
+        <button class="close" id="languageClose" aria-label="Close language menu"><span data-icon="close"></span></button>
       </div>
-      <p>
-        Choose a language for ordering and voice. Auto follows typed messages. Voice availability depends
-        on your browser.
-      </p>
-      <div class="localChoices">
-        <button data-locale="auto">Auto</button><button data-locale="en-IN">English</button>
-        <button data-locale="hi-IN" lang="hi">हिन्दी</button
-        ><button data-locale="mr-IN" lang="mr">मराठी</button>
+      <div id="languageSettings">
+        <div class="languageLabel">Language for chat and voice</div>
+        <button id="browseLanguages" autofocus>
+          <span class="languageMark" aria-hidden="true">अ A</span>
+          <span id="languageValue"></span>
+          <span class="languageChange">Change <span data-icon="down"></span></span>
+        </button>
+        <p id="modeHint">Select an Indian language to see chat modes.</p>
+        <fieldset id="chatModes">
+          <legend class="languageLabel">Chat mode</legend>
+          <label><input type="radio" name="chatMode" id="standardMode" checked />
+            <span><strong>Standard</strong>Use built-in phrases and menu options.</span>
+          </label>
+          <label id="naturalRow" hidden><input id="naturalConsent" type="radio" name="chatMode" />
+            <span><strong>Natural chat</strong>Sarvam processes messages, menu choices and replies. Genie can update your cart. You approve checkout.</span>
+          </label>
+          <label id="consentRow" hidden><input id="translationConsent" type="radio" name="chatMode" />
+            <span><strong>Review translations</strong>Sarvam translates unsupported messages and interface prompts. Review drafts before sending.</span>
+          </label>
+          <p>Sarvam access ends on reload. Leave out personal details.</p>
+        </fieldset>
       </div>
-      <section>
-        <strong>Indian languages · 22 choices</strong>
-        <p>
-          Select a language for speech and chat. Enable natural chat to ask in your own words,
-          or keep translation in draft mode for manual review.
-        </p>
-        <select id="translationLanguage" aria-label="Translation language"></select>
-        <p id="translationNotice">Sarvam is offline. Suggested phrases still work.</p>
-        <label id="naturalRow" hidden><input id="naturalConsent" type="checkbox" />
-          Natural chat. Send my messages, menu choices and replies to Sarvam until reload.
-          Genie may update the cart. I approve checkout separately.</label>
-        <label id="consentRow" hidden
-          ><input id="translationConsent" type="checkbox" />Send unsupported requests and interface
-          prompts to Sarvam for translation until I reload. Keep personal details out.</label
-        >
-        <button id="useSarvam" class="primary" disabled>Use language</button>
-      </section>
+      <div id="languageActions">
+        <button id="languageCancel">Cancel</button>
+        <button class="primary" id="useSarvam">Save changes</button>
+      </div>
+      <div id="languageBrowser" hidden>
+        <label class="languageFilter">
+          <span data-icon="search"></span>
+          <input id="languageSearch" type="search" placeholder="Search languages" aria-label="Search languages" autocomplete="off" />
+        </label>
+        <div id="languageList"></div>
+        <p id="noLanguageMatch" role="status" hidden>No matches. Try the English or native name.</p>
+      </div>
     </dialog>
     <dialog id="speechMenu" aria-labelledby="talkTitle">
       <div class="between">

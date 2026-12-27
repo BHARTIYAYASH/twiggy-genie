@@ -33,7 +33,9 @@ export function languagePicker(getMe) {
   const $ = (s) => document.querySelector(s)
   const picker = $('#languagePicker'),
     button = $('#languageButton'),
-    select = $('#translationLanguage')
+    browse = $('#browseLanguages'),
+    list = $('#languageList'),
+    search = $('#languageSearch')
   const heading = $('#welcome h1'),
     intro = $('#welcome p'),
     prompt = $('#prompt')
@@ -101,48 +103,101 @@ export function languagePicker(getMe) {
     apply()
     picker.close()
   }
-  function enable() {
-    $('#useSarvam').disabled = !select.value
-    $('#useSarvam').textContent =
-      $('#translationConsent').checked || $('#naturalConsent').checked
-        ? 'Use with Sarvam'
-        : 'Use language'
+  let pending, names
+  function label(code) {
+    const [native, english] = names[code].split(' · ')
+    const title = document.createElement('strong')
+    title.dir = 'auto'
+    if (code !== 'auto') title.lang = browserLocale(code)
+    title.textContent = native
+    const subtitle = document.createElement('small')
+    subtitle.textContent = english
+    return [title, subtitle]
+  }
+  function settings() {
+    const me = getMe()
+    const indian = Object.hasOwn(me.languageOptions, pending)
+    const hasModes = me.canTranslate || me.canSpeak
+    $('#languageTitle').textContent = 'Chat language'
+    $('#languageBrowser').hidden = true
+    $('#languageBack').hidden = true
+    $('#languageSettings').hidden = $('#languageActions').hidden = false
+    $('#languageValue').replaceChildren(...label(pending))
+    $('#modeHint').hidden = indian && hasModes
+    $('#modeHint').textContent = hasModes
+      ? 'Select an Indian language to see chat modes.'
+      : 'Sarvam is offline. Built-in phrases are still available.'
+    $('#chatModes').hidden = !indian || !hasModes
+    $('#naturalRow').hidden = !me.canSpeak
+    $('#consentRow').hidden = !me.canTranslate
+    if (!indian || !hasModes) $('#standardMode').checked = true
+    $('#languageSettings').scrollTop = 0
+    if (picker.open) browse.focus()
   }
   button.onclick = () => {
     const me = getMe()
     if (!me) return
-    select.replaceChildren(new Option('Choose a language', ''))
-    for (const [code, name] of Object.entries(me.languageOptions))
-      select.add(new Option(name, code))
-    select.value = Object.hasOwn(me.languageOptions, locale) ? locale : ''
-    $('#translationNotice').hidden = !!me.canTranslate
-    $('#consentRow').hidden = !me.canTranslate
-    $('#translationConsent').checked = cloud
-    $('#naturalRow').hidden = !me.canSpeak
-    $('#naturalConsent').checked = natural
-    for (const b of picker.querySelectorAll('[data-locale]'))
-      b.setAttribute('aria-pressed', String(!cloud && !natural && b.dataset.locale === locale))
-    enable()
+    names = { auto: 'Auto · Follow typed messages', 'en-IN': 'English · India', ...me.languageOptions }
+    pending = locale
+    $('#standardMode').checked = true
+    if (cloud && me.canTranslate) $('#translationConsent').checked = true
+    if (natural && me.canSpeak) $('#naturalConsent').checked = true
+    settings()
     picker.showModal()
   }
-  for (const b of picker.querySelectorAll('[data-locale]'))
-    b.onclick = () => choose(b.dataset.locale)
-  select.onchange = enable
-  $('#translationConsent').onchange = () => {
-    if ($('#translationConsent').checked) $('#naturalConsent').checked = false
-    enable()
+  browse.onclick = () => {
+    $('#languageTitle').textContent = 'Choose a language'
+    $('#languageSettings').hidden = $('#languageActions').hidden = true
+    $('#languageBrowser').hidden = $('#languageBack').hidden = false
+    list.replaceChildren()
+    for (const code of Object.keys(names)) {
+      const item = document.createElement('button')
+      item.dataset.locale = code
+      item.setAttribute('aria-pressed', String(code === pending))
+      item.append(...label(code))
+      item.onclick = () => {
+        pending = code
+        settings()
+      }
+      list.append(item)
+    }
+    search.value = ''
+    search.oninput()
+    search.focus()
   }
-  $('#naturalConsent').onchange = () => {
-    if ($('#naturalConsent').checked) $('#translationConsent').checked = false
-    enable()
+  search.oninput = () => {
+    const query = search.value.trim().normalize().toLowerCase()
+    for (const item of list.children) {
+      const code = item.dataset.locale
+      item.hidden = !names[code].normalize().toLowerCase().includes(query) &&
+        !code.toLowerCase().startsWith(query)
+    }
+    list.scrollTop = 0
+    $('#noLanguageMatch').hidden = !!list.querySelector('button:not([hidden])')
   }
-  $('#useSarvam').onclick = () =>
+  search.onkeydown = (event) => {
+    if (event.isComposing) return
+    const first = list.querySelector('button:not([hidden])')
+    if (event.key === 'ArrowDown') first?.focus()
+    if (event.key === 'Enter') first?.click()
+  }
+  picker.onkeydown = (event) => {
+    if (event.key === 'Escape' && !event.isComposing && !$('#languageBrowser').hidden) {
+      event.preventDefault()
+      settings()
+    }
+  }
+  $('#languageBack').onclick = settings
+  $('#useSarvam').onclick = () => {
+    const me = getMe()
+    const indian = Object.hasOwn(me.languageOptions, pending)
     choose(
-      select.value,
-      !!getMe()?.canTranslate && $('#translationConsent').checked,
-      !!getMe()?.canSpeak && $('#naturalConsent').checked,
+      pending,
+      indian && !!me.canTranslate && $('#translationConsent').checked,
+      indian && !!me.canSpeak && $('#naturalConsent').checked,
     )
-  $('#languageClose').onclick = () => picker.close()
+  }
+  $('#languageCancel').onclick = $('#languageClose').onclick = () => picker.close()
   return {
     current,
     typed: () => ({ natural }),

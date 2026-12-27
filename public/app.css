@@ -1563,51 +1563,175 @@ body:has(dialog[open]) {
   padding-inline: 10px;
   font-weight: 700;
 }
-#languagePicker p,
-#naturalRow, #consentRow {
-  font-size: 14px;
-  color: var(--muted);
-  margin: 10px 0 14px;
-}
-.localChoices {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-.localChoices button,
-#translationLanguage {
-  border: 1px solid var(--border);
-  border-radius: 14px;
-}
-.localChoices [aria-pressed='true'] {
-  background: var(--forest);
-  color: white;
-}
-#languagePicker section {
-  margin-top: 20px;
-  border-top: 1px solid var(--line);
-  padding-top: 18px;
-}
-#translationLanguage {
-  width: 100%;
-  font: inherit;
-  min-height: 46px;
-  padding: 8px;
-  background: var(--paper);
-  color: var(--ink);
-}
-#useSarvam {
-  width: 100%;
-}
-#consentRow {
+#languagePicker[open] {
+  --inset: clamp(16px, 5vw, 24px);
   display: flex;
-  align-items: start;
-  gap: 8px;
+  flex-direction: column;
+  width: min(490px, 94vw);
+  max-height: calc(100dvh - 24px);
+  padding: 0;
+  overflow: hidden;
 }
-#naturalRow input, #consentRow input {
-  min-width: 19px;
-  height: 19px;
+.languageHead, #languageActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 14px var(--inset);
+}
+.languageHead {
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+#languageTitle {
+  font-size: 20px;
+  line-height: 1.25;
+}
+#languageClose { margin: 0 -10px 0 auto; }
+#languageBack { margin-left: -12px; transform: rotate(90deg); }
+#languageSettings, #languageList {
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 18px var(--inset);
+}
+.languageLabel {
+  padding: 0;
+  margin-bottom: 9px;
+  font-size: 14px;
+  font-weight: 700;
+}
+#browseLanguages, #chatModes label, #languageList button, .languageFilter {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  text-align: left;
+  padding: 12px;
+  gap: 12px;
+}
+#browseLanguages {
+  width: 100%;
+  justify-content: start;
+  border-color: #b4cbbd;
+}
+.languageMark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex: none;
+  border-radius: 12px;
+  color: white;
+  background: var(--forest);
+}
+.languageChange, .languageFilter {
+  display: flex;
+  align-items: center;
+  color: var(--forest);
+}
+.languageChange {
+  margin-left: auto;
+  font-size: 13px;
+  gap: 3px;
+}
+.languageChange svg { transform: rotate(-90deg); }
+#languagePicker strong {
+  display: block;
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#languagePicker small, #languagePicker p, #chatModes label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 450;
+  line-height: 1.45;
+}
+#languagePicker p { margin-top: 14px; }
+#chatModes {
+  min-width: 0;
+  border: none;
+  margin: 20px 0 0;
+  padding: 0;
+}
+#chatModes label {
+  display: grid;
+  grid-template-columns: 18px 1fr;
+  cursor: pointer;
+}
+#chatModes label + label { margin-top: 8px; }
+#chatModes input {
+  margin: 2px 0 0;
+  width: 18px;
+  height: 18px;
   accent-color: var(--forest);
+}
+#languageList button:hover, #browseLanguages:hover, #chatModes label:hover {
+  border-color: var(--forest);
+  background: #f7faf5;
+}
+#chatModes label:has(:checked), #languageList [aria-pressed='true'] {
+  background: var(--soft);
+  border-color: var(--forest);
+}
+#languageActions {
+  border-top: 1px solid var(--line);
+  justify-content: flex-end;
+}
+#useSarvam { padding-inline: 22px; }
+#languageBrowser {
+  display: flex;
+  flex-direction: column;
+  height: min(500px, 70dvh);
+  min-height: 0;
+}
+.languageFilter {
+  margin: 16px var(--inset) 0;
+  padding-block: 0;
+  background: var(--paper);
+  flex: none;
+}
+.languageFilter:focus-within {
+  border-color: var(--forest);
+  box-shadow: 0 0 0 3px var(--soft);
+}
+#languageSearch {
+  min-width: 0;
+  flex: 1;
+  height: 46px;
+  font-size: 16px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  outline: none;
+  box-shadow: none;
+}
+#languageList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+#languageList button {
+  display: block;
+  position: relative;
+  padding-right: 26px;
+}
+#languageList [aria-pressed='true']::after {
+  content: '✓';
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  color: var(--forest);
+}
+#noLanguageMatch { padding-inline: var(--inset); text-align: center; }
+@media (max-width: 400px) {
+  #languageList { grid-template-columns: minmax(0, 1fr); }
+  #languageTitle { font-size: 18px; }
+  #browseLanguages { gap: 8px; }
+  .languageMark { display: none; }
 }
 #welcome[lang]:not([lang='en-IN']) h1 {
   font:
@@ -1618,9 +1742,7 @@ body:has(dialog[open]) {
 .reply[lang]:not([lang='en-IN']) {
   line-height: 1.7;
 }
-#naturalRow[hidden], #consentRow[hidden] {
-  display: none;
-}
+
 #nativePanel {
   padding: 0 0 14px;
   border-bottom: 1px solid var(--line);
@@ -1628,7 +1750,7 @@ body:has(dialog[open]) {
 #nativeLocale {
   font-weight: 650;
 }
-#speechMenu, #languagePicker {
+#speechMenu {
   max-height: 90dvh;
   overflow: auto;
 }

@@ -1,5 +1,13 @@
 # Multilingual ordering and speech
 
+## Language settings layout
+
+Replace the system select and two independent checkboxes with a searchable list
+and one radio group. A dedicated list view gives long native names room on narrow
+phones. Keep selection pending until Save. Closing cancels edits. Verify keyboard
+return, native and English queries, offline mode and reachable controls at 320px.
+Do not change speech permissions or checkout behavior.
+
 ## Native voice release
 
 Support free speech in all 22 languages plus English without matching the phrase table.
