@@ -135,7 +135,7 @@ export function app({
     )
     const json = (out, status = 200) => {
       res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
-      res.end(JSON.stringify(out))
+      res.end(JSON.stringify(out) + '\n')
     }
     const stream = () => {
       res.writeHead(200, {
@@ -245,12 +245,29 @@ export function app({
           409,
         )
       requireCurrent()
+      // A slow upload may finish after logout, key revocation or a profile edit.
+      const revalidate = () => {
+        check(db.owner(token) === owner, 'AUTH', 'Please sign in again.', 401)
+        requireCurrent()
+      }
+      const sessionBody = async () => {
+        const data = await bodyOf(req)
+        revalidate()
+        return data
+      }
       if (path === '/mcp') {
         if (!post) {
           res.writeHead(405, { Allow: 'POST' })
           return res.end()
         }
-        return await handleMcp(req, res, await bodyOf(req), observed, owner)
+        // The SDK can yield between accepting a request and dispatching its tool or resource.
+        const guarded = {
+          invoke(...args) {
+            revalidate()
+            return observed.invoke(...args)
+          },
+        }
+        return await handleMcp(req, res, await sessionBody(), guarded, owner)
       }
       if (get && path === '/api/me') {
         const profile = db.profile(owner),
@@ -274,7 +291,7 @@ export function app({
       }
       if (post && path === '/api/profile/count') {
         limit('draft' + owner, 120)
-        return json({ count: matchCount(profileSchema.parse(await bodyOf(req))) })
+        return json({ count: matchCount(profileSchema.parse(await sessionBody())) })
       }
       const conversationKey = () => {
         const tab = z
@@ -285,12 +302,12 @@ export function app({
         return digest(token) + '/' + (tab || 'default')
       }
       if (post && path === '/api/chat/reset') {
-        await bodyOf(req)
+        await sessionBody()
         clearThread(conversationKey())
         return json({ ok: true })
       }
       if (post && ['/api/mcp/token', '/api/mcp/revoke'].includes(path)) {
-        await bodyOf(req)
+        await sessionBody()
         check(
           !req.headers.authorization &&
             db.get('SELECT email FROM users WHERE id=?', owner)?.email &&
@@ -303,9 +320,9 @@ export function app({
       }
       if (post && (path === '/api/logout' || path === '/api/logout/all')) {
         if (path === '/api/logout/all') {
-          await bodyOf(req)
+          await sessionBody()
           check(
-            !req.headers.authorization && db.owner(token) === owner &&
+            !req.headers.authorization &&
               db.get('SELECT email FROM users WHERE id=?', owner)?.email,
             'SESSION', 'Sign in with a registered browser account.', 403,
           )
@@ -320,8 +337,7 @@ export function app({
         return json({ ok: true })
       }
       if (post && path === '/api/profile') {
-        const next = profileSchema.parse(await bodyOf(req))
-        requireCurrent()
+        const next = profileSchema.parse(await sessionBody())
         const updated = service.changeProfile(owner, next)
         forget(owner)
         return json(updated)
@@ -339,7 +355,7 @@ export function app({
               .regex(/^D\d{4}$/)
               .optional(),
           })
-          .parse(await bodyOf(req))
+          .parse(await sessionBody())
         limit('invite' + owner, 60)
         return json(service.group(owner, action, args))
       }
@@ -349,6 +365,7 @@ export function app({
         limit('hear' + owner, 20)
         const locale = z.enum(locales).parse(url.searchParams.get('locale') || 'auto')
         const clip = await readClip(req)
+        revalidate()
         try {
           return json(await speech.hear(clip, locale))
         } catch (error) {
@@ -368,7 +385,7 @@ export function app({
             natural: z.boolean().optional(),
             deviceVoice: z.boolean().optional(),
           })
-          .parse(await bodyOf(req))
+          .parse(await sessionBody())
         if (natural) {
           check(speech, 'VOICE', 'Sarvam is offline. Use typed chat.', 503)
           limit('natural' + owner, 20)
@@ -522,8 +539,7 @@ export function app({
       }
       const name = path.startsWith('/api/') ? path.slice(5) : ''
       if (post && Object.hasOwn(tools, name)) {
-        const args = await bodyOf(req)
-        requireCurrent()
+        const args = await sessionBody()
         return json(orchestrator(observed, owner)(name, args))
       }
       throw new Problem('NOT_FOUND', 'Unknown endpoint.', 404)
@@ -562,6 +578,10 @@ export function app({
   return server
 }
 if (import.meta.main) {
+  if (process.env.SUPABASE_MODE === 'check') {
+    const { checkDatabase } = await import('./supabase.js')
+    checkDatabase(process.env).then(result => console.log('Supabase preflight', result.status, result.code || ''))
+  }
   const port = Number(process.env.PORT || 3000)
   const instance = app().listen(port, process.env.HOST || '127.0.0.1', () =>
     console.log('Genie listening on port ' + port),

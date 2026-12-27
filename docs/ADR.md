@@ -103,3 +103,18 @@ intact for clarification. No changes to checkout, catalogue data or the scorer.
 ## 2026-12-27 · Exact base-dish photo registry
 
 Select reviewed local illustrative WebPs by exact normalized recipe name, not restaurant cuisine or broad food keywords. Regular, Large, Special and Combo are display variants and reuse the base recipe photo; other parenthetical names remain significant. This avoids misleading cross-dish imagery without 3,000 duplicated assets or runtime dependencies. The home and discovery renderers share the registry with the HTTP static allowlist. Unknown names and broken files show a neutral placeholder. See [scope, acceptance and rollback](dish-images.md).
+
+## 2026-12-27 · Revalidate requests after uploads and SDK dispatch
+
+A session can expire or be revoked while a request is waiting for input. Read the
+session again after an upload and immediately before the tool runs. See the
+[reproduction and rollback](session-checks.md). Ensure the health check response
+and the CI token mask always occupy separate lines. Revoke the temporary remote
+Inspector session on exit.
+
+## 2026-12-27 · Check PostgreSQL before moving account data
+
+A private destination must match the configured Supabase project and complete
+verified TLS before any data moves. A read-only preflight runs asynchronously
+when SUPABASE_MODE=check and reports only status and error codes. An unavailable
+destination leaves SQLite active. See the [acceptance criteria](storage-migration.md).
