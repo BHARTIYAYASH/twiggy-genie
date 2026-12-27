@@ -69,6 +69,33 @@ The order clock derives status from persisted creation time. By default PLACED, 
 
 For a production service, replace public evaluation signup with gated test environments, add distributed abuse limits, add client-specific OAuth consent, use a verified address service, validate allergen records with merchants, handle payment idempotency and run order events from actual logistics. This project does none of those external transactions.
 
+## Recovery and session controls
+
+The account screen offers single-session logout and a confirmed all-device logout.
+The latter requires a registered browser session. In one transaction the server
+removes invitations, previews and the owner's sessions. Foreign keys remove the
+linked MCP key. A previously issued browser cookie or bearer cannot resume the
+session. The next stream tick drops disconnected identities. The public Railway
+host uses a valid X-Real-IP on edge requests for admission limits. Direct local
+connections use their socket peer.
+
+Each new group contribution records the guest, host cart, dish and portion count.
+In the same write transaction, prices from the seeded menu determine the guest's
+remaining allowance and the host's remaining budget. Reissuing the invite retains
+the ledger. Host reductions release newest guest portions first. Emptying the
+cart or checking out clears contributions. Existing unassigned lines from before
+deployment remain charged to the host.
+
+Production SQLite paths under /data use a separate worker for a daily online
+backup. It checks database integrity before replacing the single .recovery file.
+The worker skips databases plus WAL over 64 MiB, or insufficient free space for
+the copy and a 32 MiB reserve. This is best effort on the same volume. It may
+retain deleted information until refreshed. To restore, stop writes, preserve
+the current database and WAL together, verify the copy with PRAGMA integrity_check
+and start with a fresh database path populated from that copy. Invalidate restored
+sessions, invitations and previews before reopening access. Verify cart totals
+and recent orders because changes since the snapshot may be missing.
+
 ## Release
 
 The Dockerfile installs dependencies from package-lock.json and loads the JSON locally. Mount /data for the SQLite database and WAL. For this Railway trial service, the command below downloads only the public source pinned in GENIE_COMMIT at startup. It requires GitHub and npm access at cold start. Update GENIE_COMMIT to the full reviewed commit SHA and redeploy to release. Restore the last working SHA to roll back application code. Never roll back the database by deleting the volume.

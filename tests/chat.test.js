@@ -38,6 +38,26 @@ function agent(t, p = {}) {
     )
   return { say, cart: () => service.cart(uid), history: () => service.history(uid) }
 }
+test('a milder swap keeps paneer and the request budget, but respects an explicit new dish', async (t) => {
+  const { say, cart, history } = agent(t, { city: 'Pune' })
+  assert.equal((await say('order spicy paneer under ₹300')).kind, 'preview')
+  const first = cart().items[0]
+  assert.equal((await say('swap the paneer for something less spicy')).kind, 'preview')
+  const replacement = cart().items[0]
+  assert.match(replacement.name, /paneer/i)
+  assert.ok(replacement.spice_level < first.spice_level)
+  assert.ok(cart().total < 300)
+  assert.equal((await say('swap paneer for dosa')).kind, 'preview')
+  assert.match(cart().items[0].name, /dosa/i)
+  assert.equal(history().length, 0)
+})
+test('no milder paneer within budget leaves the original cart untouched', async (t) => {
+  const { say, cart } = agent(t, { city: 'Pune' })
+  assert.equal((await say('order spicy paneer under ₹200')).kind, 'preview')
+  const before = cart()
+  assert.equal((await say('make it less spicy')).kind, 'clarify')
+  assert.deepEqual(cart(), before)
+})
 test('ambiguous quantity, edit, swap, preview, explicit yes, memory', async (t) => {
   const { say, cart, history } = agent(t)
   assert.equal((await say('make it two')).kind, 'clarify')

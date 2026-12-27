@@ -97,3 +97,18 @@ See [the first demo](docs/first-walkthrough.md) for the eight-tool flow, why 34/
 ## Gemini fallback and the ninth tool
 
 In Bengaluru, try “show dosa” and then “find me one serving of steamed rice cakes, mild, under 350, no peanuts”. The first used local rules. The second used Gemini to identify idli. A fermented rice crepe also returned dosa options. These two live API checks ran through the local app. Estimated matches require selection before checkout. Compare two returned IDs with compare_dishes to see how much extra each costs and how long each takes. The comparison preserves any pending approval.
+
+## Release checks for the interview
+
+1. In Pune, order spicy paneer under ₹300. Request a less spicy swap. The old
+   ranker could return a dessert. The replacement search now keeps the food
+   family, requires a lower spice rating and checks the remaining budget. With
+   no eligible match, it asks and preserves the cart.
+2. Show a guest with ₹350 trying to add two ₹343 portions in separate requests.
+   Explain why a per-request check missed this and how group_portions fixes it.
+3. Explain how a changed cart invalidates a quote. Read the review in
+   src/commerce.js and point to the owner, expiry, revision, total and second
+   approval checks. Models cannot commit a transaction.
+4. Distinguish the 40 supplied prompts, the 15 independent public checks and
+   the unavailable private tasks. Explain case 5 using the ₹400 cap and the
+   missing paneer biryani in Pune. Changing a profile is a separate control.

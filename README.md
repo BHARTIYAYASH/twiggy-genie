@@ -6,6 +6,8 @@ Order from a six-city catalogue by chat or from any client that supports MCP Str
 
 ## Try it in two minutes
 
+**Reviewers** · [Live app](https://genie-production-b729e88c.up.railway.app/) · [Get a bearer](#get-a-test-bearer) · [MCP examples](#connect-a-client) · [Measured evaluation](#measured-evaluation) · [Client checks](https://github.com/BHARTIYAYASH/twiggy-genie/actions/workflows/clients.yml)
+
 1. Open the app. A new guest starts in Pune with a vegetarian profile and ₹500 budget. Click the city or preferences to change the address, optional coordinates, diet, allergens or total limit.
 2. Try “order spicy paneer under ₹300”, then “swap the paneer for something less spicy”. Expand the tool trace. Confirm only if you like the new bill.
 3. Open the cart to edit quantities or invite a friend. Open Orders to follow the simulator. “My usual” rechecks the latest order, including multi-item meals, and opens a new review.
@@ -23,6 +25,10 @@ select **Sign in** then **Create an account**. Use a unique fictional email such
 Add an item after registration, sign out, then sign back in with those credentials.
 Check the saved profile and cart. Each reviewer creates a separate account to avoid
 shared orders or exposed passwords. For automated testing use the [token endpoint](#get-a-test-bearer).
+
+Sign out ends the current browser session. **Sign out everywhere** also revokes the
+linked assistant, other device sessions, outstanding invitations and pending approvals.
+It preserves the profile, cart and order history.
 
 | Area | Status and limits |
 |---|---|
@@ -155,7 +161,7 @@ The default installation needs no model key. Try “I fancy a paper thin ferment
 
 A configured endpoint takes priority over Qwen. Hosted mode sends the current ambiguous request to the chosen provider, with basic contact redaction. Obtain consent before enabling hosted mode. Provider charges and retention policies depend on your account. Natural conversation uses Sarvam separately when enabled and can consume provider credits. Never commit credentials. `GET /health` reports whether optional inference is off, preparing, ready, configured or unavailable. Readiness is separate from the commerce health check.
 
-Run `npm test` for the regression suite. For UI tests install Playwright in your development environment and run `npm run browser`. Install Chromium with `npx playwright install chromium` or point `CHROME_PATH` at a local Chrome executable. The test uses an isolated database and four viewport sizes. [Public verifier](tests/public-mcp.mjs) uses `TARGET_PUBLIC_URL` for an independent simulated MCP checkout. [Language verifier](tests/public-language.mjs) requires a running local Qwen deployment.
+Run `npm test` for the regression suite. For UI tests install Playwright in your development environment and run `npm run browser`. Install Chromium with `npx playwright install chromium` or point `CHROME_PATH` at a local Chrome executable. The test uses an isolated database and four viewport sizes. [Public verifier](tests/public-mcp.mjs) uses `TARGET_PUBLIC_URL` for an independent simulated MCP checkout. [Language verifier](tests/public-language.mjs) checks a running Gemini or Qwen deployment and requires an available model quota.
 
 [Pune recovery probe](tests/public-recovery.mjs) requires a Sarvam-enabled test deployment and TARGET_PUBLIC_URL. It checks repeated English and Hindi requests against the real catalogue, verifies dietary restrictions on offered dishes, and places a simulated order only after selection, preview and approval. It can use translation credits. Pizza and burger are absent from the supplied menus.
 
@@ -167,7 +173,27 @@ Use **Mic → Test my microphone** to compare a [spoken sample](docs/microphone-
 
 ## Measured evaluation
 
-The Node 24.13.1 local run passed 204 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
+### Verify the deployed service
+
+After installing dependencies, run these checks from the repository root against a
+deployment you control. They create disposable profiles and simulated orders.
+
+```sh
+node tests/public-judge.mjs https://genie-production-b729e88c.up.railway.app
+node eval/live.mjs https://genie-production-b729e88c.up.railway.app
+```
+
+The first command exercises 15 project-authored MCP checks including typed discovery,
+all four diets, combined filters, an injected description, cart ownership and
+double confirmation. The organizers' hidden tests are unavailable. The second command
+uses the same 40 prompts and scorer as the local run, three independent accounts
+at a time. It reports the deployed revision and end-to-end network timings. Hosted
+inference can consume quota. Its cost is reported as unknown. Both commands leave
+the committed local report unchanged.
+
+### Reproducible local results
+
+The Node 24.13.1 local run passed 211 tests, 18/18 adversarial journeys and 6/6 positive controls. Four of six scripted follow-ups ended with an approved replacement. Two stopped without an order. Neither outcome changes the original score. Latency below is from this local run under concurrent load. See the [walkthrough](WALKTHROUGH.md) for the release demo.
 
 The committed Node 24.13.1 [run](eval/results.json) used all 40 original records. The [scoring rules](eval/README.md) distinguish getting food from a correct refusal. Repeated phrases with different profiles count separately. The test set is small and public. These results do not predict the hidden score.
 
@@ -200,6 +226,10 @@ The committed trace records 178 tool calls across 40 original cases, averaging 4
 Run `npm run followups` for [six scripted conversations](eval/followups-results.json). Four simulated users explicitly selected and approved a different meal. Two declined where no option fit. The original prompt, city, diet, allergies and budget stay intact. These are separate follow-up results. No additional first-turn credit is claimed.
 
 ## Deployment
+
+Railway runs a single replica. For production databases under /data the service
+maintains one local [recovery copy](ARCHITECTURE.md#recovery-and-session-controls).
+An independent off-volume backup is still needed to recover a lost disk.
 
 ```sh
 docker build -t twiggy-genie .

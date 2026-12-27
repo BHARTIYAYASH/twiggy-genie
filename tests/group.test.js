@@ -23,8 +23,31 @@ async function setup(t) {
   const host = await client({ address: 'Do not share', allergens: ['peanut'] })
   const friend = await client({ diet: 'jain', allergens: ['gluten'] })
   await host('add_to_cart', { dish_id: 'D0001', max_total: 900 })
-  return { host, friend, advance: () => (time += 900000) }
+  return { host, friend, client, advance: () => (time += 900000) }
 }
+test('guest spending accumulates per cart across dishes, link changes and host edits', async (t) => {
+  const { host, client } = await setup(t)
+  const guest = await client({ budget: 350 })
+  const other = await client({ budget: 350 })
+  await host('add_to_cart', { operation: 'clear' })
+  await host('add_to_cart', { dish_id: 'D0001' })
+  let link = await host('group/create')
+  const add = (who, dish_id = 'D0001') => who('group/add', { ...link, dish_id })
+  assert.ok((await add(guest)).added)
+  assert.equal((await add(guest)).code, 'RESTRICTED')
+  link = await host('group/create')
+  assert.equal((await add(guest, 'D0005')).code, 'RESTRICTED')
+  assert.equal((await guest('group/menu', link)).dishes.length, 0)
+  assert.ok((await add(other)).added)
+  assert.equal((await host('view_cart')).total, 1029)
+  await host('add_to_cart', { operation: 'set', dish_id: 'D0001', quantity: 2 })
+  assert.equal((await add(guest)).code, 'RESTRICTED')
+  assert.ok((await add(other)).added)
+  await host('add_to_cart', { operation: 'clear' })
+  await host('add_to_cart', { dish_id: 'D0001' })
+  link = await host('group/create')
+  assert.ok((await add(guest)).added)
+})
 test('cart-level user cap survives edits by any client until cleared', async (t) => {
   const { host } = await setup(t)
   assert.equal((await host('add_to_cart', { dish_id: 'D0001', quantity: 2 })).code, 'BUDGET')

@@ -378,18 +378,27 @@ export function settings({ getMe, api, toast, sync, icon, escape, fmt }) {
       <button class="secondary" data-connect>Connect an assistant
         ${mcp_connected ? '<span class="settings-tag">Active</span>' : ''}
       </button>
-      <button class="secondary" data-logout>Sign out</button>`,
+      <button class="secondary" data-logout>Sign out</button>
+      <button class="secondary" data-everywhere>Sign out everywhere</button>`,
     )
     find('[data-edit]').onclick = profile
     find('[data-connect]').onclick = () => connect()
-    const logout = find('[data-logout]')
-    logout.onclick = () =>
-      submit(logout, async () => {
-        await api('logout', {})
+    const signOut = (button, path) =>
+      submit(button, async () => {
+        await api(path, {})
         dialog.close()
         await sync()
         toast('Signed out')
       })
+    find('[data-logout]').onclick = e => signOut(e.currentTarget, 'logout')
+    find('[data-everywhere]').onclick = () => {
+      show('Sign out everywhere?', `
+        <p>This signs out all devices and disconnects your assistant. Group links and checkout previews will expire. Your cart and orders stay saved.</p>
+        <button class="primary" data-confirm-all>Sign out everywhere</button>
+        <button class="secondary" data-back>Cancel</button>`)
+      find('[data-back]').onclick = account
+      find('[data-confirm-all]').onclick = e => signOut(e.currentTarget, 'logout/all')
+    }
   }
 
   function auth(register = false, linking = false, value = '') {

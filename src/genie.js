@@ -41,20 +41,18 @@ function preview(state, p, lead = '') {
 }
 
 function ranked(result, replacing) {
+  const original = replacing?.name.split(' (')[0]
   return result.restaurants
     .flatMap(({ matches, ...restaurant }) =>
       matches.map((dish) => ({
         dish,
         restaurant,
-        score:
-          dish.rating +
-          restaurant.rating / 3 -
-          dish.eta_minutes / 100 -
-          (replacing?.name.includes('Paneer') && dish.name.includes('Paneer') ? 1 : 0),
+        sameDish: dish.name.split(' (')[0] === original,
+        score: dish.rating + restaurant.rating / 3 - dish.eta_minutes / 100,
       })),
     )
     .filter(({ dish }) => dish.id !== replacing?.id)
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => Number(b.sameDish) - Number(a.sameDish) || b.score - a.score)
 }
 
 const inspiration = [
@@ -611,10 +609,18 @@ async function turn(message, state, p, call, interpret, voice) {
         ...(filters.exclude_allergens || []),
       ]),
     ]
+  let keepFood
   if (swap && /less spicy|milder|kam spicy/.test(text)) {
     delete query.min_spice
     if (target.spice_level <= 0) return refuse('That dish is already at the mildest spice level.')
     query.max_spice = target.spice_level - 1
+    // A change in heat alone is not permission to pick an unrelated food.
+    if (!filters.query && !filters.cuisine) {
+      const name = target.name.toLowerCase().split(' (')[0]
+      keepFood = keywords.find((term) => (' ' + name + ' ').includes(' ' + term + ' ')) || name
+      query.query = keepFood
+      query.dish_only = true
+    }
   }
   const quantity = qty ?? (swap ? target.quantity : 1)
   const left = costLimit - cart.total + (swap ? target.subtotal : 0)
@@ -729,6 +735,8 @@ async function turn(message, state, p, call, interpret, voice) {
   }
   const [chosen] = ranked(result, swap ? target : undefined)
   if (!chosen) {
+    if (keepFood)
+      return ask("I couldn't find a milder " + keepFood + " that fits. Which other dish should I try?")
     if (locked && !swap) {
       const switchReply = await switchOffer(state, call, cart, fresh, edit, nextFilters)
       if (switchReply) return switchReply

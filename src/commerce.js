@@ -133,6 +133,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     )
     db.run('DELETE FROM previews WHERE owner=?', owner)
     if (!lines.length) {
+      db.run('DELETE FROM group_portions WHERE owner=?', owner)
       db.run('DELETE FROM cart_limits WHERE owner=?', owner)
       db.run('DELETE FROM cart_rules WHERE owner=?', owner)
     }
@@ -252,6 +253,11 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     if (next.length)
       db.run('INSERT OR REPLACE INTO cart_rules VALUES(?,?)', owner, JSON.stringify(rules))
     if (Number.isFinite(cap)) db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
+    if (next.length && ['set', 'remove', 'swap'].includes(operation)) {
+      const id = operation === 'swap' ? replace_dish_id : dish_id
+      const count = (rows) => rows.find((line) => line.dish_id === id)?.quantity ?? 0
+      releasePortions(owner, id, count(lines) - count(next))
+    }
     write(owner, next)
     return result
   }
@@ -387,6 +393,22 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     db.run('UPDATE orders SET cancelled=? WHERE id=? AND owner=?', now(), id, owner)
     return order(owner, id)
   }
+  // Shared dishes merge into one cart line. Host reductions release the newest
+  // guest contributions first. Changing an invite alone never resets spending.
+  function releasePortions(owner, dish, removed) {
+    if (removed <= 0) return
+    const rows = db.all(
+      'SELECT id,quantity FROM group_portions WHERE owner=? AND dish_id=? ORDER BY id DESC',
+      owner, dish,
+    )
+    for (const { id, quantity } of rows) {
+      if (quantity > removed)
+        return db.run('UPDATE group_portions SET quantity=? WHERE id=?', quantity - removed, id)
+      db.run('DELETE FROM group_portions WHERE id=?', id)
+      removed -= quantity
+      if (!removed) break
+    }
+  }
   function group(user, action, { invite, dish_id, quantity }) {
     return db.atomic(() => {
       if (action === 'revoke') {
@@ -426,6 +448,12 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       const current = cart(owner)
       const menu = listings(host, {}, venue)
       const remaining_budget = current.budget - current.total
+      const portions = db.all(
+        'SELECT dish_id,quantity FROM group_portions WHERE owner=? AND guest=?',
+        owner, user,
+      )
+      const spent = portions.reduce((sum, p) => sum + dishes.get(p.dish_id).price * p.quantity, 0)
+      const available = Math.min(remaining_budget, guest.budget - spent)
       // Never expose the host's address, distance, ETA or cart contents through a join link.
       const permitted = []
       for (const { eta_minutes, ...dish } of menu.dishes) {
@@ -433,7 +461,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         const inCart = current.items.find((item) => item.id === dish.id)?.quantity ?? 0
         const max_quantity = Math.min(
           50 - inCart,
-          Math.floor(Math.min(remaining_budget, guest.budget) / dish.price),
+          Math.floor(available / dish.price),
         )
         if (max_quantity > 0) permitted.push({ ...dish, max_quantity })
       }
@@ -457,6 +485,10 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         'Unavailable under your group’s diet and spending limits.',
       )
       const updated = edit(owner, { dish_id, quantity: count })
+      db.run(
+        'INSERT INTO group_portions(owner,guest,dish_id,quantity) VALUES(?,?,?,?)',
+        owner, user, dish_id, count,
+      )
       if (quantity === undefined) return { added: true }
       return { added: true, quantity, remaining_budget: updated.budget - updated.total }
     })

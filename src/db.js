@@ -109,6 +109,8 @@ export function database(path) {
     CREATE TABLE IF NOT EXISTS sessions(
       hash TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users ON DELETE CASCADE, expires INTEGER NOT NULL
     ) STRICT;
+    CREATE INDEX IF NOT EXISTS sessions_by_owner ON sessions(owner);
+    CREATE INDEX IF NOT EXISTS sessions_by_expiry ON sessions(expires);
     CREATE TABLE IF NOT EXISTS client_keys(
       owner TEXT PRIMARY KEY REFERENCES users ON DELETE CASCADE,
       hash TEXT UNIQUE NOT NULL REFERENCES sessions(hash) ON DELETE CASCADE
@@ -123,6 +125,12 @@ export function database(path) {
     CREATE TABLE IF NOT EXISTS cart_limits(
       owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, amount INTEGER NOT NULL
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS group_portions(
+      id INTEGER PRIMARY KEY, owner TEXT NOT NULL REFERENCES carts ON DELETE CASCADE,
+      guest TEXT NOT NULL REFERENCES users ON DELETE CASCADE, dish_id TEXT NOT NULL,
+      quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 50)
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS group_by_cart ON group_portions(owner,guest);
     CREATE TABLE IF NOT EXISTS invitations(
       owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, hash TEXT UNIQUE NOT NULL,
       venue TEXT NOT NULL, expires INTEGER NOT NULL

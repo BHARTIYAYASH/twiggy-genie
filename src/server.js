@@ -1,4 +1,6 @@
 import { createServer } from 'node:http'
+import { isIP } from 'node:net'
+import { startRecovery } from './recovery.js'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { database, signup, login, profileSchema, check, Problem, digest } from './db.js'
@@ -91,6 +93,7 @@ export function app({
   speech = makeSpeech(),
   maxStreams = 8,
   opsToken = process.env.GENIE_OPS_TOKEN,
+  railwayDomain = process.env.RAILWAY_PUBLIC_DOMAIN,
 } = {}) {
   const db = database(path),
     service = commerce(db, { stepMs, now })
@@ -100,6 +103,9 @@ export function app({
     { limit } = rates,
     metrics = telemetry(opsToken),
     live = subscriptions(db, service, maxStreams)
+  const stopRecovery = process.env.NODE_ENV === 'production' && path.startsWith('/data/')
+    ? startRecovery(path)
+    : null
   function clearThread(key) {
     const state = conversations.get(key)
     if (state?.preview?.id)
@@ -176,7 +182,9 @@ export function app({
               ? '; Secure'
               : ''),
         )
-      const ip = req.socket.remoteAddress
+      const remote = req.headers['x-real-ip']
+      const edge = railwayDomain && host?.split(':')[0] === railwayDomain && req.headers['x-railway-edge']
+      const ip = edge && typeof remote === 'string' && isIP(remote) ? remote : req.socket.remoteAddress
       if (post && ['/api/eval/token', '/api/guest'].includes(path)) {
         limit('new' + ip, 180)
         const token = db.create(profileSchema.parse(await bodyOf(req)))
@@ -210,7 +218,7 @@ export function app({
         return json({ ...metrics.read(req.headers.authorization ? token : null), ...live.stats() })
       const owner = db.owner(token)
       const observed = metrics.observe(service, requestId)
-      // A linked assistant is authorized for the eight commerce operations only.
+      // A linked assistant has access only to the commerce tools and MCP resources.
       if (
         path !== '/mcp' &&
         !Object.hasOwn(tools, path.slice(5)) &&
@@ -291,8 +299,20 @@ export function app({
         )
         return json(db.clientKey(owner, path.endsWith('/token')))
       }
-      if (post && path === '/api/logout') {
-        db.run('DELETE FROM sessions WHERE hash=?', digest(token))
+      if (post && (path === '/api/logout' || path === '/api/logout/all')) {
+        if (path === '/api/logout/all') {
+          await bodyOf(req)
+          check(
+            !req.headers.authorization && db.owner(token) === owner &&
+              db.get('SELECT email FROM users WHERE id=?', owner)?.email,
+            'SESSION', 'Sign in with a registered browser account.', 403,
+          )
+          db.atomic(() => {
+            db.run('DELETE FROM invitations WHERE owner=?', owner)
+            db.run('DELETE FROM previews WHERE owner=?', owner)
+            db.run('DELETE FROM sessions WHERE owner=?', owner)
+          })
+        } else db.run('DELETE FROM sessions WHERE hash=?', digest(token))
         forget(owner)
         cookie('')
         return json({ ok: true })
@@ -528,6 +548,7 @@ export function app({
     }
   })
   server.on('close', () => {
+    stopRecovery?.()
     live.stop()
     interpret?.close?.()
     clearInterval(cleanup)
