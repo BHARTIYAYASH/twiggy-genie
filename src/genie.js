@@ -407,12 +407,15 @@ async function turn(message, state, p, call, interpret, voice) {
   const excluded = req.filters.exclude_allergens
   if (excluded?.length && !/\b(?:not|never)\s+allergic\b/.test(text)) {
     inspected = await call('view_cart')
-    if (inspected.items.length) {
+    if (inspected.items.length || req.allergyOnly) {
       if (excluded.some(key => !inspected.request_allergens.includes(key)))
         inspected = await call('add_to_cart', {
           operation: 'restrict', exclude_allergens: excluded,
           expected_revision: inspected.revision,
         })
+      if (!inspected.items.length)
+        return ask('This cart now excludes ' + inspected.request_allergens.join(', ') +
+          '. Cross-contact is unknown. What would you like to order?')
       if (inspected.checkout_blocked && !req.swap && !/^(remove|delete)/.test(text))
         return blockedCart(state, call, inspected)
       if (!req.unverified && !req.swap && !req.filters.query && !req.filters.cuisine &&

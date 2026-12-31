@@ -213,6 +213,7 @@ The default installation needs no model key. The hosted demo uses Gemini for unf
 
 | Mode | Configuration |
 |---|---|
+| Hosted menu search | In Chat language, enable hosted search for the current chat. The choice resets on a new chat, sign-out or reload. API clients must send `allow_external_inference: true` on each opted-in chat request. Translation and voice keep their own controls. |
 | Gemini fallback | Set GEMINI_API_KEY on the server for gemini-3.5-flash-lite. Clear LLM_BASE_URL and LLM_MODEL overrides first. Use a project with billing disabled. GEMINI_DAILY_CALLS defaults to 100 per UTC day per process. Set it to 0 to disable requests. Restarting resets the count. A provider quota or authorization rejection pauses calls for the rest of the UTC day. |
 | Local CPU on the server | Set `GENIE_LOCAL_MODEL=qwen` before starting. Allow a 491 MB download, additional space for the CPU runtime and about 1 GB of RAM. A background task checks the model digest, then installs the pinned runtime into .tmp/qwen. Local mode is tested on Linux x64. |
 | NVIDIA or Groq | Set `NVIDIA_API_KEY` or `GROQ_API_KEY` in a secure server environment. Use `LLM_MODEL` to override the default. |

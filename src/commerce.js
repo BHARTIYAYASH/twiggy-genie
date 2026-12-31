@@ -132,7 +132,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
   }
   const cart = owner => readCart(owner, true)
   const eligibleCart = owner => readCart(owner, false)
-  function write(owner, lines) {
+  function write(owner, lines, keepRules = false) {
     db.run(
       'UPDATE carts SET lines=?,revision=revision+1 WHERE owner=?',
       JSON.stringify(lines),
@@ -142,7 +142,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
     if (!lines.length) {
       db.run('DELETE FROM group_portions WHERE owner=?', owner)
       db.run('DELETE FROM cart_limits WHERE owner=?', owner)
-      db.run('DELETE FROM cart_rules WHERE owner=?', owner)
+      if (!keepRules) db.run('DELETE FROM cart_rules WHERE owner=?', owner)
     }
     db.run(
       'DELETE FROM invitations WHERE owner=? AND venue<>?',
@@ -180,7 +180,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
           keep = false
         }
       db.run('DELETE FROM invitations WHERE owner=?', owner)
-      write(owner, keep ? lines : [])
+      write(owner, keep ? lines : [], keep)
       return { profile, cleared: !keep && lines.length > 0 }
     })
   }
@@ -224,7 +224,6 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       check(!args.order_id, 'INPUT', 'Use order_id only to repeat an order.')
     let next = operation === 'clear' ? [] : lines
     if (operation === 'restrict') {
-      check(lines.length, 'EMPTY', 'Add a dish first or update your profile.')
       check(args.exclude_allergens?.length && !args.diet && args.max_total === undefined,
         'INPUT', 'Supply only allergen exclusions and the current revision.')
     } else if (operation === 'bundle') next = bundle(lines, args.lines)
@@ -259,11 +258,12 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
         })
     }
     const cap = next.length ? Math.min(args.max_total ?? Infinity, capFor(owner)) : Infinity
-    const rules = next.length ? rulesFor(owner, args) : { allergens: [] }
+    const keepRules = next.length > 0 || operation === 'restrict' || operation === 'reset_budget'
+    const rules = keepRules ? rulesFor(owner, args) : { allergens: [] }
     check(rules.allergens.length <= 20, 'INPUT', 'Too many cart exclusions.')
     const result = checkedQuote(owner, next, revision + 1, cap, rules,
       operation === 'restrict' || operation === 'remove')
-    if (next.length)
+    if (keepRules)
       db.run('INSERT OR REPLACE INTO cart_rules VALUES(?,?)', owner, JSON.stringify(rules))
     if (Number.isFinite(cap)) db.run('INSERT OR REPLACE INTO cart_limits VALUES(?,?)', owner, cap)
     if (next.length && ['set', 'remove', 'swap'].includes(operation)) {
@@ -271,7 +271,7 @@ export function commerce(db, { stepMs = 15000, now = Date.now } = {}) {
       const count = (rows) => rows.find((line) => line.dish_id === id)?.quantity ?? 0
       releasePortions(owner, id, count(lines) - count(next))
     }
-    write(owner, next)
+    write(owner, next, keepRules)
     return result
   }
   function preview(owner, { expected_revision } = {}) {

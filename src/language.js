@@ -207,6 +207,7 @@ export function language(env = process.env, fetcher = fetch, now = Date.now) {
     }
     return result
   }
+  interpret.hosted = !local
   interpret.close = () => worker?.close()
   interpret.status = () => {
     if (exhausted()) return 'quota'

@@ -281,6 +281,7 @@ export function app({
           profile,
           languageOptions: languages,
           canTranslate: !!translate,
+          hostedSearch: !!interpret?.hosted,
           canSpeak: !!speech,
           nativeVoices,
           storage_scope: digest('local:' + owner).slice(0, 24),
@@ -380,12 +381,13 @@ export function app({
       if (get && path === '/api/events') return live.open(owner, token, res, stream, sessionTag)
       if (post && path === '/api/chat') {
         limit('chat' + owner, 60)
-        const { message, voice, locale, cloud, natural, deviceVoice } = z
+        const { message, voice, locale, cloud, natural, deviceVoice, allow_external_inference } = z
           .strictObject({
             message: z.string().trim().min(1).max(1000),
             voice: z.boolean().optional(),
             locale: z.enum(locales).optional(),
             cloud: z.boolean().optional(),
+            allow_external_inference: z.boolean().optional(),
             natural: z.boolean().optional(),
             deviceVoice: z.boolean().optional(),
           })
@@ -476,7 +478,7 @@ export function app({
                         )
                         return call(name, args)
                       },
-                      interpret && !input.local
+                      interpret && !input.local && (!interpret.hosted || allow_external_inference)
                         ? async (text) => {
                             send('progress', 'Matching your description to the menu…')
                             return interpret(text, (info) => {

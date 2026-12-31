@@ -36,7 +36,8 @@ function agent(t, p = {}) {
     respond(message, state, profile, async (name, args = {}) =>
       service.invoke(uid, name, tools[name].inputSchema.parse(args)),
     )
-  return { say, cart: () => service.cart(uid), history: () => service.history(uid) }
+  const tool = (name, args = {}) => service.invoke(uid, name, tools[name].inputSchema.parse(args))
+  return { say, tool, cart: () => service.cart(uid), history: () => service.history(uid) }
 }
 test('a milder swap keeps paneer and the request budget, but respects an explicit new dish', async (t) => {
   const { say, cart, history } = agent(t, { city: 'Pune' })
@@ -206,4 +207,44 @@ test('ambiguous reference does not pick one of two dishes just by a shared keywo
   await say('add a mysore masala dosa')
   assert.equal(cart().items.length, 2)
   assert.equal((await say('remove dosa')).kind, 'clarify')
+})
+
+test('unrecognized food exclusions must not be silently dropped beside known allergens', async (t) => {
+  const { say, cart } = agent(t)
+  const reply = await say('order dosa, no peanuts and mustard')
+  assert.notEqual(reply.kind, 'preview')
+  assert.equal(cart().items.length, 0)
+})
+
+test('a diet named in the conversation may narrow but never relax the profile', async (t) => {
+  const { say, cart } = agent(t, { diet: 'nonveg', city: 'Mumbai' })
+  const answer = await say('order chicken biryani, I am eggetarian')
+  assert.notEqual(answer.kind, 'preview')
+  assert.equal(cart().items.length, 0)
+})
+
+test('negated order requests cannot mutate the cart', async (t) => {
+  const { say, cart } = agent(t, { diet: 'nonveg', city: 'Mumbai' })
+  const answer = await say('do not order chicken')
+  assert.notEqual(answer.kind, 'preview')
+  assert.equal(cart().items.length, 0)
+})
+
+test('a standalone allergy is retained across a clarification before choosing food', async (t) => {
+  const { say, cart } = agent(t)
+  assert.notEqual((await say('I am allergic to dairy')).kind, 'preview')
+  assert.equal(cart().items.length, 0)
+  assert.notEqual((await say('order spicy paneer')).kind, 'preview')
+  assert.equal(cart().items.length, 0)
+})
+test('standalone allergy applies even to another client on an empty cart', async (t) => {
+  const { say, tool, cart } = agent(t)
+  assert.notEqual((await say('I am allergic to dairy')).kind, 'preview')
+  assert.ok(cart().request_allergens.includes('dairy'))
+  const revision = cart().revision
+  await say('I am allergic to dairy')
+  assert.equal(cart().revision, revision)
+  assert.throws(() => tool('add_to_cart', { dish_id: 'D0151' }), /dairy/)
+  await say('clear cart')
+  assert.equal(tool('add_to_cart', { dish_id: 'D0151' }).items.length, 1)
 })

@@ -141,7 +141,7 @@ export const tools = {
         .optional(),
       operation: z
         .enum(['bundle', 'add', 'set', 'remove', 'swap', 'clear', 'reset_budget', 'repeat', 'restrict'])
-        .describe('Use restrict with expected_revision and exclude_allergens to tighten an existing cart without adding food. If checkout_blocked is present, remove or replace conflicting dishes before review.')
+        .describe('Use restrict with expected_revision and exclude_allergens to tighten cart rules even before the first dish. If checkout_blocked is present, remove or replace conflicting dishes before review.')
         .optional(),
       order_id: str.optional(),
       replace_dish_id: dish_id.optional(),

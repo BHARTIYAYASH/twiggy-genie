@@ -754,6 +754,7 @@ prompt.onkeydown = (e) => {
   }
 }
 async function reset() {
+  language.resetSearch()
   const clear = api('chat/reset', {})
   thread = crypto.randomUUID()
   invalidate()

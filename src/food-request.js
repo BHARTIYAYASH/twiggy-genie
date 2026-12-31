@@ -256,7 +256,9 @@ export function parse(message) {
     delete filters.query
     delete filters.dish_only
   }
-  return { qty, filters, cap, strict, swap, missing, unverified, multiple, uncertain, broad }
+  const allergyOnly = exclude.length > 0 && !unverified &&
+    /^(?:i am|i'm|i have an?|please)?[.! ]*$/i.test(food.trim())
+  return { qty, filters, cap, strict, swap, missing, unverified, multiple, uncertain, broad, allergyOnly }
 }
 
 // The interpreter can only narrow a search. The caller always presents inferred

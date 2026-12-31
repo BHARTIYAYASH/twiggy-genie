@@ -48,7 +48,8 @@ export function languagePicker(getMe) {
   if (!Object.hasOwn(labels, locale) && !Object.hasOwn(phrases, locale)) locale = 'auto'
   let cloud = false,
     natural = false
-  const current = () => ({ locale, cloud })
+  let hostedSearch = false
+  const current = () => ({ locale, cloud, allow_external_inference: hostedSearch })
   function apply() {
     const p = phrases[locale]
     const l = p
@@ -140,6 +141,8 @@ export function languagePicker(getMe) {
     if (!me) return
     names = { auto: 'Auto · Follow typed messages', 'en-IN': 'English · India', ...me.languageOptions }
     pending = locale
+    $('#hostedSearchRow').hidden = !me.hostedSearch
+    $('#hostedSearch').checked = hostedSearch
     $('#standardMode').checked = true
     if (cloud && me.canTranslate) $('#translationConsent').checked = true
     if (natural && me.canSpeak) $('#naturalConsent').checked = true
@@ -198,6 +201,7 @@ export function languagePicker(getMe) {
   $('#useSarvam').onclick = () => {
     const me = getMe()
     const indian = Object.hasOwn(me.languageOptions, pending)
+    hostedSearch = !!me.hostedSearch && $('#hostedSearch').checked
     choose(
       pending,
       indian && !!me.canTranslate && $('#translationConsent').checked,
@@ -210,7 +214,11 @@ export function languagePicker(getMe) {
     typed: () => ({ natural }),
     apply,
     followUp,
+    resetSearch() {
+      hostedSearch = false
+    },
     resetCloud() {
+      hostedSearch = false
       if (cloud || natural) choose('auto')
     },
   }

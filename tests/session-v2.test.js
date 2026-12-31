@@ -86,3 +86,22 @@ test('a stale browser tab cannot overwrite another session or a newly saved alle
   assert.equal((await edit(first, [])).status, 409)
   assert.deepEqual((await me(first)).profile.allergens, ['peanut'])
 })
+
+test('hosted menu interpretation requires consent on each request', async (t) => {
+  let calls = 0
+  const interpret = async () => {
+    calls++
+    return { query: 'dosa' }
+  }
+  interpret.hosted = true
+  const { post } = await fixture(t, interpret)
+  const message = 'I fancy a paper thin fermented rice crepe'
+  await post('chat', { message })
+  assert.equal(calls, 0)
+  const answer = (await post('chat', { message, allow_external_inference: true })).at(-1)
+  assert.equal(calls, 1)
+  assert.equal(answer.kind, 'options')
+  assert.equal(answer.cart.total, 0)
+  await post('chat', { message, allow_external_inference: false })
+  assert.equal(calls, 1)
+})
