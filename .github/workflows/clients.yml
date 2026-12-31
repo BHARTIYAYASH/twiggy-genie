@@ -1,0 +1,34 @@
+name: Client compatibility
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  clients:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: MCP Inspector on disposable local account
+        run: |
+          set -euo pipefail
+          DB_PATH=:memory: node src/server.js &
+          server=$!
+          trap 'kill "$server" || true' EXIT
+          base=http://127.0.0.1:3000
+          curl --retry 8 --retry-connrefused --retry-delay 1 -fsS "$base/health" | jq -e 'select(.status == "ok") | {status, revision}'
+          token=$(curl -fsS "$base/api/eval/token" -H 'Content-Type: application/json' -d '{"city":"Bengaluru","diet":"veg","allergens":[],"budget":500}' | jq -er .token)
+          echo "::add-mask::$token"
+          npx --yes @modelcontextprotocol/inspector@2.21.0 --cli "$base/mcp" --transport http --header "Authorization: Bearer $token" --method tools/call --tool-name view_cart > "$RUNNER_TEMP/cart.json"
+          jq -e '.structuredContent.total == 0 and .structuredContent.budget == 500' "$RUNNER_TEMP/cart.json"
+      - name: Test with the runner's Chrome
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false playwright@1.57.0
+          export CHROME_PATH="$(command -v google-chrome)"
+          npm run browser

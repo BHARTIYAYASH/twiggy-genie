@@ -1,711 +1,870 @@
+import { dishImageMarkup, handleDishImageError } from './dish-images.js'
+import { languagePicker, browserLocale } from './languages.js'
+import { setupVoice } from './voice.js'
+import { applyPrefs, assistPrefs } from './shortcuts.js'
+import { icon } from './icons.js'
+import { settings } from './settings.js'
+import {
+  renderChat,
+  refreshQuote,
+  safety,
+  clock,
+  details,
+  mark,
+  heat,
+  fmt,
+  escape,
+  labels,
+  readable,
+  venueLine,
+} from './cards.js'
+applyPrefs()
+document.addEventListener('error', handleDishImageError, true)
 const $ = (s) => document.querySelector(s)
-const paths = {
-  brand: 'M11 2c0 7-3 10-10 10 7 0 10 3 10 10 0-7 3-10 10-10-7 0-10-3-10-10Z M20 1v6m-3-3h6',
-  pin: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-  down: 'm6 9 6 6 6-6',
-  history: 'M3 11a9 9 0 1 1 2.3 7M3 5v6h6m3-4v5l3 2',
-  bag: 'M5 7h14l2 14H3L5 7Zm3 2V6a4 4 0 0 1 8 0v3',
-  user: 'M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M5 21v-2a7 5 0 0 1 14 0v2',
-  wallet: 'M19 7V4L5 5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h16V8H5a2 2 0 0 1-2-2m18 6h-5v4h5',
-  sliders:
-    'M3 7h4m4 0h10M3 17h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm6 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z',
-  mic: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 10v1a7 7 0 1 0 14 0v-1m-7 8v4m-4 0h8',
-  up: 'M12 20V4m-7 7 7-7 7 7',
-  arrow: 'M5 19 19 5M6 5h13v13',
-  spark: 'M9 3c0 7-2 9-8 9 6 0 8 2 8 9 0-7 2-9 8-9-6 0-8-2-8-9ZM19 1v6m-3-3h6m-3 12v5m-2.5-2.5h5',
-  shuffle: 'M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2c2 0 4-2 5-4m4-5c2-2 3-3 5-3h2m-3-3 3 3-3 3',
-  shield: 'M12 2 4 5v6c0 6 8 11 8 11s8-5 8-11V5Zm-4 9 3 3 5-5',
-  close: 'm6 6 12 12M6 18 18 6',
-  sound: 'M3 9h4l5-5v16l-5-5H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14',
-}
-const icon = (n) =>
-  '<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.85" fill="' +
-  (n === 'brand' ? 'currentColor' : 'none') +
-  '"><path d="' +
-  paths[n] +
-  '"/></svg>'
 document.querySelectorAll('[data-icon]').forEach((i) => (i.innerHTML = icon(i.dataset.icon)))
-const escape = (value) =>
-  String(value)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-const labels = { veg: 'Veg', jain: 'Jain', eggetarian: 'Eggetarian', nonveg: 'Non-veg' }
-const cities = ['Pune', 'Bengaluru', 'Mumbai', 'Delhi', 'Hyderabad', 'Chennai']
-const allergies = ['peanut', 'tree_nut', 'dairy', 'gluten', 'shellfish', 'soy', 'egg', 'fish']
-const dialog = $('#dialog'),
+const prompt = $('#prompt'),
   messages = $('#messages'),
   panel = $('#panel'),
-  prompt = $('#prompt')
+  drawer = $('#drawer'),
+  notice = $('#notice')
+const narrow = matchMedia('(max-width:1050px)'),
+  phone = matchMedia('(max-width:740px)')
 let me,
-  mode,
   source,
-  working = false,
+  mode,
+  opener,
   timer,
-  voice = false
-const fmt = (amount) => '₹' + amount.toLocaleString('en-IN')
-function toast(text) {
-  const n = $('#notice')
-  n.textContent = text
-  n.hidden = false
+  voice = false,
+  working = false,
+  follow = true,
+  thread = crypto.randomUUID(),
+  offset = 0
+const language = languagePicker(() => me)
+const ui = settings({ getMe: () => me, api, toast, sync, icon, escape, fmt })
+let moneyPanel, planner, explore
+const helpers = { getMe: () => me, api, toast, icon, escape, fmt }
+async function openTool(name, tab) {
+  if (!me || working) return
+  try {
+    if (name === 'discover') {
+      explore ??= (await import('./discover.js')).discover({
+        ...helpers,
+        add: async (args) => {
+          const ok = await mutate('add_to_cart', args)
+          if (ok) {
+            suggestions()
+            showPanel('cart')
+          }
+          return ok
+        },
+      })
+      return await explore()
+    }
+    if (name === 'money') {
+      moneyPanel ??= (await import('./money.js')).money(helpers)
+      return await moneyPanel(tab)
+    }
+    planner ??= (await import('./shortcuts.js')).shortcuts({ ...helpers, prompt, resize, speak })
+    return planner.open()
+  } catch (e) {
+    toast(e.message || 'Could not open meal tools. Please reload.')
+  }
+}
+$('#exploreMeals').onclick = () => openTool('discover')
+$('#spending').onclick = () => openTool('money', 'history')
+$('#planner').onclick = () => openTool('planner')
+function toast(s) {
   clearTimeout(timer)
-  timer = setTimeout(() => (n.hidden = true), 3800)
+  const current = [...document.querySelectorAll('dialog[open]')].at(-1) || document.body
+  current.append(notice)
+  notice.textContent = s
+  timer = setTimeout(() => {
+    notice.textContent = ''
+    document.body.append(notice)
+  }, 4600)
+}
+document.addEventListener(
+  'close',
+  (e) => {
+    if (e.target.contains(notice)) document.body.append(notice)
+  },
+  true,
+)
+function confirmAction(title, copy, action) {
+  const d = $('#confirm')
+  $('#question').textContent = title
+  d.querySelector('p').textContent = copy
+  d.querySelector('.primary').textContent = action
+  d.returnValue = 'no'
+  d.showModal()
+  return new Promise((resolve) => (d.onclose = () => resolve(d.returnValue === 'yes')))
+}
+async function request(route, body, signal) {
+  let r
+  const audio = body instanceof ArrayBuffer
+  const timeout = AbortSignal.timeout(route === 'chat' ? 45000 : 30000)
+  try {
+    r = await fetch('/api/' + route, {
+      method: body ? 'POST' : 'GET',
+      headers: {
+        'Content-Type': audio ? 'audio/wav' : 'application/json',
+        'X-Genie-Chat': thread,
+        ...(body && me?.session_tag ? { 'X-Genie-Session': me.session_tag } : {}),
+      },
+      body: audio ? body : JSON.stringify(body),
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    })
+  } catch {
+    throw Error('Connection interrupted. Check your cart and orders before trying again.')
+  }
+  if (!r.ok) {
+    const info = await r.json().catch(() => null)
+    if (info?.code === 'CHANGED_SESSION') location.reload()
+    throw Object.assign(
+      Error(info?.message || 'Genie is temporarily unavailable. Try again shortly.'),
+      {
+        status: r.status,
+      },
+    )
+  }
+  return r
 }
 async function api(route, body) {
-  const r = await fetch(
-    '/api/' + route,
-    body
-      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
-      : {},
-  )
-  const data = await r.json()
-  if (!r.ok) throw Object.assign(new Error(data.message || 'Please try again.'), { status: r.status })
-  return data
+  const r = await request(route, body)
+  try {
+    return await r.json()
+  } catch {
+    throw Error('Could not read the reply. Check your cart before trying again.')
+  }
 }
-let offset = 0
+function relocate() {
+  const compact = $('#compact')
+  if (phone.matches) $('#pref-strip').append(compact)
+  else $('.actions').prepend(compact)
+  if (!mode) return
+  if (narrow.matches) {
+    drawer.append(panel)
+    if (!drawer.open) drawer.showModal()
+  } else {
+    $('main').append(panel)
+    drawer.close()
+  }
+}
+phone.onchange = relocate
+narrow.onchange = relocate
+function preferences() {
+  const p = me.profile,
+    a = p.allergens
+  $('#demoMenu').setAttribute('aria-pressed', String(!!p.demo))
+  $('#demoMenu').textContent = p.demo
+    ? '✓ Demo menu on · Return to original menu'
+    : 'Try demo menu · Pizza, burgers & more'
+  $('#city').textContent = p.city
+  $('#location').title = p.address + ' · Change city'
+  $('#diet').innerHTML = mark(p.diet) + '<b>' + labels[p.diet] + '</b>'
+  $('#budget').innerHTML = icon('wallet') + '<b>' + fmt(p.budget) + '</b> cap'
+  $('#allergens').classList.toggle('active', !!a.length)
+  $('#allergens').innerHTML =
+    icon('shield') +
+    '<span>' +
+    (!a.length
+      ? 'Allergens'
+      : a.length === 1
+        ? 'No ' + escape(readable(a[0]))
+        : a.length + ' exclusions') +
+    '</span>'
+  $('#prefs').innerHTML =
+    icon('sliders') + '<span>Preferences</span>' + (a.length ? '<b>' + a.length + '</b>' : '')
+  $('#prefs').setAttribute('aria-label', 'Food preferences, ' + a.length + ' excluded allergens')
+  $('.guard span').textContent = a.length
+    ? 'Diet, allergens & budget checked'
+    : 'Diet & budget checks active'
+  $('#onboard span').textContent =
+    'Starting in ' + p.city + ' · ' + labels[p.diet] + ' · ' + fmt(p.budget)
+  $('#onboard').hidden = !!me.email || localStorage.getItem('genie-setup') === 'done'
+  $('#account').innerHTML = me.email ? escape(me.email[0].toUpperCase()) : icon('user')
+  $('#account').title = me.email || 'Guest · Sign in or connect an assistant'
+  language.apply()
+  $('#send').disabled = working
+  relocate()
+}
 function suggestions() {
-  $('#suggestions').replaceChildren()
-  const available = me.ideas.slice()
-  if (me.orders.length && me.orders[0].status !== 'CANCELLED' && me.orders[0].items.length === 1)
-    available.unshift([8, 'My usual', 'Repeat last meal', 'my usual'])
-  $('#ideas').hidden = !available.length
-  $('#shuffle').hidden = available.length <= 4
-  for (let j = 0; j < Math.min(4, available.length); j++) {
-    const [photo, title, sub, request] = available[(j + offset) % available.length]
-    const b = document.createElement('button')
-    b.className = 'idea'
-    b.innerHTML =
-      '<span class="photo f' +
-      photo +
-      '"></span><i>' +
-      icon('arrow') +
-      '</i><strong>' +
-      title +
-      '</strong><small>' +
-      sub +
-      '</small>'
-    b.onclick = () => chat(request)
-    $('#suggestions').append(b)
+  const list = me.ideas.filter((i) => !i.order || !me.cart.items.length),
+    target = $('#suggestions')
+  target.replaceChildren()
+  $('#shuffle').hidden = list.length <= 4
+  if (!list.length) {
+    target.innerHTML =
+      '<div class="empty"><p>No picks match your current settings here. You can change the budget or city, or ask for another dish.</p><button class="secondary">Food preferences</button></div>'
+    target.querySelector('button').onclick = () => ui.profile()
+    return
+  }
+  const size = Math.min(4, list.length)
+  for (let n = 0; n < size; n++) {
+    const { title, subtitle, dish: d, message, order } = list[(offset + n) % list.length]
+    const idea = document.createElement('button')
+    idea.className = 'idea'
+    idea.innerHTML =
+      '<span class="photo">' +
+      dishImageMarkup(d.name) +
+      (order ? '<b class="usual">Order again</b>' : '') +
+      '<b class="price">' +
+      fmt(order?.total ?? d.price) +
+      ' · ' +
+      (order?.eta_minutes ?? d.eta_minutes) +
+      ' min</b></span><span class="caption"><strong>' +
+      escape(title) +
+      '</strong>' +
+      mark(d.veg_type) +
+      (d.jain_friendly ? '<small class="jain">Jain</small>' : '') +
+      '</span><span class="caption sub"><span>' +
+      escape(subtitle) +
+      '</span>' +
+      heat(d.spice_level) +
+      '</span>'
+    idea.title =
+      (order ? order.items.map((i) => i.quantity + ' × ' + i.name).join(', ') : d.name) +
+      ' · ' +
+      (d.allergens.length
+        ? 'Contains ' + d.allergens.map(readable).join(', ')
+        : 'No listed allergens') +
+      ' · Illustrative image'
+    idea.onclick = () => chat(message)
+    target.append(idea)
   }
 }
 $('#shuffle').onclick = () => {
-  offset += 3
+  offset = (offset + 4) % me.ideas.filter((i) => !i.order || !me.cart.items.length).length
   suggestions()
 }
-function preferences() {
-  const p = me.profile
-  $('#assisted-option').hidden = !me.assisted_planner
-  if (!me.assisted_planner) $('#assisted').checked = false
-  $('#city').textContent = p.city
-  $('#budget span').textContent = fmt(p.budget)
-  $('#diet span:last-child').textContent = labels[p.diet]
-  $('#diet .veg').hidden = !['veg', 'jain'].includes(p.diet)
-  $('#prefs span').textContent = p.allergens.length ? p.allergens.length + ' excluded' : 'Preferences'
-  $('#account').innerHTML = me.email ? escape(me.email[0].toUpperCase()) : icon('user')
-  suggestions()
-}
-const closeButton =
-  '<button type="button" class="close" aria-label="Close">' + icon('close') + '</button>'
-function showPanel(name) {
-  mode = name
-  panel.hidden = !name
-  $('#shade').hidden = !name
-  if (name) drawPanel()
-}
-const readable = (s) =>
-  s
-    .toLowerCase()
-    .replaceAll('_', ' ')
-    .replace(/^./, (v) => v.toUpperCase())
-function drawPanel() {
-  const { cart, orders } = me
-  const isCart = mode === 'cart'
-  panel.innerHTML =
-    '<div class="section-head"><h2>' +
-    (isCart ? 'Your cart' : 'Your orders') +
-    '</h2>' +
-    closeButton +
-    '</div>'
-  panel.querySelector('.close').onclick = () => showPanel(null)
-  if (isCart) {
-    if (!cart.items.length) {
-      panel.insertAdjacentHTML(
-        'beforeend',
-        '<p>Your cart is empty. Ask Genie to find a meal or try a suggestion.</p>',
-      )
-      if (cart.request_restrictions || cart.budget < me.profile.budget) {
-        const constraints = cart.request_restrictions || { exclude_allergens: [] }
-        const note = document.createElement('p')
-        note.textContent = 'Current request limits: ' + [
-          constraints.diet && labels[constraints.diet],
-          ...constraints.exclude_allergens.map((a) => 'No ' + a.replaceAll('_', ' ')),
-          'Budget ' + fmt(cart.budget),
-        ].filter(Boolean).join(' · ')
-        const clear = document.createElement('button')
-        clear.className = 'secondary wide'
-        clear.textContent = 'Clear request limits'
-        clear.onclick = () => chat('Clear cart')
-        panel.append(note, clear)
-      }
-      return
-    }
-    const lines = cart.items
-      .map(
-        (i) =>
-          '<div class="line"><strong>' +
-          escape(i.name) +
-          '</strong><b>' +
-          fmt(i.subtotal) +
-          '</b><span class="meta">Spice ' +
-          i.spice_level +
-          '/5 · ' +
-          fmt(i.price) +
-          ' each<br>' +
-          escape(
-            i.allergens.length
-              ? 'Contains ' + i.allergens.join(', ').replaceAll('_', ' ')
-              : 'No listed allergens',
-          ) +
-          '</span><div class="stepper"><button aria-label="Decrease quantity" data-dish="' +
-          i.id +
-          '" data-n="' +
-          (i.quantity - 1) +
-          '">−</button>' +
-          i.quantity +
-          '<button aria-label="Increase quantity" data-dish="' +
-          i.id +
-          '" data-n="' +
-          (i.quantity + 1) +
-          '">+</button></div></div>',
-      )
-      .join('')
-    panel.insertAdjacentHTML(
-      'beforeend',
-      '<h3>' +
-        escape(cart.restaurant) +
-        '</h3><p>' +
-        cart.eta_minutes +
-        ' min · ' +
-        escape(cart.address) +
-        '</p>' +
-        (cart.request_restrictions ? '<p class="meta">Cart restrictions: ' + escape([cart.request_restrictions.diet && labels[cart.request_restrictions.diet], ...cart.request_restrictions.exclude_allergens.map((a) => 'No ' + a.replaceAll('_', ' '))].filter(Boolean).join(' · ')) + '</p>' : '') +
-        (cart.restriction_conflicts?.length ? '<div class="error" role="alert">' + escape(cart.restriction_conflicts.map((c) => c.message).join(' · ')) + ' Remove affected items or clear the cart before reviewing.</div>' : '') +
-        lines +
-        '<div class="bill row"><b>Total</b><b>' +
-        fmt(cart.total) +
-        '</b></div><p>Budget left · ' +
-        fmt(cart.budget - cart.total) +
-        '</p><button class="primary wide" id="review">Review order</button><button class="secondary wide" id="clear">Clear cart</button>',
+$('#shortcuts')
+  .querySelectorAll('button')
+  .forEach((b) => (b.onclick = () => chat(b.textContent)))
+function showPanel(next) {
+  if (next && !mode) opener = document.activeElement
+  mode = next
+  for (const id of ['orders', 'bag'])
+    $('#' + id).setAttribute(
+      'aria-expanded',
+      String(mode === (id === 'orders' ? 'orders' : 'cart')),
     )
-    panel.querySelectorAll('[data-dish]').forEach(
-      (b) =>
-        (b.onclick = async () => {
-          if (working) return
-          try {
-            const n = Number(b.dataset.n)
-            const changed = await api('add_to_cart', {
-              operation: n ? 'set' : 'remove',
-              quantity: n || 1,
-              dish_id: b.dataset.dish,
-              expected_revision: cart.revision,
-            })
-            update({ cart: changed, orders: me.orders })
-            invalidate()
-          } catch (e) {
-            toast(e.message)
-          }
-        }),
-    )
-    $('#review').disabled = !!cart.restriction_conflicts?.length
-    $('#review').onclick = () => chat('Review my cart')
-    $('#clear').onclick = () => chat('Clear cart')
-    const group = document.createElement('button')
-    group.className = 'secondary wide'
-    group.textContent = 'Invite friends to add food'
-    group.onclick = shareCart
-    panel.append(group)
-  } else {
-    if (!orders.length)
-      panel.insertAdjacentHTML('beforeend', '<p>Your confirmed orders will appear here.</p>')
-    for (const o of orders) {
-      const node = document.createElement('article')
-      node.className = 'order'
-      node.innerHTML =
-        '<div class="row"><strong>' +
-        escape(o.restaurant) +
-        '</strong><b>' +
-        fmt(o.total) +
-        '</b></div><div class="status">' +
-        readable(o.status) +
-        '</div><p>' +
-        escape(o.items.map((i) => i.quantity + ' × ' + i.name).join(', ')) +
-        '</p><p>' +
-        new Date(o.created_at).toLocaleString('en-IN') +
-        '</p>'
-      if (['PLACED', 'ACCEPTED'].includes(o.status)) {
-        const b = document.createElement('button')
-        b.className = 'secondary wide'
-        b.textContent = 'Cancel order'
-        b.onclick = async () => {
-          try {
-            await api('cancel_order', { order_id: o.order_id })
-            update(await api('me'))
-          } catch (e) {
-            toast(e.message)
-          }
-        }
-        node.append(b)
-      }
-      panel.append(node)
-    }
-    if (orders.length && orders[0].status !== 'CANCELLED')
-      panel.insertAdjacentHTML(
-        'beforeend',
-        '<button id="repeat" class="primary wide">Order my usual</button>',
-      )
-    if ($('#repeat')) $('#repeat').onclick = () => chat('my usual')
-  }
-}
-function update({ cart, orders }) {
-  if (me.cart.revision !== cart.revision && !working) invalidate()
-  const previous = me.orders
-  Object.assign(me, { cart, orders })
-  $('#count').textContent = cart.items.reduce((a, i) => a + i.quantity, 0)
-  if (mode) drawPanel()
-  for (const order of orders) {
-    const before = previous.find((o) => o.order_id === order.order_id)
-    if (before && before.status !== order.status) {
-      const note = document.createElement('div')
-      note.className = 'status'
-      note.textContent = order.restaurant + ' · ' + readable(order.status)
-      if (document.body.classList.contains('chat')) {
-        messages.append(note)
-        scrollEnd()
-      } else toast(note.textContent)
-    }
-  }
-}
-async function shareCart() {
-  try {
-    const { invite } = await api('group/create', {})
-    const link = location.origin + '/#join=' + invite
-    showDialog(
-      'Group order',
-      '<p>Anyone with this link can add to your cart for 15 minutes. Only you can confirm checkout. Creating a link replaces the old one.</p><label>Invite link<input readonly value="' +
-        escape(link) +
-        '"></label><button id="copyInvite" class="primary wide">Copy link</button><button id="revoke" class="secondary wide">Stop sharing</button>',
-    )
-    $('#copyInvite').onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(link)
-        $('#copyInvite').textContent = 'Copied'
-      } catch {
-        dialog.querySelector('input').select()
-        $('#copyInvite').textContent = 'Select and copy the link above'
-      }
-    }
-    $('#revoke').onclick = async () => {
-      await api('group/revoke', {})
-      dialog.close()
-      toast('Sharing stopped')
-    }
-  } catch (e) {
-    toast(e.message)
-  }
-}
-async function joinGroup() {
-  const invite = new URLSearchParams(location.hash.slice(1)).get('join')
-  if (!invite) return
-  try {
-    const menu = await api('group/menu', { invite })
-    showDialog(
-      'Join ' + escape(menu.restaurant),
-      '<p>Your preferences and the host’s limits apply. The host will review and confirm.</p><button class="secondary wide" id="jointPrefs">Change preferences</button>',
-    )
-    $('#jointPrefs').onclick = profile
-    if (!menu.dishes.length)
-      dialog.insertAdjacentHTML('beforeend', '<p>No eligible dishes fit the remaining budget.</p>')
-    for (const d of menu.dishes) {
-      const line = document.createElement('div')
-      line.className = 'line'
-      line.innerHTML =
-        '<div>' +
-        escape(d.name) +
-        '<p>' +
-        fmt(d.price) +
-        ' · Spice ' +
-        d.spice_level +
-        '/5 · ' +
-        escape(d.veg_type) +
-        '</p><p>' +
-        escape(d.allergens.join(', ')) +
-        '</p></div><button class="secondary">Add</button>'
-      const add = line.querySelector('button')
-      add.onclick = async () => {
-        add.disabled = true
-        try {
-          await api('group/add', { invite, dish_id: d.id })
-          add.textContent = 'Added'
-        } catch (e) {
-          dialog.querySelector('.error').textContent = e.message
-          add.disabled = false
-        }
-      }
-      dialog.append(line)
-    }
-  } catch (e) {
-    showDialog(
-      'Group order',
-      '<p>' +
-        escape(e.message) +
-        '</p><button class="secondary wide" id="jointPrefs">Change preferences</button>',
-    )
-    $('#jointPrefs').onclick = profile
-  }
-}
-dialog.addEventListener('close', () => {
-  if (!dialog.open) dialog.replaceChildren()
-})
-function showDialog(title, html) {
-  dialog.innerHTML =
-    '<div class="section-head"><h2>' +
-    title +
-    '</h2>' +
-    closeButton +
-    '</div>' +
-    html +
-    '<div class="error" role="alert"></div>'
-  dialog.querySelector('.close').onclick = () => dialog.close()
-  if (!dialog.open) dialog.showModal()
-}
-function account(register = false) {
-  if (me.email) {
-    showDialog(
-      'Your account',
-      '<p>' +
-        escape(me.email) +
-        '</p><button class="primary wide" id="editProfile">Edit preferences</button><button class="secondary wide" id="linkMcp">Connect an assistant</button><button class="secondary wide" id="logout">Sign out</button>',
-    )
-    $('#editProfile').onclick = profile
-    $('#linkMcp').onclick = () => {
-      showDialog(
-        'Connect an assistant',
-        '<p>A bearer token gives a trusted MCP client access to your profile, cart and simulated orders for 24 hours. Creating another one revokes the old token. Revoke it here to disconnect.</p><label>Streamable HTTP URL<input id="mcpUrl" readonly></label><button class="primary wide" id="generate">Create token</button><button class="secondary wide" id="disconnect">Revoke token</button>',
-      )
-      $('#mcpUrl').value = location.origin + '/mcp'
-      $('#generate').onclick = async () => {
-        try {
-          const { token } = await api('mcp/token', {})
-          const input = document.createElement('input')
-          input.readOnly = true
-          input.value = token
-          input.setAttribute('aria-label', 'Private bearer token')
-          $('#generate').replaceWith(input)
-          input.select()
-        } catch (e) {
-          dialog.querySelector('.error').textContent = e.message
-        }
-      }
-      $('#disconnect').onclick = async () => {
-        try {
-          await api('mcp/revoke', {})
-          dialog.close()
-          toast('Assistant disconnected')
-        } catch (e) {
-          dialog.querySelector('.error').textContent = e.message
-        }
-      }
-    }
-    $('#logout').onclick = async () => {
-      source.close()
-      await api('logout', {})
-      location.reload()
-    }
+  panel.hidden = !mode
+  if (!mode) {
+    drawer.close()
+    $('main').append(panel)
+    panel.replaceChildren()
+    if (opener?.isConnected) opener.focus({ preventScroll: true })
+    opener = null
     return
   }
-  showDialog(
-    register ? 'Create account' : 'Sign in',
-    '<p>Save your preferences and order history. Guest carts stay separate.</p><form id="auth"><label>Email<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" autocomplete="' +
-      (register ? 'new' : 'current') +
-      '-password" placeholder="At least 10 characters" minlength="10" maxlength="128" required></label><button class="primary wide">' +
-      (register ? 'Create account' : 'Sign in') +
-      '</button></form><button class="secondary wide" id="switch">' +
-      (register ? 'I already have an account' : 'Create an account') +
-      '</button>',
+  drawPanel()
+  relocate()
+  if (narrow.matches) $('#panel .close').focus()
+}
+drawer.oncancel = (e) => {
+  e.preventDefault()
+  showPanel(null)
+}
+drawer.onclick = (e) => {
+  if (e.target === drawer && e.clientX < drawer.getBoundingClientRect().left) showPanel(null)
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mode && !$('dialog[open]')) showPanel(null)
+})
+const steps = ['PLACED', 'ACCEPTED', 'PREPARING', 'OUT_FOR_DELIVERY', 'DELIVERED']
+const active = (o) => !['CANCELLED', 'DELIVERED'].includes(o.status)
+function orderCard(o) {
+  const dt = new Date(o.created_at).toLocaleString('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    hour: 'numeric',
+    minute: '2-digit',
+  })
+  const i = steps.indexOf(o.status),
+    cancelable = i >= 0 && i < 2
+  return (
+    '<article class="past"><div class="between"><strong>' +
+    escape(o.restaurant) +
+    '</strong><span class="status ' +
+    o.status +
+    '">' +
+    readable(o.status) +
+    '</span></div><p>' +
+    dt +
+    ' · ' +
+    fmt(o.total) +
+    ' · ' +
+    o.eta_minutes +
+    ' min ETA</p>' +
+    (i >= 0
+      ? '<ol class="track">' +
+        steps
+          .map(
+            (s, k) =>
+              '<li ' +
+              (i === k ? 'aria-current="step"' : '') +
+              ' class="' +
+              (k <= i ? 'reached' : '') +
+              '">' +
+              readable(s) +
+              '</li>',
+          )
+          .join('') +
+        '</ol>'
+      : '') +
+    o.items
+      .map(
+        (d) =>
+          '<div class="pastdish">' +
+          mark(d.veg_type) +
+          '<b>' +
+          d.quantity +
+          ' × ' +
+          escape(d.name) +
+          '</b></div>' +
+          details(d),
+      )
+      .join('') +
+    '<p>' +
+    escape(o.address) +
+    '<br>Order ' +
+    escape(o.order_id) +
+    '</p>' +
+    (cancelable
+      ? '<button class="secondary cancel" data-cancel="' +
+        escape(o.order_id) +
+        '">Cancel order <span data-until="' +
+        o.cancel_until +
+        '"></span></button>'
+      : '') +
+    (o.can_repeat && !me.cart.items.length
+      ? '<button class="secondary" data-repeat="' + escape(o.order_id) + '">Order again</button>'
+      : '') +
+    '</article>'
   )
-  $('#switch').onclick = () => account(!register)
-  $('#auth').onsubmit = async (e) => {
-    e.preventDefault()
-    try {
-      const data = Object.fromEntries(new FormData(e.target))
-      await api(register ? 'signup' : 'login', register ? { ...data, profile: me.profile } : data)
-      location.reload()
-    } catch (e) {
-      dialog.querySelector('.error').textContent = e.message
+}
+function cartBody(c) {
+  if (!c.items.length)
+    return '<div class="empty"><img src="/genie.svg" alt="" width="100"><h3>Your cart is empty</h3><p>Ask Genie for a dish or choose a quick pick.</p><button class="primary" id="explore">Explore dishes</button></div>'
+  const reduced = c.budget < c.profile_budget
+  return (
+    '<div class="panel-scroll"><div class="venue"><div class="between"><strong>' +
+    escape(c.restaurant) +
+    '</strong><span class="star">★ ' +
+    c.venue.rating +
+    '</span></div>' +
+    venueLine(c.venue, c.eta_minutes, Math.max(...c.items.map((d) => d.prep_minutes))) +
+    '</div>' +
+    '<section class="meter"><div class="between"><b>Cart ' +
+    fmt(c.total) +
+    '</b><span>' +
+    (reduced ? 'Chat cap ' + fmt(c.budget) + ' · ' : '') +
+    'Profile ' +
+    fmt(c.profile_budget) +
+    '</span></div><progress value="' +
+    c.total +
+    '" max="' +
+    c.budget +
+    '" aria-label="Cart budget"></progress><div class="between"><span>' +
+    fmt(c.budget - c.total) +
+    ' left</span>' +
+    (reduced ? '<button class="link" id="resetCap">Reset chat cap</button>' : '') +
+    '</div></section>' +
+    c.items
+      .map(
+        (d, k) =>
+          '<div class="line"><div class="between"><strong>' +
+          mark(d.veg_type) +
+          escape(d.name) +
+          '</strong><div class="stepper"><button data-line="' +
+          k +
+          (c.checkout_blocked ? '" data-diff="-' + d.quantity + '" aria-label="Remove all ' :
+            '" data-diff="-1" aria-label="Decrease ') +
+          escape(d.name) +
+          '">' +
+          icon('minus') +
+          '</button><b>' +
+          d.quantity +
+          '</b><button data-line="' +
+          k +
+          '" data-diff="1" aria-label="Increase ' +
+          escape(d.name) +
+          '" ' +
+          (c.checkout_blocked || c.total + d.price > c.budget || d.quantity >= 50 ? 'disabled' : '') +
+          '>' +
+          icon('plus') +
+          '</button></div></div><div class="between"><span>' +
+          fmt(d.price) +
+          ' each</span><b>' +
+          fmt(d.subtotal) +
+          '</b></div>' +
+          details(d) +
+          '</div>',
+      )
+      .join('') +
+    '<div class="between total"><strong>Total</strong><strong>' +
+    fmt(c.total) +
+    '</strong></div><p class="destination">' +
+    icon('pin') +
+    escape(c.address) +
+    '</p>' +
+    (c.requires_double_confirmation
+      ? '<div class="warning">Above ₹2,000 · You’ll need to confirm twice.</div>'
+      : '') +
+    '<button class="secondary wide" id="share"' + (c.checkout_blocked ? ' disabled' : '') + '>' +
+    icon('group') +
+    'Start a group order</button><button class="link wide" id="split">Split this bill</button></div><div class="pay">' +
+    (c.checkout_blocked ? '<div class="warning" role="alert">Checkout blocked. ' +
+      escape(c.checkout_blocked) + ' Remove or swap conflicting items.</div>' : '') +
+    '<button id="review" class="primary wide"' + (c.checkout_blocked ? ' disabled' : '') + '>' +
+    icon('lock') +
+    (c.checkout_blocked ? 'Checkout blocked' : 'Review order · 5-min lock') + '</button></div>'
+  )
+}
+function drawPanel() {
+  if (!mode) return
+  const c = me.cart,
+    cart = mode === 'cart'
+  const scroll = $('#panel .panel-scroll')?.scrollTop || 0
+  const focused = panel.contains(document.activeElement) ? document.activeElement : null
+  panel.innerHTML =
+    '<div class="panel-head"><h2 id="panel-title">' +
+    (cart ? 'Your cart' : 'Your orders') +
+    '</h2>' +
+    (cart && c.items.length ? '<button class="link" id="clear">Clear cart</button>' : '') +
+    '<button class="close" aria-label="Close panel">' +
+    icon('close') +
+    '</button></div>' +
+    (cart
+      ? cartBody(c)
+      : '<div class="panel-scroll"><button id="insights" class="secondary wide">Spending & receipts</button><p class="sim">Simulated delivery · ' +
+        (me.orders.length ? 'One stage every ' + me.orders[0].step_ms / 1000 + ' seconds. ' : '') +
+        'ETAs describe the trip in real time.</p>' +
+        (me.orders.map(orderCard).join('') ||
+          '<div class="empty">Your orders will appear here.</div>') +
+        '</div>')
+  $('#panel .close').onclick = () => showPanel(null)
+  panel.querySelectorAll('button:not(.close)').forEach((btn) => {
+    if (working) btn.disabled = true
+  })
+  if ($('#panel .panel-scroll')) $('#panel .panel-scroll').scrollTop = scroll
+  if (focused?.id) $('#' + focused.id)?.focus({ preventScroll: true })
+  else if (focused?.dataset.line)
+    panel
+      .querySelector(
+        '[data-line="' + focused.dataset.line + '"][data-diff="' + focused.dataset.diff + '"]',
+      )
+      ?.focus({ preventScroll: true })
+  tick()
+}
+panel.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button')
+  if (!btn || btn.disabled || working) return
+  const { line, diff, cancel, repeat } = btn.dataset
+  const c = me.cart
+  if (btn.id === 'split' || btn.id === 'insights')
+    return openTool('money', btn.id === 'split' ? 'split' : 'history')
+  if (btn.id === 'share') return ui.shareCart()
+  if (btn.id === 'explore') {
+    showPanel(null)
+    return openTool('discover')
+  }
+  if (btn.id === 'review') return chat('Review cart')
+  if (cancel) {
+    if (
+      await confirmAction(
+        'Cancel this order?',
+        'This stops the simulated delivery. Orders cannot be cancelled once preparation starts.',
+        'Cancel order',
+      )
+    )
+      await mutate('cancel_order', { order_id: cancel })
+    return
+  }
+  let action
+  if (line != null) {
+    const dish = c.items[line],
+      quantity = dish.quantity + Number(diff)
+    action = {
+      operation: quantity ? 'set' : 'remove',
+      dish_id: dish.id,
+      ...(quantity ? { quantity } : {}),
     }
+  }
+  if (
+    btn.id === 'clear' &&
+    (await confirmAction(
+      'Clear your cart?',
+      fmt(c.total) + ' of food and any open preview will be removed.',
+      'Clear cart',
+    ))
+  )
+    action = { operation: 'clear' }
+  if (btn.id === 'resetCap') action = { operation: 'reset_budget' }
+  if (repeat) action = { operation: 'repeat', order_id: repeat }
+  if (
+    action &&
+    (await mutate('add_to_cart', { ...action, expected_revision: c.revision })) &&
+    repeat
+  )
+    chat('Review cart', 'Review my repeat order')
+})
+async function mutate(route, args) {
+  if (working) return false
+  busy(true)
+  try {
+    await api(route, args)
+    await reset()
+    const current = await api('me')
+    me.ideas = current.ideas
+    update(current)
+    if (!document.body.classList.contains('chat')) suggestions()
+    return true
+  } catch (e) {
+    toast(e.message)
+    return false
+  } finally {
+    busy(false)
   }
 }
-function profile() {
-  const p = me.profile
-  const options = (values, selected, labels = {}) =>
-    values
-      .map(
-        (v) =>
-          '<option value="' +
-          v +
-          '" ' +
-          (v === selected ? 'selected' : '') +
-          '>' +
-          (labels[v] || v) +
-          '</option>',
-      )
-      .join('')
-  showDialog(
-    'Food preferences',
-    '<p>Changes invalidate checkout. Incompatible items will clear the cart.</p><form id="profile"><label>Delivery city<select name="city">' +
-      options(cities, p.city) +
-      '</select></label><label>Address<input name="address" value="' +
-      escape(p.address) +
-      '" maxlength="240" required></label><details><summary>Delivery coordinates</summary><p>Leave both blank to use the city centre for ETA.</p><div class="grid"><label>Latitude<input type="number" min="-90" max="90" step="any" name="lat" value="' +
-      p.lat +
-      '"></label><label>Longitude<input type="number" min="-180" max="180" step="any" name="lng" value="' +
-      p.lng +
-      '"></label></div></details><div class="grid"><label>Diet<select name="diet">' +
-      options(Object.keys(labels), p.diet, labels) +
-      '</select></label><label>Budget in ₹<input name="budget" type="number" min="1" max="100000" value="' +
-      p.budget +
-      '" required></label></div><label>Exclude allergens</label><div class="grid">' +
-      allergies
-        .map(
-          (key) =>
-            '<label class="check"><input name="allergens" type="checkbox" value="' +
-            key +
-            '" ' +
-            (p.allergens.includes(key) ? 'checked' : '') +
-            '>' +
-            readable(key) +
-            '</label>',
-        )
-        .join('') +
-      '</div><p>Based on menu labels. Cross-contact is unknown.</p><button class="primary wide">Save preferences</button></form>',
-  )
-  const f = $('#profile')
-  f.elements.city.onchange = () => {
-    f.elements.address.value = f.elements.city.value + ' city centre'
-    f.elements.lat.value = ''
-    f.elements.lng.value = ''
+function update({ cart, orders, session_tag }) {
+  if (session_tag && session_tag !== me.session_tag) {
+    location.reload()
+    return
   }
-  f.onsubmit = async (e) => {
-    e.preventDefault()
-    const data = new FormData(f),
-      v = Object.fromEntries(data)
-    v.allergens = data.getAll('allergens')
-    v.budget = Number(v.budget)
-    for (const key of ['lat', 'lng'])
-      if (v[key] === '') delete v[key]
-      else v[key] = Number(v[key])
-    try {
-      const result = await api('profile', v)
-      const refreshed = await api('me')
-      me.profile = refreshed.profile
-      me.ideas = refreshed.ideas
-      invalidate()
-      preferences()
-      update(refreshed)
-      dialog.close()
-      if (location.hash.startsWith('#join=')) await joinGroup()
-      toast(result.cleared ? 'Preferences saved. Your old cart was cleared.' : 'Preferences saved')
-    } catch (e) {
-      dialog.querySelector('.error').textContent = e.message
+  if (!cart || !orders || cart.revision < me.cart.revision) return
+  if (me.cart.revision !== cart.revision) invalidate()
+  for (const o of orders) {
+    const before = me.orders.find((old) => old.order_id === o.order_id)
+    if (before && before.status !== o.status && document.body.classList.contains('chat')) {
+      const item = document.createElement('div')
+      item.className = 'news'
+      item.textContent = o.restaurant + ' · ' + readable(o.status)
+      messages.append(item)
+      scroll()
     }
   }
+  Object.assign(me, { cart, orders })
+  $('#count').textContent = cart.items.reduce((s, d) => s + d.quantity, 0)
+  $('#orders').classList.toggle('live', orders.some(active))
+  ui.refreshGroup?.()
+  moneyPanel?.refresh?.()
+  drawPanel()
+}
+function busy(value) {
+  working = value
+  $('#languageButton').disabled = value
+  $('#send').disabled = value
+  $('#home').disabled = value
+  messages.setAttribute('aria-busy', String(value))
+  drawPanel()
 }
 function invalidate() {
-  document.querySelectorAll('.choices').forEach((n) => n.remove())
+  messages.querySelectorAll('.choices,.quote,.options').forEach((n) => {
+    n.querySelectorAll('button').forEach((b) => (b.disabled = true))
+    n.classList.add('stale')
+  })
 }
-function scrollEnd() {
-  messages.scrollTop = messages.scrollHeight
+function tick() {
+  panel.querySelectorAll('[data-until]').forEach((n) => {
+    const time = clock(n.dataset.until)
+    n.textContent = time
+    n.parentElement.hidden = !time
+  })
+  refreshQuote(messages, chat)
 }
-function speak(text) {
-  if (!window.speechSynthesis) return toast('Speech playback is unavailable here.')
+setInterval(tick, 1000)
+function scroll() {
+  if (follow) messages.scrollTop = messages.scrollHeight
+}
+messages.onscroll = () => {
+  follow = messages.scrollHeight - messages.scrollTop - messages.clientHeight < 80
+}
+function speak(text, locale = 'en-IN') {
+  if (!window.speechSynthesis) return toast('Read aloud is unavailable in this browser.')
   speechSynthesis.cancel()
-  const utter = new SpeechSynthesisUtterance(text)
-  utter.lang = 'en-IN'
-  speechSynthesis.speak(utter)
+  const utterance = new SpeechSynthesisUtterance(text)
+  utterance.lang = browserLocale(locale || 'en-IN')
+  utterance.rate = assistPrefs().speed
+  speechSynthesis.speak(utterance)
 }
-function choice(node, label, action, primary = false) {
-  const button = document.createElement('button')
-  button.textContent = label
-  button.className = primary ? 'primary' : ''
-  button.onclick = action
-  node.append(button)
+const progress = {
+  search_restaurants: 'Searching local menus…',
+  view_cart: 'Checking your cart…',
+  get_menu: 'Checking the menu…',
+  add_to_cart: 'Updating your cart…',
+  preview_order: 'Locking your quote…',
+  place_order: 'Checking confirmation…',
+  track_order: 'Checking delivery…',
+  cancel_order: 'Checking cancellation…',
 }
-function done(data, entry) {
-  update(data)
-  const options = document.createElement('div')
-  options.className = 'choices'
-  if (['preview', 'second'].includes(data.kind)) {
-    choice(
-      options,
-      data.kind === 'second' ? 'Yes, confirm again' : 'Yes, place order',
-      () => chat('Yes'),
-      true,
-    )
-    choice(options, 'No, keep editing', () => chat('No'))
-    if (!matchMedia('(max-width:1050px)').matches) showPanel('cart')
-  }
-  if (data.kind === 'ordered') {
-    choice(options, 'Track order', () => showPanel('orders'), true)
-    if (!matchMedia('(max-width:1050px)').matches) showPanel('orders')
-  }
-  for (const item of data.options || [])
-    choice(
-      options,
-      item.quantity +
-        ' × ' +
-        item.name +
-        ' · ' +
-        fmt(item.price * item.quantity) +
-        ' · ' +
-        item.restaurant,
-      () => chat('Choose ' + item.id, item.name),
-    )
-  if (options.childNodes.length) entry.append(options)
-  if (voice) speak(data.text)
-  voice = false
-}
-async function chat(text, label = text) {
+async function chat(text, label = text, spoken = false, natural, signal) {
+  if (!spoken) conversation.stop()
+  let answer
   if (working || !text.trim() || !me) return
-  working = true
-  $('#send').disabled = true
   invalidate()
-  if (matchMedia('(max-width:1050px)').matches) showPanel(null)
+  if (narrow.matches) showPanel(null)
+  busy(true)
   document.body.classList.add('chat')
-  const user = document.createElement('div')
-  user.className = 'entry mine'
+  const user = document.createElement('div'),
+    entry = document.createElement('article')
+  user.className = 'mine'
+  user.dir = 'auto'
   user.textContent = label
-  const entry = document.createElement('div')
-  entry.className = 'entry'
+  entry.className = 'entry thinking'
   entry.innerHTML =
-    '<div class="byline"><img src="/genie.svg" alt="">Genie<button aria-label="Read aloud" class="listen">' +
+    '<div class="byline"><span class="avatar"><img src="/genie.svg" alt=""></span>Genie<button class="listen" aria-label="Read aloud">' +
     icon('sound') +
-    '</button></div><details class="trace"><summary>Checking…</summary></details><p></p>'
-  const reply = entry.querySelector('p'),
-    trace = entry.querySelector('details')
-  entry.querySelector('.listen').onclick = () => speak(reply.textContent)
+    '</button></div><p class="reply"></p><div class="progress">Reading your request…</div><details class="trace"><summary>Live checks</summary></details>'
+  const reply = entry.querySelector('.reply'),
+    trace = entry.querySelector('.trace'),
+    status = entry.querySelector('.progress')
+  entry.querySelector('.listen').onclick = () => speak(reply.textContent, reply.lang)
   messages.append(user, entry)
   prompt.value = ''
-  prompt.placeholder = 'Ask for a change or another dish…'
-  scrollEnd()
+  prompt.placeholder = language.followUp()
+  resize()
+  follow = true
+  scroll()
   let count = 0,
-    complete = false
+    complete = false,
+    languageMs = 0,
+    ms = 0
   try {
-    const r = await fetch('/api/chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: text, allow_external_inference: !!me.assisted_planner && $('#assisted').checked }),
-    })
-    if (!r.ok) throw new Error((await r.json()).message)
+    const r = await request(
+      'chat',
+      { message: text, voice: spoken, ...language.current(), ...natural },
+      signal,
+    )
     const reader = r.body.pipeThrough(new TextDecoderStream()).getReader()
     let buf = ''
     for (;;) {
-      const { done: ended, value } = await reader.read()
-      if (ended) break
+      const { done, value } = await reader.read()
+      if (done) break
       buf += value
       const blocks = buf.split('\n\n')
       buf = blocks.pop()
       for (const block of blocks) {
-        const [type, payload] = block.split('\ndata: '),
-          data = JSON.parse(payload)
-        if (type === 'event: tool') {
+        const [type, payload] = block.split('\ndata: ')
+        const data = JSON.parse(payload)
+        if (type === 'event: tool' || type === 'event: language') {
           const line = document.createElement('div')
-          line.textContent = data.name + ' · ' + data.detail + ' · ' + data.ms + ' ms'
+          if (type === 'event: tool') {
+            count++
+            ms += data.ms
+            status.textContent = progress[data.name] || 'Checking…'
+            line.textContent = [data.name, data.code, data.detail, data.ms + ' ms']
+              .filter(Boolean)
+              .join(' · ')
+          } else {
+            languageMs += data.ms
+            line.textContent = [
+              data.model,
+              data.agreement === false ? 'catalogue match corrected model' : data.status,
+              data.ms + ' ms',
+            ].join(' · ')
+          }
           trace.append(line)
-          count++
-          trace.querySelector('summary').textContent = count + ' tool call' + (count === 1 ? '' : 's')
+          // Model timing can overlap the tools. Keep it separate from MCP latency.
+          trace.querySelector('summary').textContent = count
+            ? count + (count === 1 ? ' MCP check · ' : ' MCP checks · ') + ms + ' ms'
+            : 'Language processing · ' + languageMs + ' ms'
         }
+        if (type === 'event: progress') status.textContent = data
         if (type === 'event: delta') reply.textContent += data
         if (type === 'event: done') {
           complete = true
+          reply.lang = browserLocale(data.locale || 'en-IN')
+          reply.dir = 'auto'
           reply.textContent = data.text
-          done(data, entry)
+          update(data)
+          if (data.cart.revision === me.cart.revision) {
+            answer = data
+            if (count) trace.before(safety(data, me.profile))
+            renderChat(data, entry, chat, showPanel)
+            if (data.draft) {
+              const edit = document.createElement('button')
+              edit.className = 'secondary'
+              edit.textContent = 'Review English draft'
+              edit.onclick = () => {
+                if (prompt.value.trim()) return toast('Finish your current draft first.')
+                prompt.value = data.draft
+                resize()
+                prompt.focus()
+              }
+              entry.append(edit)
+            }
+            if (!narrow.matches && ['preview', 'second', 'ordered'].includes(data.kind))
+              showPanel(data.kind === 'ordered' ? 'orders' : 'cart')
+          } else reply.textContent = 'Your cart changed. Review it again before confirming.'
+          if (!spoken && (voice || assistPrefs().read)) speak(reply.textContent, reply.lang)
         }
-        if (type === 'event: error') throw new Error(data.message)
-        scrollEnd()
+        if (type === 'event: error') throw Error(data.message)
+        scroll()
       }
     }
     if (!complete)
-      throw new Error('Connection interrupted. Check your cart and orders before trying again.')
+      throw Error('Connection interrupted. Check your cart and orders before trying again.')
+    return answer
   } catch (e) {
     reply.textContent = e.message
+    const retry = document.createElement('button')
+    retry.className = 'secondary'
+    retry.textContent = 'Reconnect & check cart'
+    retry.onclick = async () => {
+      try {
+        await reset()
+        update(await api('me'))
+        showPanel('cart')
+        retry.remove()
+        prompt.value = text
+        resize()
+        toast('Check your cart and orders. Your message is ready to edit.')
+      } catch (err) {
+        toast(err.message)
+      }
+    }
+    entry.append(retry)
   } finally {
-    if (!count) trace.remove()
-    working = false
-    $('#send').disabled = false
-    scrollEnd()
+    status.remove()
+    if (trace.children.length === 1) trace.remove()
+    voice = false
+    entry.classList.remove('thinking')
+    busy(false)
+    tick()
+    scroll()
   }
+}
+function resize() {
+  prompt.style.height = 'auto'
+  prompt.style.height = Math.min(126, prompt.scrollHeight) + 'px'
+}
+prompt.oninput = () => {
+  conversation.stop()
+  resize()
 }
 $('#composer').onsubmit = (e) => {
   e.preventDefault()
-  chat(prompt.value)
+  chat(prompt.value, prompt.value, false, language.typed())
 }
 prompt.onkeydown = (e) => {
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+  if (e.key === 'Enter' && assistPrefs().enter && !e.shiftKey && !e.isComposing) {
     e.preventDefault()
-    chat(prompt.value)
+    chat(prompt.value, prompt.value, false, language.typed())
   }
 }
-$('#home').onclick = () => {
-  if (!working) {
-    showPanel(null)
-    messages.replaceChildren()
-    document.body.classList.remove('chat')
-    prompt.placeholder = 'Something spicy under ₹300, ready in 30 minutes…'
-    suggestions()
+async function reset() {
+  language.resetSearch()
+  const clear = api('chat/reset', {})
+  thread = crypto.randomUUID()
+  invalidate()
+  await clear.catch(() => toast('Chat closed here. A new preview will be needed.'))
+}
+function home() {
+  showPanel(null)
+  messages.replaceChildren()
+  document.body.classList.remove('chat')
+  prompt.value = ''
+  prompt.placeholder = phone.matches
+    ? 'Spicy under ₹300, no peanuts…'
+    : 'Something spicy under ₹300, ready in 30 minutes, no peanuts…'
+  resize()
+  preferences()
+  suggestions()
+  window.scrollTo(0, 0)
+}
+$('#home').onclick = async () => {
+  if (working || !me) return
+  busy(true)
+  try {
+    await reset()
+    me = await api('me')
+    home()
+    update(me)
+  } catch (e) {
+    toast(e.message)
+  } finally {
+    busy(false)
   }
 }
-$('#bag').onclick = () => showPanel(mode === 'cart' ? null : 'cart')
-$('#orders').onclick = () => showPanel(mode === 'orders' ? null : 'orders')
-$('#shade').onclick = () => showPanel(null)
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && !dialog.open) showPanel(null)
-})
-$('#account').onclick = () => account()
-for (const sel of ['#diet', '#budget', '#prefs', '#location']) $(sel).onclick = profile
-$('#mic').onclick = () => {
-  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition
-  if (!Speech)
-    return toast('Voice input is unavailable in this browser. Try Chrome or type your request.')
-  const speech = new Speech()
-  speech.lang = 'en-IN'
-  speech.onstart = () => {
-    $('#mic').classList.add('on')
-    toast('Listening…')
+$('#orders').onclick = () => me && showPanel(mode === 'orders' ? null : 'orders')
+$('#bag').onclick = () => me && showPanel(mode === 'cart' ? null : 'cart')
+$('#account').onclick = () => me && ui.account()
+$('#prefs').onclick = () => me && ui.profile()
+for (const name of ['location', 'diet', 'allergens', 'budget'])
+  $('#' + name).onclick = (e) =>
+    me && ui.quick(name === 'location' ? 'city' : name, e.currentTarget)
+$('#onboard .accept').onclick = () => {
+  localStorage.setItem('genie-setup', 'done')
+  $('#onboard').hidden = true
+}
+$('#demoMenu').onclick = async function () {
+  if (working) return
+  this.disabled = true
+  try {
+    const demo = !me.profile.demo
+    await api('profile', { ...me.profile, demo })
+    await sync()
+    toast(demo ? 'Demo menu enabled. Try “Order a burger and pizza”.' : 'Original menu restored')
+  } catch (error) {
+    toast(error.message)
+  } finally {
+    this.disabled = false
   }
-  speech.onend = () => $('#mic').classList.remove('on')
-  speech.onresult = (e) => {
-    prompt.value = e.results[0][0].transcript
+}
+$('#onboard .change').onclick = () => ui.profile()
+const conversation = setupVoice({
+  ready: () => !!me && !working && !prompt.value.trim(),
+  send: (text, natural, signal) => chat(text, text, true, natural, signal),
+  voiceInfo: () => me,
+  hear: async (wav, locale, signal) =>
+    (await request('hear?locale=' + encodeURIComponent(locale), wav, signal)).json(),
+  toast,
+  prefs: () => {
+    const { locale } = language.current()
+    const prefs = assistPrefs()
+    if (locale !== 'auto') prefs.speech = browserLocale(locale)
+    return { ...prefs, chatLocale: locale }
+  },
+  draft: (text) => {
+    prompt.value = text
+    resize()
     voice = true
     prompt.focus()
     toast('Review the words, then send.')
-  }
-  speech.onerror = () => toast('No voice captured. Check microphone access or type your message.')
-  speech.start()
-}
-async function start() {
+  },
+})
+async function sync() {
+  conversation.stop()
+  language.resetCloud()
+  source?.close()
+  window.speechSynthesis?.cancel()
+  moneyPanel = planner = explore = undefined
+  for (const dialog of document.querySelectorAll('#routine,#money,#discover')) dialog.remove()
+  thread = crypto.randomUUID()
   try {
     me = await api('me')
   } catch (e) {
     if (e.status !== 401) throw e
-    await api('guest', { diet: 'veg', allergens: [], city: 'Pune', budget: 500 })
+    await api('guest', { diet: 'veg', city: 'Pune', budget: 500, allergens: [] })
     me = await api('me')
   }
-  preferences()
+  offset = 0
+  home()
   update(me)
-  window.addEventListener('hashchange', joinGroup)
-  await joinGroup()
   source = new EventSource('/api/events')
+  localStorage.setItem('genie-session', me.session_tag)
+  source.onopen = () => ($('#connection').hidden = true)
+  source.onerror = () => ($('#connection').hidden = false)
   source.addEventListener('state', (e) => update(JSON.parse(e.data)))
+  await ui.joinGroup()
 }
-start().catch((e) => toast(e.message))
+window.addEventListener('storage', (e) => {
+  if (e.key === 'genie-session' && me && e.newValue !== me.session_tag) location.reload()
+})
+window.addEventListener('hashchange', () => ui.joinGroup())
+sync().catch((e) => {
+  toast(e.message)
+  $('#suggestions').innerHTML = '<button class="secondary">Retry connection</button>'
+  $('#suggestions button').onclick = () => location.reload()
+})

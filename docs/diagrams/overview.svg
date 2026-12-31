@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="474" viewBox="0 0 900 474" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Two ways to order, one cart</title>
+  <desc id="desc">Web chat and voice go through the planner. External assistants and Genie share nine authenticated MCP tools, one commerce service and a SQLite cart. Supabase stores a verified copy.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="472" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">Two ways to order, one cart</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="28" y="72" width="235" height="80" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="145.5" y="108" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">Web chat or voice</text>
+  <text x="145.5" y="134" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">Diner’s request</text>
+  <rect x="331" y="72" width="238" height="80" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="450" y="108" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Genie planner</text>
+  <text x="450" y="134" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Intent and filters</text>
+  <rect x="637" y="72" width="235" height="80" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="754.5" y="108" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">External assistant</text>
+  <text x="754.5" y="134" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">MCP client</text>
+  <path d="M263 112 L327 112" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="331" y="202" width="238" height="86" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="450" y="241" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">Nine MCP tools</text>
+  <text x="450" y="267" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Authenticated calls</text>
+  <path d="M450 152 L450 198" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M754 152 L754 245 L573 245" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="28" y="202" width="235" height="86" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="145.5" y="241" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">Catalogue</text>
+  <text x="145.5" y="267" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">3,000 dishes</text>
+  <rect x="28" y="358" width="235" height="86" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="145.5" y="397" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Commerce service</text>
+  <text x="145.5" y="423" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Checks and pricing</text>
+  <path d="M145 288 L145 354" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M450 288 L450 318 L214 318 L214 354" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="331" y="358" width="238" height="86" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="450" y="397" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">SQLite on Railway</text>
+  <text x="450" y="423" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Live cart and orders</text>
+  <rect x="637" y="358" width="235" height="86" rx="13" fill="#e9f1ff" stroke="#adc5ea" stroke-width="1.5"/>
+  <text x="754.5" y="397" text-anchor="middle" font-size="20" font-weight="700" fill="#1c4074">Supabase</text>
+  <text x="754.5" y="423" text-anchor="middle" font-size="17" font-weight="500" fill="#315781">Verified checkpoint</text>
+  <path d="M263 401 L327 401" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M569 401 L633 401" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+</svg>

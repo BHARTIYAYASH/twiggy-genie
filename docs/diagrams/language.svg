@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="517" viewBox="0 0 900 517" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">How the planner handles a turn</title>
+  <desc id="desc">Local rules parse typed and transcribed messages. Optional model responses are validated. Confirmation is checked against the original input and the current preview.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="515" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">How the planner handles a turn</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="28" y="74" width="240" height="70" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="148" y="105" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">Typed message</text>
+  <text x="148" y="131" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">Local language rules</text>
+  <rect x="632" y="74" width="240" height="70" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="752" y="105" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">Voice recording</text>
+  <text x="752" y="131" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">Sarvam transcription</text>
+  <rect x="330" y="74" width="240" height="70" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="450" y="105" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">Interpret turn</text>
+  <text x="450" y="131" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Conversation state</text>
+  <path d="M268 109 L326 109" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M632 109 L574 109" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="28" y="211" width="240" height="82" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="148" y="248" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Known request</text>
+  <text x="148" y="274" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Parse locally</text>
+  <rect x="330" y="211" width="240" height="82" rx="13" fill="#fff5d7" stroke="#dfc47b" stroke-width="1.5"/>
+  <text x="450" y="248" text-anchor="middle" font-size="20" font-weight="700" fill="#6c4b00">Ambiguous request</text>
+  <text x="450" y="274" text-anchor="middle" font-size="17" font-weight="500" fill="#704f0a">Validate model hints</text>
+  <rect x="632" y="211" width="240" height="82" rx="13" fill="#e9f1ff" stroke="#adc5ea" stroke-width="1.5"/>
+  <text x="752" y="248" text-anchor="middle" font-size="20" font-weight="700" fill="#1c4074">Approval response</text>
+  <text x="752" y="274" text-anchor="middle" font-size="17" font-weight="500" fill="#315781">Check original input</text>
+  <path d="M148 177 L752 177" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M450 144 L450 177" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M148 177 L148 207" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M450 177 L450 207" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M752 177 L752 207" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="28" y="421" width="390" height="70" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="223" y="452" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Validated action</text>
+  <text x="223" y="478" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Planner calls authenticated tools</text>
+  <rect x="482" y="421" width="390" height="70" rx="13" fill="#fff0e9" stroke="#e9bba7" stroke-width="1.5"/>
+  <text x="677" y="452" text-anchor="middle" font-size="20" font-weight="700" fill="#872f16">Unclear or mismatched</text>
+  <text x="677" y="478" text-anchor="middle" font-size="17" font-weight="500" fill="#84351e">Ask the diner before continuing</text>
+  <path d="M148 293 L148 328 L752 328 L752 293" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M450 293 L450 343" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="302" y="347" width="296" height="46" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="450" y="376" text-anchor="middle" font-size="19" font-weight="700" fill="#142f28">Is the request valid?</text>
+  <path d="M302 370 L220 370 L220 417" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M598 370 L679 370 L679 417" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="258" y="360" text-anchor="middle" font-size="16" font-weight="650" fill="#53776a">Yes</text>
+  <text x="640" y="360" text-anchor="middle" font-size="16" font-weight="650" fill="#53776a">No</text>
+</svg>

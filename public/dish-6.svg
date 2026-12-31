@@ -1,0 +1,18 @@
+<svg viewBox="0 0 410 270" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<radialGradient id="bg" cx=".65" cy=".14" r="1.2"><stop stop-color="#849b30"/><stop offset="1" stop-color="#255122"/></radialGradient>
+<linearGradient id="b" x2=".8" y2=".7"><stop stop-color="#fff8d8"/><stop offset="1" stop-color="#ead198"/></linearGradient>
+<pattern id="rice" width="19" height="15" patternUnits="userSpaceOnUse"><path d="m3 3 4 2m6 7 3-3" stroke="#d5af67" stroke-width="3" stroke-linecap="round"/></pattern>
+<path id="grain" d="M119 134q-5-20 17-21 8-20 30-17 14-15 31-10 17-9 32 2 28-5 36 17 18-2 21 15l4 16q-74 43-171-2Z"/>
+</defs>
+<path fill="url(#bg)" d="M0 0h410v270H0z"/>
+<ellipse cx="215" cy="204" rx="105" ry="13" fill="#002f1d" opacity=".3"/>
+<g stroke="#423718" stroke-width="4" stroke-linejoin="round">
+<ellipse cx="205" cy="133" rx="101" ry="30" fill="#db9946"/>
+<use href="#grain" fill="#fffbec"/><use href="#grain" fill="url(#rice)" stroke="none"/>
+<path d="M105 132q93 45 200 0-9 67-99 71t-101-71Z" fill="url(#b)"/>
+<path d="M110 148q93 45 190-1" fill="none" stroke="#cc6832" stroke-width="8"/>
+<path d="M209 105q-38-3-35-39 37 4 35 39Zm0 0q2-34 35-31-2 32-35 31Z" fill="#bee554"/>
+</g>
+<path d="M166 71q-13-10-2-22m92 25q-11-10 0-23m-51 15q-14-7-4-22" fill="none" stroke="#fffecc" stroke-width="5" stroke-linecap="round"/>
+</svg>

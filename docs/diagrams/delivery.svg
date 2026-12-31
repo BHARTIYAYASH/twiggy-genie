@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="340" viewBox="0 0 900 340" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Simulated time since placement</title>
+  <desc id="desc">At default speed an accepted order enters preparation after 30 seconds and is delivered at 60 seconds. Cancellation is allowed only in the first two stages.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="338" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">Simulated time since placement</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="19" y="85" width="158" height="76" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="98" y="118" text-anchor="middle" font-size="19" font-weight="700" fill="#104637">Placed</text>
+  <text x="98" y="143" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">0 seconds</text>
+  <rect x="195" y="85" width="158" height="76" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="274" y="118" text-anchor="middle" font-size="19" font-weight="700" fill="#104637">Accepted</text>
+  <text x="274" y="143" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">15 seconds</text>
+  <path d="M177 123 L191 123" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="371" y="85" width="158" height="76" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="450" y="118" text-anchor="middle" font-size="19" font-weight="700" fill="#142f28">Preparing</text>
+  <text x="450" y="143" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">30 seconds</text>
+  <path d="M353 123 L367 123" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="547" y="85" width="158" height="76" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="626" y="118" text-anchor="middle" font-size="17" font-weight="700" fill="#142f28">Out for delivery</text>
+  <text x="626" y="141" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">45 seconds</text>
+  <path d="M529 123 L543 123" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="723" y="85" width="158" height="76" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="802" y="118" text-anchor="middle" font-size="19" font-weight="700" fill="#ffffff">Delivered</text>
+  <text x="802" y="143" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">60 seconds</text>
+  <path d="M705 123 L719 123" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="28" y="235" width="315" height="76" rx="13" fill="#fff0e9" stroke="#e9bba7" stroke-width="1.5"/>
+  <text x="185.5" y="269" text-anchor="middle" font-size="20" font-weight="700" fill="#872f16">Cancelled</text>
+  <text x="185.5" y="295" text-anchor="middle" font-size="17" font-weight="500" fill="#84351e">Allowed before preparation</text>
+  <path d="M98 161 L98 231" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M274 161 L274 231" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="620" y="264" text-anchor="middle" font-size="19" font-weight="700" fill="#183b31">Cancellation closes at 30 seconds.</text>
+  <text x="620" y="293" text-anchor="middle" font-size="17" font-weight="500" fill="#183b31">Food ETA follows prep and travel time.</text>
+</svg>

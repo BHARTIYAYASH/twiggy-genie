@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="438" viewBox="0 0 900 438" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">From a commit to a verified release</title>
+  <desc id="desc">GitHub checks code and clients. A reviewed SHA is pinned on Railway and the release is checked on the production URL.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="436" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">From a commit to a verified release</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="28" y="137" width="226" height="76" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="141" y="171" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">Push to GitHub</text>
+  <text x="141" y="197" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">Candidate commit</text>
+  <rect x="314" y="72" width="268" height="76" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="448" y="106" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Automated checks</text>
+  <text x="448" y="132" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Tests and PostgreSQL</text>
+  <rect x="314" y="202" width="268" height="76" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="448" y="236" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Client checks</text>
+  <text x="448" y="262" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Browser and Inspector</text>
+  <path d="M254 175 L286 175 L286 110 L310 110" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M286 175 L286 240 L310 240" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="642" y="137" width="230" height="76" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="757" y="171" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Review both checks</text>
+  <text x="757" y="197" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Choose the commit</text>
+  <path d="M582 110 L757 110 L757 133" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M582 240 L701 240 L701 217" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="642" y="331" width="230" height="80" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="757" y="367" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">Deploy on Railway</text>
+  <text x="757" y="393" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Pin GENIE_COMMIT</text>
+  <rect x="314" y="331" width="268" height="80" rx="13" fill="#e9f1ff" stroke="#adc5ea" stroke-width="1.5"/>
+  <text x="448" y="367" text-anchor="middle" font-size="20" font-weight="700" fill="#1c4074">Check health</text>
+  <text x="448" y="393" text-anchor="middle" font-size="17" font-weight="500" fill="#315781">Revision and storage</text>
+  <rect x="28" y="331" width="226" height="80" rx="13" fill="#e9f1ff" stroke="#adc5ea" stroke-width="1.5"/>
+  <text x="141" y="367" text-anchor="middle" font-size="20" font-weight="700" fill="#1c4074">Verify public URL</text>
+  <text x="141" y="393" text-anchor="middle" font-size="17" font-weight="500" fill="#315781">MCP, browser, 40 cases</text>
+  <path d="M803 213 L803 327" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M642 371 L586 371" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M314 371 L258 371" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+</svg>

@@ -1,3 +1,4 @@
+import { kitchens, specials } from './demo.js'
 import rawRestaurants from '../data/restaurants.json' with { type: 'json' }
 import rawDishes from '../data/dishes.json' with { type: 'json' }
 import { check, normalize } from './db.js'
@@ -10,8 +11,11 @@ export const restaurants = new Map(
     ],
   ),
 )
+export const venues = new Map([...restaurants, ...kitchens])
+const allDishes = [...rawDishes, ...specials]
 export const dishes = new Map(rawDishes.map((d) => [d.id, d]))
-const menus = Map.groupBy(rawDishes, (d) => d.restaurant_id)
+export const inventory = new Map(allDishes.map((d) => [d.id, d]))
+const menus = Map.groupBy(allDishes, (d) => d.restaurant_id)
 const known = new Set([...rawDishes.flatMap((d) => d.allergens), 'fish'])
 export const cuisines = [...new Set(rawRestaurants.map((r) => r.cuisine))]
 
@@ -39,7 +43,8 @@ function dietAllows(type, d) {
 export function restriction(d, p) {
   if (!dietAllows(p.diet, d)) return 'This dish does not fit your ' + p.diet + ' diet.'
   const blocked = p.allergens.find(
-    (key) => !known.has(key) || d.allergens.includes(key) || (key === 'fish' && /fish/i.test(d.name)),
+    (key) =>
+      !known.has(key) || d.allergens.includes(key) || (key === 'fish' && /fish/i.test(d.name)),
   )
   if (blocked)
     return known.has(blocked)
@@ -47,11 +52,12 @@ export function restriction(d, p) {
       : 'The menu cannot verify ' + blocked + '.'
 }
 const contains = (a, b) => a.toLowerCase().includes(b.toLowerCase())
-export function listings(p, f = {}, menuId) {
-  if (menuId) check(restaurants.has(menuId), 'RESTAURANT', 'Unknown restaurant.', 404)
+function eligible(p, f = {}, menuId) {
+  const visible = p.demo ? venues : restaurants
+  if (menuId) check(visible.has(menuId), 'RESTAURANT', 'Unknown restaurant.', 404)
   const hits = []
   const rules = { ...p, allergens: normalize([...p.allergens, ...(f.exclude_allergens || [])]) }
-  for (const r of restaurants.values()) {
+  for (const r of visible.values()) {
     if (menuId && r.id !== menuId) continue
     if (r.city !== p.city || (f.city && !contains(r.city, f.city))) continue
     if (!menuId && !r.is_open && f.open_only !== false) continue
@@ -61,7 +67,7 @@ export function listings(p, f = {}, menuId) {
       r.rating < (f.min_rating ?? 0)
     )
       continue
-    if (f.meal_only && r.cuisine === 'Desserts') continue
+    if (f.meal_only && ['Desserts', 'Street Food'].includes(r.cuisine)) continue
     const query = f.query?.trim()
     const whole =
       !query ||
@@ -77,13 +83,19 @@ export function listings(p, f = {}, menuId) {
         (f.jain_friendly && !d.jain_friendly)
       )
         continue
-      if (d.price > Math.min(p.budget, f.max_price ?? Infinity) || d.price < (f.min_price ?? 0)) continue
+      if (d.price > Math.min(p.budget, f.max_price ?? Infinity) || d.price < (f.min_price ?? 0))
+        continue
       if (d.spice_level < (f.min_spice ?? 0) || d.spice_level > (f.max_spice ?? 5)) continue
       const eta_minutes = eta(r, p, d.prep_minutes)
       if (eta_minutes > (f.max_eta_minutes ?? Infinity)) continue
       items.push({ ...d, eta_minutes })
     }
-    items.sort((a, b) => b.rating - a.rating || a.price - b.price || a.eta_minutes - b.eta_minutes)
+    // Rank the full eligible menu before limiting the MCP payload to three dishes.
+    items.sort((a, b) =>
+      (f.sort_by === 'price' ? a.price - b.price :
+        f.sort_by === 'eta' ? a.eta_minutes - b.eta_minutes : 0) ||
+      b.rating - a.rating || a.price - b.price || a.eta_minutes - b.eta_minutes,
+    )
     if (items.length || menuId)
       hits.push({
         ...r,
@@ -93,11 +105,23 @@ export function listings(p, f = {}, menuId) {
         dishes: items,
       })
   }
-  hits.sort((a, b) => b.rating - a.rating || a.eta_minutes - b.eta_minutes)
+  hits.sort((a, b) =>
+    (f.sort_by === 'price' ? a.min_price - b.min_price :
+      f.sort_by === 'eta' ? a.eta_minutes - b.eta_minutes : 0) ||
+    b.rating - a.rating || a.eta_minutes - b.eta_minutes,
+  )
   if (menuId) {
     check(hits.length, 'LOCATION', 'This restaurant does not deliver to your profile city.', 404)
     return hits[0]
   }
+  return hits
+}
+export function discover(p) {
+  return { restaurants: eligible(p) }
+}
+export function listings(p, f = {}, menuId) {
+  const hits = eligible(p, f, menuId)
+  if (menuId) return hits
   return {
     restaurants: hits.map(({ dishes, ...r }) => ({
       ...r,
@@ -105,4 +129,7 @@ export function listings(p, f = {}, menuId) {
       matches: dishes.slice(0, 3),
     })),
   }
+}
+export function matchCount(profile) {
+  return listings(profile).restaurants.reduce((sum, r) => sum + r.match_count, 0)
 }

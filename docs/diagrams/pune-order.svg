@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="686" viewBox="0 0 900 686" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">A ₹368 checkout in Pune</title>
+  <desc id="desc">Two searches find noodles and rice for ₹184 each. The cart is updated as a bundle, then previewed. An explicit yes authorizes one simulated order.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="684" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">A ₹368 checkout in Pune</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="28" y="74" width="238" height="72" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="147" y="106" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Diner</text>
+  <text x="147" y="132" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Pune · vegetarian</text>
+  <path d="M147 147 L147 655" stroke="#97b7aa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7"/>
+  <rect x="331" y="74" width="238" height="72" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="450" y="106" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">Genie</text>
+  <text x="450" y="132" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Chat planner</text>
+  <path d="M450 147 L450 655" stroke="#97b7aa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7"/>
+  <rect x="634" y="74" width="238" height="72" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="753" y="106" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">MCP tools</text>
+  <text x="753" y="132" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Commerce service</text>
+  <path d="M753 147 L753 655" stroke="#97b7aa" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7"/>
+  <text x="298.5" y="183" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Noodles and rice under ₹400</text>
+  <circle cx="147" cy="193" r="4" fill="#53776a"/>
+  <path d="M147 193 L446 193" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="601.5" y="224" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">view_cart · revision 0</text>
+  <circle cx="450" cy="234" r="4" fill="#53776a"/>
+  <path d="M450 234 L749 234" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="601.5" y="265" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">search_restaurants × 2</text>
+  <circle cx="450" cy="275" r="4" fill="#53776a"/>
+  <path d="M450 275 L749 275" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="601.5" y="306" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">add_to_cart · one bundle</text>
+  <circle cx="450" cy="316" r="4" fill="#53776a"/>
+  <path d="M450 316 L749 316" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="601.5" y="347" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Two items · revision 1</text>
+  <circle cx="753" cy="357" r="4" fill="#53776a"/>
+  <path d="M753 357 L454 357" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+  <text x="601.5" y="388" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">preview_order · revision 1</text>
+  <circle cx="450" cy="398" r="4" fill="#53776a"/>
+  <path d="M450 398 L749 398" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="601.5" y="429" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">₹184 + ₹184 = ₹368</text>
+  <circle cx="753" cy="439" r="4" fill="#53776a"/>
+  <path d="M753 439 L454 439" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+  <text x="298.5" y="470" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">₹368 total. Place this order?</text>
+  <circle cx="450" cy="480" r="4" fill="#53776a"/>
+  <path d="M450 480 L151 480" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+  <text x="298.5" y="511" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Yes</text>
+  <circle cx="147" cy="521" r="4" fill="#53776a"/>
+  <path d="M147 521 L446 521" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="601.5" y="552" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">place_order · confirmation ID</text>
+  <circle cx="450" cy="562" r="4" fill="#53776a"/>
+  <path d="M450 562 L749 562" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="601.5" y="593" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Order placed · cart cleared</text>
+  <circle cx="753" cy="603" r="4" fill="#53776a"/>
+  <path d="M753 603 L454 603" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+  <text x="298.5" y="634" text-anchor="middle" font-size="17" font-weight="550" fill="#183b31">Receipt and delivery updates</text>
+  <circle cx="450" cy="644" r="4" fill="#53776a"/>
+  <path d="M450 644 L151 644" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+</svg>

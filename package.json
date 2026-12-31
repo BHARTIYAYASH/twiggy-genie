@@ -7,14 +7,24 @@
     "node": ">=24.13.0"
   },
   "scripts": {
-    "start": "node src/server.js",
-    "dev": "node --watch src/server.js",
-    "test": "node --test tests/*.test.js eval/*.test.js",
+    "cart-changes": "node eval/cart-changes.mjs",
+    "conversations": "node eval/conversations.mjs",
+    "adversarial": "node eval/adversarial.mjs",
+    "capacity": "node eval/capacity.mjs",
+    "browser": "node tests/browser.mjs",
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "sarvam": "node --env-file-if-exists=.env src/sarvam-check.js",
+    "test": "node --test --test-isolation=none tests/*.test.js eval/*.test.js",
     "eval": "node eval/run.js",
+    "controls": "node eval/controls.js",
+    "followups": "node eval/followups.js",
     "smoke": "node tests/client.js"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.29.0",
+    "pg": "8.23.1",
+    "sarvamai": "1.1.25",
     "zod": "4.3.6"
   }
 }

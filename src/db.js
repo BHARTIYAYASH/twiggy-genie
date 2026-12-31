@@ -12,15 +12,31 @@ export const cities = {
   Pune: [18.5204, 73.8567],
 }
 export const diet = z.enum(['veg', 'jain', 'eggetarian', 'nonveg'])
-const dietStrictness = ['nonveg', 'eggetarian', 'veg', 'jain']
-export function strictestDiet(a, b) {
-  if (!a) return b
-  if (!b) return a
-  return dietStrictness.indexOf(a) >= dietStrictness.indexOf(b) ? a : b
-}
 export const allergens = z.array(z.string().trim().min(1).max(32)).max(20)
 const aliases = {
   peanuts: 'peanut',
+  moongphali: 'peanut',
+  mungfali: 'peanut',
+  peanuts_oil: 'peanut',
+  peanut_oil: 'peanut',
+  badam: 'tree_nut',
+  kaju: 'tree_nut',
+  almonds: 'tree_nut',
+  cashews: 'tree_nut',
+  walnut: 'tree_nut',
+  walnuts: 'tree_nut',
+  pistachio: 'tree_nut',
+  pistachios: 'tree_nut',
+  hazelnut: 'tree_nut',
+  hazelnuts: 'tree_nut',
+  prawn: 'shellfish',
+  crab: 'shellfish',
+  lobster: 'shellfish',
+  shrimps: 'shellfish',
+  soybeans: 'soy',
+  milk_products: 'dairy',
+  cheese: 'dairy',
+  paneer: 'dairy',
   groundnut: 'peanut',
   groundnuts: 'peanut',
   milk: 'dairy',
@@ -29,16 +45,10 @@ const aliases = {
   wheat: 'gluten',
   soya: 'soy',
   soybean: 'soy',
-  soybeans: 'soy',
-  soya_bean: 'soy',
-  soya_beans: 'soy',
   tree_nuts: 'tree_nut',
   almond: 'tree_nut',
-  almonds: 'tree_nut',
   cashew: 'tree_nut',
-  cashews: 'tree_nut',
   prawns: 'shellfish',
-  prawn: 'shellfish',
   shrimp: 'shellfish',
 }
 export function normalize(values) {
@@ -53,16 +63,10 @@ export function normalize(values) {
     ),
   ]
 }
-// A series of individually valid requests can otherwise exceed the MCP
-// schema's exclusion-list bound. Conservatively block every dish rather than
-// truncate unknown restrictions or make the persisted cart unreadable.
-export function boundedRequestExclusions(values) {
-  const normalized = normalize(values)
-  return normalized.length <= 20 ? normalized : ['unverified_ingredient']
-}
 export const profileSchema = z
   .strictObject({
     diet,
+    demo:z.boolean().optional(),
     allergens: allergens.default([]),
     city: z.enum(Object.keys(cities)),
     budget: z.int().min(1).max(100000).default(500),
@@ -105,6 +109,8 @@ export function database(path) {
     CREATE TABLE IF NOT EXISTS sessions(
       hash TEXT PRIMARY KEY, owner TEXT NOT NULL REFERENCES users ON DELETE CASCADE, expires INTEGER NOT NULL
     ) STRICT;
+    CREATE INDEX IF NOT EXISTS sessions_by_owner ON sessions(owner);
+    CREATE INDEX IF NOT EXISTS sessions_by_expiry ON sessions(expires);
     CREATE TABLE IF NOT EXISTS client_keys(
       owner TEXT PRIMARY KEY REFERENCES users ON DELETE CASCADE,
       hash TEXT UNIQUE NOT NULL REFERENCES sessions(hash) ON DELETE CASCADE
@@ -113,13 +119,18 @@ export function database(path) {
       owner TEXT PRIMARY KEY REFERENCES users ON DELETE CASCADE, revision INTEGER NOT NULL DEFAULT 0,
       lines TEXT NOT NULL DEFAULT '[]'
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS cart_rules(
+      owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, rules TEXT NOT NULL
+    ) STRICT;
     CREATE TABLE IF NOT EXISTS cart_limits(
       owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, amount INTEGER NOT NULL
     ) STRICT;
-    CREATE TABLE IF NOT EXISTS cart_restrictions(
-      owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, diet TEXT,
-      exclude_allergens TEXT NOT NULL
+    CREATE TABLE IF NOT EXISTS group_portions(
+      id INTEGER PRIMARY KEY, owner TEXT NOT NULL REFERENCES carts ON DELETE CASCADE,
+      guest TEXT NOT NULL REFERENCES users ON DELETE CASCADE, dish_id TEXT NOT NULL,
+      quantity INTEGER NOT NULL CHECK(quantity BETWEEN 1 AND 50)
     ) STRICT;
+    CREATE INDEX IF NOT EXISTS group_by_cart ON group_portions(owner,guest);
     CREATE TABLE IF NOT EXISTS invitations(
       owner TEXT PRIMARY KEY REFERENCES carts ON DELETE CASCADE, hash TEXT UNIQUE NOT NULL,
       venue TEXT NOT NULL, expires INTEGER NOT NULL
@@ -134,9 +145,18 @@ export function database(path) {
     ) STRICT;
     CREATE INDEX IF NOT EXISTS history ON orders(owner,created DESC);
   `)
-  const get = (sql, ...params) => db.prepare(sql).get(...params)
-  const run = (sql, ...params) => db.prepare(sql).run(...params)
-  const all = (sql, ...params) => db.prepare(sql).all(...params)
+  // SQL text is fixed by the application. User values are always parameters.
+  const statements = new Map()
+  function prepared(sql) {
+    if (!statements.has(sql)) {
+      if (statements.size === 128) statements.delete(statements.keys().next().value)
+      statements.set(sql, db.prepare(sql))
+    }
+    return statements.get(sql)
+  }
+  const get = (sql, ...params) => prepared(sql).get(...params)
+  const run = (sql, ...params) => prepared(sql).run(...params)
+  const all = (sql, ...params) => prepared(sql).all(...params)
   function atomic(fn) {
     db.exec('BEGIN IMMEDIATE')
     try {
@@ -161,6 +181,14 @@ export function database(path) {
       run('INSERT INTO client_keys VALUES(?,?)', id, digest(token))
       return { token }
     })
+  }
+  function clientKeyStatus(id) {
+    const key = get(
+      'SELECT expires FROM client_keys JOIN sessions USING(hash, owner) WHERE owner=? AND expires>?',
+      id,
+      Date.now(),
+    )
+    return { active: !!key, expires_at: key ? new Date(key.expires).toISOString() : null }
   }
   function create(profile, email = null, password = null) {
     return atomic(() => {
@@ -194,6 +222,7 @@ export function database(path) {
   }
   function prune() {
     run('DELETE FROM sessions WHERE expires<=?', Date.now())
+    run('DELETE FROM invitations WHERE expires<=?', Date.now())
     run('DELETE FROM users WHERE email IS NULL AND created<?', Date.now() - 86400000)
     run('DELETE FROM previews WHERE expires<=?', Date.now())
   }
@@ -207,6 +236,7 @@ export function database(path) {
     owner,
     profile,
     clientKey,
+    clientKeyStatus,
     prune,
     close: () => db.close(),
   }

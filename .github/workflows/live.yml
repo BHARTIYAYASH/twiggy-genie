@@ -1,0 +1,39 @@
+name: Public link verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [tests/public-browser.mjs, .github/workflows/live.yml]
+permissions:
+  contents: read
+jobs:
+  public:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    env:
+      TARGET_PUBLIC_URL: https://genie-production-b729e88c.up.railway.app
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Identify deployment and read the live cart through MCP Inspector
+        run: |
+          set -euo pipefail
+          curl -fsS "$TARGET_PUBLIC_URL/health" | jq -e 'select(.status == "ok") | {status, revision}'
+          token=$(curl -fsS "$TARGET_PUBLIC_URL/api/eval/token" -H 'Content-Type: application/json' -d '{"city":"Pune","diet":"veg","allergens":[],"budget":500}' | jq -er .token)
+          echo "::add-mask::$token"
+          trap 'curl -fsS -o /dev/null -X POST "$TARGET_PUBLIC_URL/api/logout" -H "Authorization: Bearer $token"' EXIT
+          npx --yes @modelcontextprotocol/inspector@2.21.0 --cli "$TARGET_PUBLIC_URL/mcp" --transport http --header "Authorization: Bearer $token" --method tools/call --tool-name view_cart > "$RUNNER_TEMP/cart.json"
+          jq -e '.structuredContent.total == 0 and .structuredContent.city == "Pune"' "$RUNNER_TEMP/cart.json"
+      - name: Check live desktop and mobile in isolated browser contexts
+        run: |
+          npm install --ignore-scripts --no-save --package-lock=false playwright@1.57.0
+          export CHROME_PATH="$(command -v google-chrome)"
+          node tests/public-browser.mjs
+      - name: Check the nine public tools, account isolation and stale quotes
+        run: node tests/public-mcp.mjs
+      - name: Verify all 40 unchanged intents on one production revision
+        run: node eval/live.mjs

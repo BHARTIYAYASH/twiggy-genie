@@ -6,79 +6,217 @@
     <meta name="theme-color" content="#fafbf6" />
     <title>Twiggy Genie · Order food by chat</title>
     <link rel="icon" href="/genie.svg" />
+    <link rel="preload" href="/inter.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/settings.css" />
+    <link rel="stylesheet" href="/discover.css" />
+    <link rel="stylesheet" href="/money.css" />
+    <link rel="stylesheet" href="/shortcuts.css" />
     <script type="module" src="/app.js"></script>
   </head>
   <body>
-    <header>
-      <button id="home" class="wordmark" aria-label="Twiggy Genie home">
+    <header class="top">
+      <button id="home" aria-label="Twiggy Genie home">
         <span class="mark" data-icon="brand"></span>Twiggy<span>Genie</span>
       </button>
-      <button id="location">
-        <i data-icon="pin"></i><span id="city">Pune</span><i data-icon="down"></i>
+      <button id="location" aria-haspopup="dialog">
+        <i data-icon="pin"></i><span id="city">City</span><i data-icon="down"></i>
       </button>
       <div class="spacer"></div>
-      <button id="orders" aria-label="Order history">
+      <button id="orders" aria-label="Order history" aria-controls="panel" aria-expanded="false">
         <i data-icon="history"></i><span>Orders</span>
       </button>
-      <button id="bag" aria-label="Your cart">
+      <button id="bag" aria-label="Your cart" aria-controls="panel" aria-expanded="false">
         <i data-icon="bag"></i><span>Cart</span><b id="count">0</b>
       </button>
-      <button id="account" aria-label="Your account"><i data-icon="user"></i></button>
+      <button id="account" aria-label="Your account" aria-haspopup="dialog">
+        <i data-icon="user"></i>
+      </button>
     </header>
     <main>
       <section id="stage">
         <section id="welcome">
-          <img src="/genie.svg" width="148" height="103" alt="Genie, a waving bowl with a chef’s hat" />
-          <h1>What are you <em>craving?</em></h1>
-          <p>Tell me your mood, budget or dietary needs. I’ll find your next meal.</p>
-        </section>
-        <div id="messages" aria-live="polite"></div>
-        <form id="composer">
-          <textarea
-            id="prompt"
-            rows="2"
-            maxlength="1000"
-            aria-label="Message Genie"
-            placeholder="Something spicy under ₹300, ready in 30 minutes…"
-            required
-          ></textarea>
-          <div class="actions">
-            <button type="button" class="pill" id="diet">
-              <span class="veg"></span><span>Veg</span>
-            </button>
-            <button type="button" class="pill" id="budget">
-              <i data-icon="wallet"></i><span>₹500</span>
-            </button>
-            <button type="button" class="pill" id="prefs" aria-label="Food preferences">
-              <i data-icon="sliders"></i><span>Preferences</span>
-            </button>
-            <div class="spacer"></div>
-            <button type="button" id="mic" title="Voice input" aria-label="Voice input">
-              <i data-icon="mic"></i>
-            </button>
-            <button id="send" aria-label="Send message"><i data-icon="up"></i></button>
+          <div class="hero">
+            <img src="/genie.svg" width="135" height="94" alt="Genie, a waving bowl with a chef's hat" />
           </div>
-          <label id="assisted-option" hidden>
-            <input type="checkbox" id="assisted" />
-            Use external AI for unfamiliar food descriptions. Your typed request is sent to the configured provider; avoid private details.
-          </label>
-        </form>
+          <div class="guard"><i data-icon="shield"></i><span>Diet &amp; budget checks active</span></div>
+          <h1>What are you <em>craving?</em></h1>
+          <p>
+            Tell me your mood, spice level or budget.
+            <span>I'll check every match against your diet and listed allergens.</span>
+          </p>
+        </section>
+        <h1 class="sr" id="chat-heading">Chat with Genie</h1>
+        <div
+          id="messages"
+          role="log"
+          aria-labelledby="chat-heading"
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-busy="false"
+        ></div>
+        <div id="pref-strip"></div>
+        <div id="dock">
+          <div id="talkBar" hidden>
+            <span class="pulse" aria-hidden="true"></span>
+            <div role="status"><strong id="talkStatus"></strong><span id="talkHint"></span></div>
+            <button id="talkStop" type="button">Stop</button>
+          </div>
+          <form id="composer">
+            <textarea
+              id="prompt"
+              rows="1"
+              maxlength="1000"
+              aria-label="Message Genie"
+              placeholder="Something spicy under ₹300, ready in 30 minutes, no peanuts…"
+              required
+            ></textarea>
+            <div class="actions">
+              <div id="compact">
+                <button type="button" id="diet" aria-haspopup="dialog"></button>
+                <button type="button" id="budget" aria-haspopup="dialog"></button>
+                <button type="button" id="allergens" aria-haspopup="dialog"></button>
+              </div>
+              <button
+                type="button"
+                id="prefs"
+                aria-haspopup="dialog"
+                aria-label="Food preferences"
+              ></button>
+              <div class="spacer"></div>
+              <button
+                type="button"
+                id="languageButton"
+                aria-haspopup="dialog"
+                aria-label="Chat language"
+              >
+                अ A
+              </button>
+              <button
+                type="button"
+                id="mic"
+                aria-haspopup="dialog"
+                title="Voice input"
+                aria-label="Voice input"
+              >
+                <i data-icon="mic"></i>
+              </button>
+              <button id="send" aria-label="Send message" disabled><i data-icon="up"></i></button>
+            </div>
+          </form>
+          <div id="shortcuts">
+            <span>Try asking</span><button>do dosa bina peanut</button><button>kam teekha paneer</button
+            ><button>my usual</button>
+          </div>
+        </div>
+        <nav id="toolsNav" aria-label="Meal tools">
+          <button id="exploreMeals" aria-haspopup="dialog">
+            <i data-icon="search"></i>Explore<span> meals</span>
+          </button>
+          <button id="planner" aria-haspopup="dialog"><i data-icon="calendar"></i>Planner</button>
+          <button id="spending" aria-haspopup="dialog"><i data-icon="chart"></i>Spending</button>
+        </nav>
+        <button id="demoMenu" type="button" aria-pressed="false">Try demo menu · Pizza, burgers &amp; more</button>
         <section id="ideas">
           <div class="section-head">
-            <h2><i data-icon="spark"></i>Need inspiration?</h2>
+            <h2><i data-icon="spark"></i><span>Need inspiration?</span></h2>
             <button id="shuffle"><i data-icon="shuffle"></i>Shuffle</button>
           </div>
-          <div id="suggestions"></div>
+          <div id="suggestions" aria-live="polite"></div>
         </section>
+        <div id="onboard" hidden>
+          <i data-icon="pin"></i><span></span><button class="accept">Looks good</button
+          ><button class="change">Edit</button>
+        </div>
         <footer>
-          <i data-icon="shield"></i>Simulated orders only. You’ll always review before confirming.
+          <i data-icon="shield"></i>Simulated orders only. You'll always review before confirming.
         </footer>
       </section>
-      <aside id="panel" aria-label="Cart or order history" hidden></aside>
+      <aside id="panel" aria-labelledby="panel-title" hidden></aside>
     </main>
-    <div id="shade" hidden></div>
-    <dialog id="dialog"></dialog>
-    <div id="notice" role="status" hidden></div>
+    <dialog id="drawer" aria-labelledby="panel-title"></dialog>
+    <dialog id="languagePicker" aria-labelledby="languageTitle">
+      <div class="languageHead">
+        <button id="languageBack" class="close" aria-label="Back" hidden><span data-icon="down"></span></button>
+        <h2 id="languageTitle">Chat language</h2>
+        <button class="close" id="languageClose" aria-label="Close language menu"><span data-icon="close"></span></button>
+      </div>
+      <div id="languageSettings">
+        <div class="languageLabel">Language for chat and voice</div>
+        <button id="browseLanguages" autofocus>
+          <span class="languageMark" aria-hidden="true">अ A</span>
+          <span id="languageValue"></span>
+          <span class="languageChange">Change <span data-icon="down"></span></span>
+        </button>
+        <label id="hostedSearchRow" hidden>
+          <input id="hostedSearch" type="checkbox" />
+          Allow the configured language provider to process unfamiliar menu requests in this chat.
+        </label>
+        <p id="modeHint">Select an Indian language to see chat modes.</p>
+        <fieldset id="chatModes">
+          <legend class="languageLabel">Chat mode</legend>
+          <label><input type="radio" name="chatMode" id="standardMode" checked />
+            <span><strong>Standard</strong>Use built-in phrases and menu options.</span>
+          </label>
+          <label id="naturalRow" hidden><input id="naturalConsent" type="radio" name="chatMode" />
+            <span><strong>Natural chat</strong>Sarvam processes messages, menu choices and replies. Genie can update your cart. You approve checkout.</span>
+          </label>
+          <label id="consentRow" hidden><input id="translationConsent" type="radio" name="chatMode" />
+            <span><strong>Review translations</strong>Sarvam translates unsupported messages and interface prompts. Review drafts before sending.</span>
+          </label>
+          <p>Sarvam access ends on reload. Leave out personal details.</p>
+        </fieldset>
+      </div>
+      <div id="languageActions">
+        <button id="languageCancel">Cancel</button>
+        <button class="primary" id="useSarvam">Save changes</button>
+      </div>
+      <div id="languageBrowser" hidden>
+        <div class="languageSearchBar">
+          <label class="languageFilter">
+            <span data-icon="search"></span>
+            <input id="languageSearch" type="search" placeholder="Search languages" aria-label="Search languages" autocomplete="off" />
+          </label>
+        </div>
+        <div id="languageList"></div>
+        <p id="noLanguageMatch" role="status" hidden>No matches. Try the English or native name.</p>
+      </div>
+    </dialog>
+    <dialog id="speechMenu" aria-labelledby="talkTitle">
+      <div class="between">
+        <h2 id="talkTitle">Talk to Genie</h2>
+        <button class="close" id="talkClose" aria-label="Close voice settings">×</button>
+      </div>
+      <section id="nativePanel" hidden>
+        <p id="nativeLocale"></p>
+        <p>Speak naturally. Genie listens after each reply. To approve an order, say the total and the code shown on the review card.</p>
+        <p class="talkNote">Starting sends short recordings, transcripts, menu choices and replies to Sarvam. Avoid personal details. Tap Stop to end.</p>
+        <button class="primary" id="nativeStart">Start Sarvam conversation</button>
+        <p class="talkNote">Other voice options</p>
+      </section>
+      <p>
+        Speak one turn at a time. Genie sends each phrase, reads the reply aloud and listens again. To
+        order, say the confirmation with the exact total.
+      </p>
+      <p class="talkNote">
+        Your browser may send audio to its speech provider. Genie receives the transcript. Say “stop
+        listening” or tap Stop to end.
+      </p>
+      <p id="voiceUnavailable" hidden>
+        Speech recognition is unavailable in this browser. Use the chat box to continue.
+      </p>
+      <button class="primary" id="talkStart">Start conversation</button>
+      <button class="secondary" id="talkDraft">Dictate a draft instead</button>
+    </dialog>
+    <dialog id="confirm" aria-labelledby="question">
+      <h2 id="question"></h2>
+      <p></p>
+      <form method="dialog">
+        <button class="secondary" value="no">Go back</button
+        ><button class="primary" value="yes">Continue</button>
+      </form>
+    </dialog>
+    <div id="connection" role="status" hidden>Reconnecting to live updates…</div>
+    <div id="notice" role="status" aria-live="polite"></div>
   </body>
 </html>

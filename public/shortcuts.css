@@ -1,0 +1,225 @@
+#toolsNav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  width: fit-content;
+  margin: 0 auto 10px;
+  padding: 3px;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  background: #f0f5ea;
+}
+#toolsNav button {
+  font-size: 14px;
+  color: #224834;
+  gap: 6px;
+  letter-spacing: -0.015em;
+}
+#toolsNav button:hover {
+  background: white;
+  box-shadow: var(--shadow);
+}
+#toolsNav button:first-child {
+  color: white;
+  background: var(--forest);
+}
+#toolsNav svg {
+  width: 17px;
+  height: 17px;
+}
+.chat #toolsNav {
+  display: none;
+}
+#routine {
+  width: min(630px, 96vw);
+  padding: 0 24px 24px;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  font-size: 14px;
+  line-height: 1.45;
+}
+#routine .plan-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-top: 10px;
+  background: white;
+}
+#routine h2 {
+  font-size: 23px;
+}
+#routine p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 7px 0;
+  overflow-wrap: anywhere;
+}
+#routine h3 {
+  margin: 16px 0 6px;
+  font-size: 16px;
+}
+#routine .plan-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#routine label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  font-weight: 620;
+  font-size: 13px;
+}
+#routine :is(input, select) {
+  background: white;
+  border: 1px solid var(--border);
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: 16px;
+  font-weight: 450;
+}
+#routine .toggle {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 44px;
+}
+#routine input[type='checkbox'] {
+  width: 19px;
+  min-height: 19px;
+  accent-color: var(--forest);
+}
+#routine details {
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--paper);
+  margin: 12px 0;
+}
+#routine summary {
+  line-height: 44px;
+  font-weight: 620;
+  color: var(--forest);
+}
+#planDays {
+  display: flex;
+  gap: 6px;
+  overflow: auto;
+  scrollbar-width: thin;
+  padding: 5px;
+}
+#planDays button {
+  display: grid;
+  flex: 1;
+  gap: 1px;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  min-width: 64px;
+  border-radius: 15px;
+  font-size: 11px;
+}
+#planDays strong {
+  font-size: 20px;
+}
+#planDays [aria-pressed='true'] {
+  background: var(--forest);
+  color: white;
+}
+#planList article,
+#planForm {
+  background: var(--soft);
+  padding: 14px;
+  border-radius: 18px;
+  margin-top: 12px;
+}
+#planForm {
+  background: var(--paper);
+  display: grid;
+  gap: 10px;
+}
+#routine .plan-actions {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 4px 0;
+}
+#routine button {
+  font-size: 13px;
+}
+#routine .plan-actions button:not(.primary) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: var(--forest);
+}
+#routine #confirmClear,
+#routine .plan-actions button[data-act='remove'] {
+  color: #942b15;
+  background: #fff0e6;
+}
+.genie-large #prompt,
+.genie-large .entry .reply,
+.genie-large .mine {
+  font-size: 20px;
+}
+.genie-contrast {
+  --muted: #244431;
+  --border: #28543b;
+  --line: #59765c;
+  --forest: #0b4028;
+  --ink: #041e0c;
+  --paper: #fff;
+}
+.genie-still *,
+.genie-still *:before,
+.genie-still *:after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (max-width: 740px) {
+  #toolsNav {
+    order: 1;
+    width: 100%;
+    gap: 1px;
+    margin: 5px 0 0;
+    padding: 1px;
+  }
+  #toolsNav button {
+    font-size: 12px;
+    flex: 1;
+    padding: 0 4px;
+    gap: 4px;
+  }
+  #toolsNav button span {
+    display: none;
+  }
+  #toolsNav svg {
+    width: 15px;
+  }
+  #routine {
+    padding-inline: 14px;
+  }
+  #stage:has(#toolsNav) #ideas {
+    margin-top: 3px;
+  }
+  #stage:has(#toolsNav) .section-head {
+    margin-bottom: 3px;
+  }
+}
+@media (max-width: 360px) {
+  #toolsNav button {
+    font-size: 11.5px;
+  }
+  #toolsNav svg {
+    width: 13px;
+  }
+  #routine .plan-fields {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="593" viewBox="0 0 900 593" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Who owns each record?</title>
+  <desc id="desc">One account owns one cart. Sessions and cart rules belong to the account or its cart. Client keys reference sessions. Guest contributions reference the guest and the host cart.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="591" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">Who owns each record?</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="322" y="72" width="256" height="74" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="450" y="105" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">users</text>
+  <text x="450" y="131" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Account or guest</text>
+  <rect x="28" y="202" width="236" height="72" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="146" y="234" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">sessions</text>
+  <text x="146" y="260" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">0 or more per user</text>
+  <rect x="332" y="202" width="236" height="72" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="450" y="234" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">carts</text>
+  <text x="450" y="260" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">1 per user</text>
+  <rect x="636" y="202" width="236" height="72" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="754" y="234" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">orders</text>
+  <text x="754" y="260" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">0 or more per user</text>
+  <path d="M360 146 L360 171 L146 171 L146 198" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M450 146 L450 198" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M540 146 L540 171 L754 171 L754 198" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="28" y="327" width="236" height="82" rx="13" fill="#e9f1ff" stroke="#adc5ea" stroke-width="1.5"/>
+  <text x="146" y="364" text-anchor="middle" font-size="20" font-weight="700" fill="#1c4074">client_keys</text>
+  <text x="146" y="390" text-anchor="middle" font-size="17" font-weight="500" fill="#315781">0 or 1 per user</text>
+  <rect x="636" y="327" width="236" height="82" rx="13" fill="#e9f1ff" stroke="#adc5ea" stroke-width="1.5"/>
+  <text x="754" y="364" text-anchor="middle" font-size="20" font-weight="700" fill="#1c4074">previews</text>
+  <text x="754" y="390" text-anchor="middle" font-size="17" font-weight="500" fill="#315781">0 or 1 per user</text>
+  <path d="M146 274 L146 323" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M322 109 L14 109 L14 368 L24 368" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M578 109 L886 109 L886 368 L876 368" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M450 274 L450 445" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <rect x="345" y="345" width="210" height="39" rx="9" fill="#e3f5e9" stroke="#e3f5e9" stroke-width="1.5"/>
+  <text x="450" y="371" text-anchor="middle" font-size="16" font-weight="650" fill="#53776a">Cart records</text>
+  <rect x="28" y="475" width="189" height="90" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="122.5" y="516" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">cart_rules</text>
+  <text x="122.5" y="542" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">0 or 1 per cart</text>
+  <rect x="245" y="475" width="189" height="90" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="339.5" y="516" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">cart_limits</text>
+  <text x="339.5" y="542" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">0 or 1 per cart</text>
+  <rect x="462" y="475" width="189" height="90" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="556.5" y="516" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">invitations</text>
+  <text x="556.5" y="542" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">0 or 1 per cart</text>
+  <rect x="679" y="475" width="193" height="90" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="775.5" y="515" text-anchor="middle" font-size="19" font-weight="700" fill="#104637">group_portions</text>
+  <text x="775.5" y="540" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Guest and cart</text>
+  <path d="M122 445 L775 445" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M122 445 L122 471" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M339 445 L339 471" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M556 445 L556 471" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M775 445 L775 471" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M886 368 L886 520 L876 520" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+</svg>

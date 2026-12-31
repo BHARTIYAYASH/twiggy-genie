@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="474" viewBox="0 0 900 474" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Two recovery copies, one live writer</title>
+  <desc id="desc">A daily local copy protects against file damage. A separate task writes changed data to Supabase, verifies every row and retains the previous checkpoint on failure. Restore is manual.</desc>
+  <defs><marker id="tip" markerWidth="10" markerHeight="10" viewBox="0 0 10 10" orient="auto" refX="9" refY="5" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#53776a"/></marker></defs>
+  <rect x="1" y="1" width="898" height="472" rx="18" fill="#f7fbf8" stroke="#d1e2d9" stroke-width="1.5"/>
+  <text x="28" y="43" text-anchor="start" font-size="24" font-weight="700" fill="#183b31">Two recovery copies, one live writer</text>
+  <text x="869" y="41" text-anchor="end" font-size="15" font-weight="700" fill="#45705f">TWIGGY GENIE</text>
+  <rect x="28" y="72" width="244" height="82" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="150" y="109" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">Railway SQLite</text>
+  <text x="150" y="135" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Live transactions</text>
+  <rect x="328" y="72" width="244" height="82" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="450" y="109" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">Capture ten tables</text>
+  <text x="450" y="135" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">At startup and on timer</text>
+  <rect x="628" y="72" width="244" height="82" rx="13" fill="#ffffff" stroke="#c3d8cf" stroke-width="1.5"/>
+  <text x="750" y="109" text-anchor="middle" font-size="20" font-weight="700" fill="#142f28">Check for changes</text>
+  <text x="750" y="135" text-anchor="middle" font-size="17" font-weight="500" fill="#425d55">Skip identical data</text>
+  <path d="M272 113 L324 113" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M572 113 L624 113" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="28" y="231" width="244" height="80" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="150" y="267" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Daily local copy</text>
+  <text x="150" y="293" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">Same Railway volume</text>
+  <path d="M150 154 L150 227" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="150" y="196" text-anchor="middle" font-size="16" font-weight="650" fill="#53776a">Integrity check</text>
+  <rect x="628" y="231" width="244" height="80" rx="13" fill="#e9f1ff" stroke="#adc5ea" stroke-width="1.5"/>
+  <text x="750" y="267" text-anchor="middle" font-size="20" font-weight="700" fill="#1c4074">Stage rows</text>
+  <text x="750" y="293" text-anchor="middle" font-size="17" font-weight="500" fill="#315781">Private PostgreSQL</text>
+  <path d="M750 154 L750 227" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <text x="750" y="196" text-anchor="middle" font-size="16" font-weight="650" fill="#53776a">Changed data</text>
+  <rect x="328" y="231" width="244" height="80" rx="13" fill="#e9f1ff" stroke="#adc5ea" stroke-width="1.5"/>
+  <text x="450" y="267" text-anchor="middle" font-size="20" font-weight="700" fill="#1c4074">Read back and verify</text>
+  <text x="450" y="293" text-anchor="middle" font-size="17" font-weight="500" fill="#315781">Compare all fields</text>
+  <path d="M628 271 L576 271" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <rect x="628" y="369" width="244" height="78" rx="13" fill="#fff0e9" stroke="#e9bba7" stroke-width="1.5"/>
+  <text x="750" y="404" text-anchor="middle" font-size="20" font-weight="700" fill="#872f16">If the copy fails</text>
+  <text x="750" y="430" text-anchor="middle" font-size="17" font-weight="500" fill="#84351e">Retain prior checkpoint</text>
+  <rect x="328" y="369" width="244" height="78" rx="13" fill="#124637" stroke="#124637" stroke-width="1.5"/>
+  <text x="450" y="404" text-anchor="middle" font-size="20" font-weight="700" fill="#ffffff">Verified checkpoint</text>
+  <text x="450" y="430" text-anchor="middle" font-size="17" font-weight="500" fill="#d4eee1">Commit in Supabase</text>
+  <rect x="28" y="369" width="244" height="78" rx="13" fill="#e3f5e9" stroke="#96caac" stroke-width="1.5"/>
+  <text x="150" y="404" text-anchor="middle" font-size="20" font-weight="700" fill="#104637">Manual restore</text>
+  <text x="150" y="430" text-anchor="middle" font-size="17" font-weight="500" fill="#2d654f">New SQLite file</text>
+  <path d="M450 311 L450 365" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#tip)"/>
+  <path d="M328 408 L276 408" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+  <path d="M520 311 L520 338 L750 338 L750 365" stroke="#53776a" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-dasharray="6 7" marker-end="url(#tip)"/>
+</svg>
